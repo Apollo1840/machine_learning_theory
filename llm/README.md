@@ -68,6 +68,19 @@ Input:  "The movie was fantastic! Sentiment: "
 Output: "The movie was fantastic! Sentiment: Positive"
 
 ```
+
+### Modern Transformer
+
+#### **GQA** Grouped-Query Attention
+
+#### **RoPE** Rotation PE
+
+#### Pre-LN
+
+#### RMSNorm
+
+#### SwiGLU
+
 ## Theory behind LLM
 
 ### Scaling law
@@ -98,21 +111,20 @@ About Emergent Properties, there are two aspect:
 - As to the **training process**, model reaches its bottleneck on training set performance but increased its generalizaiton ablity "suddenly".
 - As to the **model capacity**, large model gains significant abilities which small models can not have. Or in a more dynamic way, some complex model functionality get suddenly improved from unable to capable respect to increasing of model capacity.
 
-see `emergent_properties.md` for details.
+See [emergent properties](emergent_properties.md) for details.
 
 
 ## Tech based on LLM
 
 ### Chatbot
 
-How is ChatGPT built: `chatGPT.md`.
+See [how ChatGPT is built](chatGPT.md).
 
 ### Prompt engineering
 
-See `prompt_engineering.md`
+See [prompt engineering](prompt_engineering.md).
 
 ### RAG
-refer to `RAG.md`.
+Refer to [retrieval-augmented generation (RAG)](RAG.md).
 
 ### Reasoning AI
-

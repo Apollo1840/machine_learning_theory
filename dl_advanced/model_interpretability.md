@@ -42,3 +42,26 @@ These approaches systematically modify or occlude parts of the input to observe 
 Representative Works:
 - LIME (Local Interpretable Model-agnostic Explanations, Ribeiro et al., 2016): Approximates the model locally with an interpretable surrogate (often a linear model) by perturbing the input.
 - SHAP (SHapley Additive exPlanations): Uses Shapley values from cooperative game theory to fairly distribute the prediction among input features.
+
+### Layer-wise Relevance Propagation (LRP)
+**decomposing the output score back to the input features**.  
+The goal is to assign each input feature \( x_i \) a *relevance score* \( R_i \) that reflects its contribution to the prediction \( f(x) \). ie.
+
+$$
+\sum_i R_i = f_j(x)
+$$
+
+
+
+Relevance is propagated from higher layers to lower layers according to the **LRP redistribution rule**.  
+For a neuron \( j \) in layer \( l+1 \) connected to neurons \( i \) in layer \( l \):
+
+$$
+R_i^{(l)} = \sum_j \frac{a_i^{(l)} w_{ij}}{\sum_{i'} a_{i'}^{(l)} w_{i'j} + \epsilon} \, R_j^{(l+1)}
+$$
+
+where:
+- \( a_i^{(l)} \) is the activation of neuron \( i \) in layer \( l \),
+- \( w_{ij} \) is the weight connecting neuron \( i \) to neuron \( j \),
+- \( \epsilon \) is a small stabilizing constant to avoid division by zero,
+- \( R_j^{(l+1)} \) is the relevance of neuron \( j \) in the next layer.

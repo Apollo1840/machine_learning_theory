@@ -7,3 +7,14 @@ Those tasks can be
 - Seperately done (eg. cross dataset)
 
 Combines well with Mix-of-Experts(MoE) methods.
+
+
+## Solve Multi-loss problem
+
+### Linear combination
+- Static weights
+- Dynamic weights
+- Training schedule
+- Gradient Handling: PCGrad
+
+### Pareto training
