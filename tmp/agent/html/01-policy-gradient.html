@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Policy Gradient · 兰台-agent</title>
   <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
-  <link rel="stylesheet" href="style.css?v=52b88522">
+  <link rel="stylesheet" href="style.css?v=pg-math-1">
   <script src="script.js" defer></script>
-  <script src="policy-gradient.js?v=02fb423e" defer></script>
+  <script src="policy-gradient.js?v=pg-lessons-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">跳到正文</a>
@@ -43,26 +43,26 @@
   <aside class="page-toc">
     <nav aria-label="本页目录" data-topic-toc="pg-basics">
       <p>本页目录</p>
-      <a href="#pg-policy">强化学习与策略</a>
-      <a href="#pg-matrix">动作对数概率的梯度</a>
-      <a href="#pg-rollout">数据怎么进入训练</a>
-      <a href="#pg-objective">优化目标与动作价值</a>
-      <a href="#pg-update">PG 家族怎么更新</a>
-      <a href="#pg-basics-review">总结与练习</a>
+      <a href="#pg-policy">策略给出动作概率</a>
+      <a href="#pg-rollout">轨迹怎样产生</a>
+      <a href="#pg-objective">期望回报</a>
+      <a href="#pg-update">无模型梯度推导</a>
+      <a href="#pg-matrix">手算 Softmax 梯度</a>
+      <a href="#pg-basics-review">两种动作权重</a>
     </nav>
     <nav aria-label="本页目录" data-topic-toc="reinforce" hidden>
       <p>本页目录</p>
-      <a href="#reinforce-1">采样回报与梯度估计</a>
-      <a href="#reinforce-sampling">单轨迹与分支采样</a>
-      <a href="#reinforce-2">方差与基线</a>
-      <a href="#reinforce-review">总结与练习</a>
+      <a href="#reinforce-1">从当前步算回报</a>
+      <a href="#reinforce-sampling">蒙特卡洛估计</a>
+      <a href="#reinforce-2">减去状态基线</a>
+      <a href="#reinforce-review">自测与下一节</a>
     </nav>
     <nav aria-label="本页目录" data-topic-toc="actor-critic" hidden>
       <p>本页目录</p>
-      <a href="#actor-critic-1">Actor 怎么更新</a>
-      <a href="#actor-critic-2">Critic 学什么，怎么更新</a>
-      <a href="#actor-critic-data">需要等到回合结束吗</a>
-      <a href="#actor-critic-review">总结与练习</a>
+      <a href="#actor-critic-1">TD 目标与 Actor</a>
+      <a href="#actor-critic-2">Critic 怎么学</a>
+      <a href="#actor-critic-data">和 REINFORCE 对照</a>
+      <a href="#actor-critic-review">自测与下一节</a>
     </nav>
     <nav aria-label="本页目录" data-topic-toc="trpo" hidden>
       <p>本页目录</p>
@@ -99,62 +99,158 @@
       <a href="#rloo">RLOO</a>
       <a href="#grpo">GRPO</a>
     </nav>
-    <article class="pg-topic" id="pg-basics" data-lesson aria-labelledby="pg-basics-title">
-      <header class="chapter">
-        <p class="chapter-path">1.1.1.2.0 <span>RLHF</span></p>
-        <h1 id="pg-basics-title">Policy Gradient</h1>
-        <p>策略梯度（PG）直接调整策略参数，让智能体在多次交互中获得更高的平均回报。</p>
+    <article class="pg-topic pg-primer" id="pg-basics" data-lesson aria-labelledby="pg-basics-title">
+      <header class="chapter pg-intro">
+        <p class="chapter-path"><span>RLHF / Policy Gradient</span></p>
+        <h1 id="pg-basics-title">策略梯度</h1>
+        <p>室温 28 ℃，开空调还是关空调？如果开花要等三个小时，策略怎么知道该奖励哪一次选择？</p>
       </header>
-      <h2 class="lesson-heading">策略梯度基础</h2>
-      <section class="method problem-card" id="pg-policy">
-        <h3><span class="section-number">1.1.1.2.0.1</span> 强化学习与策略</h3>
-        <p class="pg-quick">智能体看到状态 → 按策略选动作 → 环境给出奖励和下一状态。</p>
-        <p>在植物温控游戏里，智能体负责让植物开花。它每小时只观察一个数，也就是室温，然后决定下一小时开空调还是关空调。它选择动作 <math><msub><mi>a</mi><mi>t</mi></msub></math> 后，环境给出奖励 <math><msub><mi>r</mi><mi>t</mi></msub></math> 和下一状态 <math><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></math>。如果植物开花，就得 3 分并结束回合。如果植物死亡，就得 0 分并结束回合。其余小时奖励为 0。一连串逐小时的交互构成一条轨迹。</p>
-        <p><strong>策略（policy）</strong>规定智能体在每个状态怎样选动作。随机策略 <math><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mo>·</mo><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></math> 给出整个动作分布，<math><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></math> 是其中动作 <math><mi>a</mi></math> 的概率。PG 直接学习策略 <math><msub><mi>π</mi><mi>θ</mi></msub></math>，所以也可以叫 <math><mi>π</mi></math>-learning。相比之下，Q-learning 学的是动作价值函数 <math><mi>Q</mi><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></math>。</p>
-        <p>REINFORCE 和 PPO 是常见的在线、无模型 PG 方法。三个分类维度各回答一个问题。</p>
-        <ul>
-          <li><strong>Online（在线）</strong>关心何时收集数据。训练期间反复与环境交互，收集新经验。</li>
-          <li><strong>Model-free（无模型）</strong>关心怎样使用环境。直接用采样经验估计更新，省去显式建模环境转移并用它规划的步骤。</li>
-          <li><strong>On-policy（在策略）</strong>关心数据由谁生成。用正在优化的策略收集经验。PPO 从每轮开始时的策略取样，在同一轮内有限复用这批数据。</li>
-        </ul>
-        <p>以离散动作为例，网络 <math><msub><mi>f</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math> 先输出各动作的分数（<span class="term-help">logits<button type="button" class="term-help-button" aria-label="解释 logits" aria-describedby="pg-term-logits" hidden><span aria-hidden="true">?</span></button><span class="term-help-tip" id="pg-term-logits" role="tooltip" hidden>网络在 Softmax 之前给每个动作的原始分数，可以为负，也不需要加起来等于 1。</span></span>）。Softmax 把分数变成概率，温控策略再按这个分布抽一个动作。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><mrow>
-            <msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><mi>j</mi><mo>∣</mo><mi>s</mi><mo>)</mo><mo>=</mo>
-            <mfrac><msup><mi>e</mi><msub><mi>z</mi><mi>j</mi></msub></msup><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mi>e</mi><msub><mi>z</mi><mi>k</mi></msub></msup></mrow></mfrac>
-          </mrow></math></div>
-          <p><math><mi>s</mi></math> 是状态，<math><mi>θ</mi></math> 是模型参数。每个动作 <math><mi>j</mi></math> 各有一个概率，合起来就是整个动作分布。</p>
-        </div>
-        <p><strong>算一遍。</strong> 若室温为 28 ℃ 时，开、关空调的 logits 分别为 <math><mi>ln</mi><mspace width="0.167em"/><mn>4</mn></math> 和 <math><mi>ln</mi><mspace width="0.167em"/><mn>2</mn></math>，指数是 4 和 2。于是开、关空调的概率分别为 <math><mfrac><mn>4</mn><mn>6</mn></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></math> 和 <math><mfrac><mn>2</mn><mn>6</mn></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></math>。假设这次选到开空调，<math><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mtext>开</mtext><mo>∣</mo><mtext>28 ℃</mtext><mo>)</mo></mrow></math> 就是 <math><mfrac><mn>2</mn><mn>3</mn></mfrac></math>。</p>
-        <details class="pg-details problem-card-details"><summary>连续动作怎么表示？</summary>
-          <p>可以让网络输出高斯分布的均值 <math><msub><mi>μ</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math> 和标准差 <math><msub><mi>σ</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math>，再从该分布抽一个连续动作。例如 <math><mi>μ</mi><mo>=</mo><mn>0</mn></math>、<math><mi>σ</mi><mo>=</mo><mn>0.2</mn></math> 时，动作多半落在 0 附近，更新使用所抽动作的对数概率密度。</p>
-        </details>
+
+      <section class="lesson-section" id="pg-policy">
+        <h2>选动作之前，先给出概率</h2>
+        <p>在兰台的温控游戏里，智能体每小时观察室温，再决定开空调还是关空调。植物开花得 3 分，死亡得 0 分，两种情况都会结束回合。其余小时的奖励为 0。</p>
+        <p>策略 <i>π</i><sub>θ</sub>(<i>a</i> | <i>s</i>) 给出在状态 <i>s</i> 选动作 <i>a</i> 的概率，<i>θ</i> 是策略的参数。策略梯度直接调整 <i>θ</i>，让多次运行的平均回报上升。</p>
+        <figure class="pg-figure pg-lab" id="pg-probability">
+          <figcaption>28 ℃ 时，开关空调的概率怎么变？</figcaption>
+          <div class="pill-row pg-control" role="group" aria-label="比较动作概率">
+            <button class="choice" type="button" data-pg-feedback="before" aria-pressed="true">更新前</button>
+            <button class="choice" type="button" data-pg-feedback="positive" aria-pressed="false">正权重更新后</button>
+            <button class="choice" type="button" data-pg-feedback="negative" aria-pressed="false">负权重更新后</button>
+          </div>
+          <dl class="pg-bars">
+            <div><dt>开空调</dt><dd><span class="pg-bar-track" aria-hidden="true"><span data-pg-bar style="--bar-size: 66.67%"></span></span><strong data-pg-percent>66.7%</strong></dd></div>
+            <div><dt>关空调</dt><dd><span class="pg-bar-track" aria-hidden="true"><span data-pg-bar style="--bar-size: 33.33%"></span></span><strong data-pg-percent>33.3%</strong></dd></div>
+          </dl>
+          <p class="pg-result" data-pg-feedback-result role="status">在 28 ℃，策略按 2/3 和 1/3 的概率抽样。假设这次抽中开空调。</p>
+        </figure>
+        <p>一次更新有两部分。<span class="pg-score">动作对数概率的梯度</span>给出提高所选动作概率的局部方向，<span class="pg-weight">样本权重</span>决定顺着走、反着走，还是原地不动。接下来要解决的是，几小时后才拿到的分数，该怎样变成每一步的权重？</p>
       </section>
 
-      <section class="method problem-card" id="pg-matrix">
-        <h3><span class="section-number">1.1.1.2.0.2</span> 动作对数概率的梯度</h3>
-        <p class="pg-quick">固定状态和动作，梯度告诉我们往哪边调权重，能让该动作的概率在当前位置上升得最快。</p>
-        <p>用室温减去 26 ℃ 作为输入，状态就是一维列向量 <math><mi>s</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow></msup></math>。例如室温为 28 ℃ 时，输入是 2。两个离散动作分别是开空调（<math><mi>j</mi><mo>=</mo><mn>1</mn></math>）和关空调（<math><mi>j</mi><mo>=</mo><mn>2</mn></math>）。一层无偏置线性网络用 <math><mi>θ</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></msup></math> 表示权重，每个动作对应一行。它输出两个 logits，再由 Softmax 转成动作概率。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><mi>z</mi><mo>=</mo><mi>θ</mi><mi>s</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></msup><mo>,</mo><mspace width="1em"/><mi>P</mi><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><mi>Softmax</mi><mrow><mo>(</mo><mi>z</mi><mo>)</mo></mrow></math></div>
-        </div>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>P</mi><mi>j</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>j</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></math></div>
-          <ul>
-            <li><math><msub><mi>P</mi><mi>j</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>∈</mo><mi>ℝ</mi></math> 是动作 <math><mi>j</mi></math> 的概率，一个标量。</li>
-            <li><math><mi>P</mi><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></msup></math> 是所有动作的概率列向量，从上到下分别是开、关空调的概率。</li>
-            <li><math><msub><mi>I</mi><mi>j</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></msup></math> 是动作 <math><mi>j</mi></math> 的 one-hot 列向量。开空调为 <math><msup><mrow><mo>[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>]</mo></mrow><mo>⊤</mo></msup></math>，关空调为 <math><msup><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>]</mo></mrow><mo>⊤</mo></msup></math>。</li>
-            <li><math><msup><mi>s</mi><mo>⊤</mo></msup><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow></msup></math> 是状态列向量的转置。这里转置后仍只有一个元素。</li>
-          </ul>
-        </div>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><mtable><mtr><mtd><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>P</mi><mi>j</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow></mtd><mtd><mo>=</mo></mtd><mtd><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>j</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd><mo>=</mo></mtd><mtd><mrow class="pg-score"><mo>(</mo><msub><mi>I</mi><mi>j</mi></msub><mo>−</mo><mi>P</mi><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>)</mo></mrow><mrow class="pg-state"><msup><mi>s</mi><mo>⊤</mo></msup></mrow></mtd></mtr></mtable></math></div>
-          <p><math><mrow><mo>(</mo><msub><mi>I</mi><mi>j</mi></msub><mo>−</mo><mi>P</mi><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>)</mo></mrow></math> 是 <math><mn>2</mn><mo>×</mo><mn>1</mn></math> 列向量。它乘上 <math><mn>1</mn><mo>×</mo><mn>1</mn></math> 的 <math><msup><mi>s</mi><mo>⊤</mo></msup></math>，得到 <math><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>P</mi><mi>j</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow></msup></math>，与权重矩阵同形。梯度上、下两格分别是对开、关空调两个动作所对应权重的偏导。</p>
-        </div>
-        <p>在当前权重处，固定 <math><mi>s</mi></math> 和 <math><mi>j</mi></math>，如果允许权重做同样大小的微小改动，沿梯度方向走能让指定动作的概率在局部增加得最快。因为 Softmax 给出的 <math><msub><mi>P</mi><mi>j</mi></msub><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow><mo>></mo><mn>0</mn></math>，且 <math><msub><mo>∇</mo><mi>θ</mi></msub><msub><mi>P</mi><mi>j</mi></msub><mo>=</mo><msub><mi>P</mi><mi>j</mi></msub><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>P</mi><mi>j</mi></msub></math>，概率梯度和对数概率梯度指向同一方向。</p>
+      <section class="lesson-section" id="pg-rollout">
+        <h2>把一个回合写成轨迹</h2>
+        <p>第 <i>t</i> 步先观察 <i>s</i><sub>t</sub>，再抽取 <i>a</i><sub>t</sub>，环境随后给出奖励 <i>r</i><sub>t</sub> 和下一状态 <i>s</i><sub>t+1</sub>。设 <i>T</i> 为回合步数。温控回合可以这样记录。</p>
+        <div class="formula"><div class="math-scroll"><math display="block"><mi>τ</mi><mo>=</mo><mrow><mo>(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>,</mo><msub><mi>a</mi><mn>0</mn></msub><mo>,</mo><msub><mi>r</mi><mn>0</mn></msub><mo>,</mo><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>s</mi><mi>T</mi></msub><mo>)</mo></mrow></math></div></div>
+        <figure class="pg-figure pg-lab">
+          <figcaption>第一小时的记录</figcaption>
+          <ol class="pg-chain">
+            <li class="pg-state"><small>观察 · s₀</small><strong>28 ℃</strong></li>
+            <li class="pg-score"><small>策略抽样 · a₀</small><strong>开空调</strong></li>
+            <li class="pg-weight"><small>环境反馈 · r₀, s₁</small><strong>0 分，26 ℃</strong></li>
+          </ol>
+        </figure>
+        <p>给定一条已经发生的轨迹，把初始状态概率、每次选中该动作的概率、每次得到该反馈的概率相乘。这里把奖励和下一状态合写成环境的联合分布 <i>P</i>，初始状态由 <i>ρ</i><sub>0</sub> 产生。</p>
+        <div class="formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-steps">
+              <mtr>
+                <mtd><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub><mrow><mo>(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>)</mo></mrow></mtd>
+              </mtr>
+              <mtr>
+                <mtd><mo rspace=".28em">×</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mo>[</mo><mrow class="pg-score"><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow><mi>P</mi><mrow><mo>(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>]</mo></mrow></mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div></div>
+        <p>初始状态的分布和环境的反馈规则都与策略参数 <i>θ</i> 无关。但改动 <i>θ</i> 会改变抽中的动作，进而改变我们实际遇到哪些环境反馈。</p>
+      </section>
+
+      <section class="lesson-section" id="pg-objective">
+        <h2>策略要最大化什么？</h2>
+        <p>每条轨迹都有一个从回合开头算起的折扣总回报 <i>R</i>(<i>τ</i>)。用轨迹发生的概率加权，就得到策略的目标 <i>J</i>(<i>θ</i>)。下面用离散轨迹写出期望。若回合有固定时限，可以把剩余时长也放进状态。</p>
+        <div class="formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-aligned">
+              <mtr>
+                <mtd><mi>R</mi><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>r</mi><mi>t</mi></msub></mtd>
+              </mtr>
+              <mtr>
+                <mtd><mi>J</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>p</mi><mi>θ</mi></msub></mrow></msub><mrow><mo>[</mo><mi>R</mi><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>]</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>τ</mi></munder><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mi>R</mi><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div></div>
+        <p id="pg-return-example">取折扣因子 <i>γ</i> = 0.5。如果植物第一小时开花，这条轨迹的回报是 3。第三小时才开花，对应奖励 [0, 0, 3]，回报是 0.75。假如前一种轨迹占 20%、后一种占 50%，其余轨迹得 0 分，那么期望回报是 0.2 × 3 + 0.5 × 0.75 = 0.975。</p>
+        <p>梯度上升沿着 ∇<sub>θ</sub><i>J</i> 调整参数，即 <i>θ</i> ← <i>θ</i> + <i>α</i>∇<sub>θ</sub><i>J</i>。但目标里乘着环境概率，我们没有它的公式，梯度从哪里来？</p>
+      </section>
+
+      <section class="lesson-section" id="pg-update">
+        <h2>为什么不用知道环境的转移概率？</h2>
+        <ol class="pg-derivation">
+          <li>
+            <h3>对固定轨迹，只有它出现的概率随 θ 变化</h3>
+            <p>轨迹里的奖励已经记录在 <i>τ</i> 中。用恒等式 ∇<i>p</i> = <i>p</i>∇ log <i>p</i>，让轨迹概率重新进入期望。</p>
+            <div class="formula"><div class="math-scroll">
+              <math display="block">
+                <mtable class="pg-math-aligned">
+                  <mtr>
+                    <mtd><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mtd>
+                    <mtd><mo lspace=".28em" rspace=".28em">=</mo><munder><mo>∑</mo><mi>τ</mi></munder><mi>R</mi><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><msub><mo>∇</mo><mi>θ</mi></msub><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mtd>
+                  </mtr>
+                  <mtr>
+                    <mtd></mtd>
+                    <mtd><mo lspace=".28em" rspace=".28em">=</mo><munder><mo>∑</mo><mi>τ</mi></munder><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mi>R</mi><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mtd>
+                  </mtr>
+                  <mtr>
+                    <mtd></mtd>
+                    <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>p</mi><mi>θ</mi></msub></mrow></msub><mrow><mo>[</mo><mi>R</mi><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>]</mo></mrow></mtd>
+                  </mtr>
+                </mtable>
+              </math>
+            </div></div>
+          </li>
+          <li>
+            <h3>取对数，连乘变连加</h3>
+            <div class="formula"><div class="math-scroll">
+              <math display="block">
+                <mtable class="pg-math-steps">
+                  <mtr>
+                    <mtd><mi>log</mi><mspace width="0.167em"/><msub><mi>p</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow><mo>=</mo><mi>log</mi><mspace width="0.167em"/><msub><mi>ρ</mi><mn>0</mn></msub><mrow><mo>(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>)</mo></mrow></mtd>
+                  </mtr>
+                  <mtr>
+                    <mtd><mo>+</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><mo stretchy="false">[</mo><mrow class="pg-score"><mi>log</mi><mspace width="0.167em"/><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow></mtd>
+                  </mtr>
+                  <mtr>
+                    <mtd><mspace width="1.5em"/><mo>+</mo><mi>log</mi><mspace width="0.167em"/><mi>P</mi><mrow><mo>(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo></mrow><mo stretchy="false">]</mo></mtd>
+                  </mtr>
+                </mtable>
+              </math>
+            </div></div>
+            <dl class="pg-factor-list">
+              <div><dt>初始状态 <i>ρ</i><sub>0</sub></dt><dd>对 θ 的导数为 0</dd></div>
+              <div class="pg-score"><dt>选动作 <i>π</i><sub>θ</sub></dt><dd>保留 ∇<sub>θ</sub> log <i>π</i><sub>θ</sub>(<i>a</i><sub>t</sub> | <i>s</i><sub>t</sub>)</dd></div>
+              <div><dt>环境反馈 <i>P</i></dt><dd>对 θ 的导数为 0</dd></div>
+            </dl>
+          </li>
+          <li>
+            <h3>代回去，只给采到的动作求导</h3>
+            <p>所以 ∇<sub>θ</sub> log <i>p</i><sub>θ</sub>(<i>τ</i>) 等于各步动作对数概率梯度之和。用 <i>u</i><sub>t</sub> 表示其中第 <i>t</i> 步的梯度。</p>
+            <div class="formula pg-key-formula"><div class="math-scroll">
+              <math display="block">
+                <mtable class="pg-math-aligned">
+                  <mtr>
+                    <mtd><msub><mi>u</mi><mi>t</mi></msub></mtd>
+                    <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mtd>
+                  </mtr>
+                  <mtr>
+                    <mtd><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mtd>
+                    <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>p</mi><mi>θ</mi></msub></mrow></msub><mrow><mo>[</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow class="pg-weight"><mi>R</mi><mrow><mo>(</mo><mi>τ</mi><mo>)</mo></mrow></mrow><mrow class="pg-score"><msub><mi>u</mi><mi>t</mi></msub></mrow><mo>]</mo></mrow></mtd>
+                  </mtr>
+                </mtable>
+              </math>
+            </div></div>
+            <p>环境仍然决定采到什么轨迹。训练时由交互提供 <i>τ</i> 和回报，由策略网络计算 <i>u</i><sub>t</sub>。这两类数据就足以估计梯度。</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="lesson-section" id="pg-matrix">
+        <h2>动手算一次对数概率梯度</h2>
+        <p>给策略一个温度特征，即室温减去 26 ℃。用两个独立权重输出开、关空调的 logits，再用 Softmax 转为概率。对所选动作，logit 梯度就是动作的 one-hot 向量减去当前概率向量。再乘输入特征，就得到权重梯度。</p>
         <figure class="pg-figure" id="pg-matrix-demo">
           <figcaption>选开或关空调时，梯度各是什么？</figcaption>
-          <p>取 28 ℃ 时的状态 <math><mi>s</mi><mo>=</mo><mrow><mo>[</mo><mn>2</mn><mo>]</mo></mrow></math>，权重 <math><mi>θ</mi><mo>=</mo><msup><mrow><mo>[</mo><mi>ln</mi><mspace width="0.167em"/><mn>2</mn><mo>,</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ln</mi><mspace width="0.167em"/><mn>2</mn><mo>]</mo></mrow><mo>⊤</mo></msup></math>。两行权重分别乘以 2，得到上一节的 logits，开、关空调的概率仍是 <math><mfrac><mn>2</mn><mn>3</mn></mfrac></math> 和 <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>。切换选中的动作，看看两个权重各该往哪里调。</p>
+          <p>取 28 ℃ 时的状态 <math><mi>s</mi><mo>=</mo><mrow><mo>[</mo><mn>2</mn><mo>]</mo></mrow></math>，权重 <math><mi>θ</mi><mo>=</mo><msup><mrow><mo>[</mo><mi>ln</mi><mspace width="0.167em"/><mn>2</mn><mo>,</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ln</mi><mspace width="0.167em"/><mn>2</mn><mo>]</mo></mrow><mo>⊤</mo></msup></math>。两行权重分别乘以 2，开、关空调的概率是 <math><mfrac><mn>2</mn><mn>3</mn></mfrac></math> 和 <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>。切换选中的动作，看看两个权重各该往哪里调。</p>
           <div class="pill-row pg-control" role="group" aria-label="抽中的动作">
             <button class="choice" type="button" data-pg-action="0" aria-pressed="true">开空调</button>
             <button class="choice" type="button" data-pg-action="1" aria-pressed="false">关空调</button>
@@ -194,265 +290,238 @@
         </details>
       </section>
 
-      <section class="method problem-card" id="pg-rollout">
-        <h3><span class="section-number">1.1.1.2.0.3</span> 数据怎么进入训练</h3>
-        <p class="pg-quick">策略生成动作 → 环境给出反馈 → 奖励变成训练权重 → 更新策略 → 重新采样。</p>
-        <ol>
-          <li><strong>采集。</strong> 固定本轮采样策略。每一步输入状态，从策略分布抽动作，再把状态、动作、奖励、下一状态和回合结束标记记下来。例如，一条轨迹在 28 ℃ 和 26 ℃ 时都选了开空调，各得 0 分。第三小时开始时室温是 24 ℃，这次选择关空调，随后植物开花，得 3 分并结束回合。</li>
-          <li><strong>整理。</strong> 按轨迹顺序把记录存入本轮缓冲区。根据每条轨迹的奖励和回合边界，给每一步算回报或估计优势。这样，第三小时开花的奖励也会计入前两个小时的回报。</li>
-          <li><strong>训练。</strong> 把存下来的状态和动作送回策略网络，重算这些动作在当前参数下的对数概率。用上一步算好的权重来调整这些概率。优化器每处理一个训练小批次就更新一次参数。</li>
-          <li><strong>换批。</strong> 本轮更新结束后，用更新后的策略去环境里采样，新数据进入下一轮训练。</li>
-        </ol>
-        <figure class="pg-figure">
-          <figcaption>PPO 如何在一轮内复用采样数据</figcaption>
-          <svg viewBox="0 0 520 250" role="img" aria-labelledby="pg-rollout-title">
-            <title id="pg-rollout-title">采样得到固定缓冲区，计算优势后重复训练，再用新策略采样</title>
-            <defs><marker id="pg-rollout-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" class="pg-arrow-head"/></marker></defs>
-            <rect class="pg-score-box" x="20" y="24" width="207" height="65" rx="9"/>
-            <rect class="pg-state-box" x="293" y="24" width="207" height="65" rx="9"/>
-            <rect class="pg-output-box" x="293" y="133" width="207" height="65" rx="9"/>
-            <rect class="pg-weight-box" x="20" y="133" width="207" height="65" rx="9"/>
-            <g fill="none" class="pg-svg-arrow" marker-end="url(#pg-rollout-arrow)">
-              <path d="M227 56H288"/><path d="M397 89V128"/><path d="M293 166H232"/><path d="M123 133V94"/>
-            </g>
-            <text x="123" y="53">当前策略采样</text><text class="pg-svg-label" x="123" y="75">例：收集 2,048 步</text>
-            <text x="396" y="53">固定本轮缓冲区</text><text class="pg-svg-label" x="396" y="75">计算回报和优势</text>
-            <text x="396" y="162">多个 epoch 更新</text><text class="pg-svg-label" x="396" y="184">每个 mini-batch 更新一次</text>
-            <text x="123" y="162">换成新策略</text><text class="pg-svg-label" x="123" y="184">下一轮替换缓冲区</text>
-            <text class="pg-svg-label" x="260" y="230">一个 epoch 走完一遍本轮缓冲区</text>
-          </svg>
-          <p>PPO 还会保存采样时动作的旧对数概率和所需的价值估计。训练时，用价值估计计算优势，用旧对数概率和重算的新对数概率得到<span class="term-help">概率比<button type="button" class="term-help-button" aria-label="解释 概率比" aria-describedby="pg-term-probability-ratio" hidden><span aria-hidden="true">?</span></button><span class="term-help-tip" id="pg-term-probability-ratio" role="tooltip" hidden>在同一个状态下，用新策略选中该动作的概率除以旧策略的概率。比如从 0.2 升到 0.3，概率比就是 1.5。</span></span>。</p>
-          <p><strong>算一遍。</strong> 采到 2,048 条交互记录，每个小批次 256 条。遍历整个缓冲区一次叫一个 <span class="term-help">epoch<button type="button" class="term-help-button" aria-label="解释 epoch" aria-describedby="pg-term-epoch" hidden><span aria-hidden="true">?</span></button><span class="term-help-tip" id="pg-term-epoch" role="tooltip" hidden>把这批训练数据完整过一遍。一次 epoch 可以包含多个小批次，因此也可以包含多次参数更新。</span></span>，共更新 8 次。若训练 10 个 epoch，就是用这同一批记录更新 80 次，然后换新策略重新采样。</p>
-        </figure>
-      </section>
-
-      <section class="method problem-card" id="pg-objective">
-        <h3><span class="section-number">1.1.1.2.0.4</span> 优化目标与动作价值</h3>
-        <p class="pg-quick">训练目标看整轮能拿多少奖励。动作价值看在某个状态先做指定动作，之后平均能拿多少奖励。</p>
-        <p>先定义一条轨迹上从第 <math><mi>t</mi></math> 步开始的折扣回报 <math><msub><mi>G</mi><mi>t</mi></msub></math>（reward-to-go）。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>G</mi><mi>t</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mi>γ</mi><mrow><mi>k</mi><mo>−</mo><mi>t</mi></mrow></msup><msub><mi>r</mi><mi>k</mi></msub></math></div>
-          <p><math><mi>T</mi></math> 是回合步数，<math><mi>γ</mi></math> 是折扣因子。当前这一步的奖励按 1 倍计入，之后每多一步就再乘一次折扣因子。</p>
+      <section class="lesson-section" id="pg-basics-review">
+        <h2>同一个梯度，两种动作权重</h2>
+        <p>现在每一步都乘着同一个整轨迹回报。能否让每一步只看自己来得及影响的奖励？如果想更早更新，又能用什么估计尚未看到的回报？</p>
+        <div class="pg-branches">
+          <a href="#reinforce"><strong>REINFORCE</strong><span>回合走完，用实际采到的未来回报。</span><span aria-hidden="true">→</span></a>
+          <a href="#actor-critic"><strong>Actor–Critic</strong><span>走一步，用即时奖励和价值预测。</span><span aria-hidden="true">→</span></a>
         </div>
-        <figure class="pg-figure pg-return-graph" id="pg-return-example">
-          <figcaption>按定义展开三小时轨迹的折扣回报（<math><mi>γ</mi><mo>=</mo><mn>0.5</mn></math>）</figcaption>
-          <svg viewBox="0 0 342 262" role="img" aria-labelledby="pg-return-graph-title pg-return-graph-desc">
-            <title id="pg-return-graph-title">三个奖励按折扣系数直接连到三个回报</title>
-            <desc id="pg-return-graph-desc">r₀ 和 r₁ 都是 0，r₂ 是 3。G₀ 接收 r₀、γ 乘 r₁、连续乘两次 γ 的 r₂，合计 0.75。G₁ 接收 r₁、γ 乘 r₂，合计 1.5。G₂ 只接收 r₂，等于 3。</desc>
-            <defs>
-              <marker id="pg-return-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-                <path d="M0 0L8 4L0 8Z" fill="context-stroke"/>
-              </marker>
-            </defs>
-            <g class="pg-return-edges pg-return-zero">
-              <path d="M78 36H199"/><path d="M78 128L199 47"/><path d="M78 222L199 56"/>
-            </g>
-            <g class="pg-return-edges pg-return-one">
-              <path d="M78 222L199 145"/>
-            </g>
-            <path d="M137 128H156" class="pg-return-bridge"/>
-            <g class="pg-return-edges pg-return-one">
-              <path d="M78 128H199"/>
-            </g>
-            <g class="pg-return-edges pg-return-two">
-              <path d="M78 230H199"/>
-            </g>
-            <g class="pg-return-inputs">
-              <rect x="6" y="13" width="72" height="48" rx="6"/>
-              <rect x="6" y="108" width="72" height="48" rx="6"/>
-              <rect x="6" y="203" width="72" height="48" rx="6"/>
-              <text x="42" y="35">r₀ = 0</text><text class="pg-svg-label" x="42" y="53">开空调</text>
-              <text x="42" y="130">r₁ = 0</text><text class="pg-svg-label" x="42" y="148">开空调</text>
-              <text x="42" y="225">r₂ = 3</text><text class="pg-svg-label" x="42" y="243">开花</text>
-            </g>
-            <g class="pg-return-output pg-return-zero">
-              <rect x="204" y="13" width="132" height="48" rx="6"/>
-              <text x="270" y="35">G₀ = 0.75</text><text class="pg-svg-label" x="270" y="53">r₀ + γr₁ + γ·γr₂</text>
-            </g>
-            <g class="pg-return-output pg-return-one">
-              <rect x="204" y="108" width="132" height="48" rx="6"/>
-              <text x="270" y="130">G₁ = 1.5</text><text class="pg-svg-label" x="270" y="148">r₁ + γr₂</text>
-            </g>
-            <g class="pg-return-output pg-return-two">
-              <rect x="204" y="203" width="132" height="48" rx="6"/>
-              <text x="270" y="225">G₂ = 3</text><text class="pg-svg-label" x="270" y="243">r₂</text>
-            </g>
-            <g class="pg-return-factor pg-return-zero" transform="translate(132 92)">
-              <rect x="-10" y="-9" width="20" height="18" rx="7"/><text>γ</text>
-            </g>
-            <g class="pg-return-factor pg-return-zero" transform="translate(118 167)">
-              <rect x="-14" y="-9" width="28" height="18" rx="7"/><text>γγ</text>
-            </g>
-            <g class="pg-return-factor pg-return-one" transform="translate(145 179)">
-              <rect x="-10" y="-9" width="20" height="18" rx="7"/><text>γ</text>
-            </g>
-          </svg>
-          <p>第三小时开花的奖励直接计入 <math><msub><mi>G</mi><mn>2</mn></msub></math>，乘一次 <math><mi>γ</mi></math> 后计入 <math><msub><mi>G</mi><mn>1</mn></msub></math>，连续乘两次 <math><mi>γ</mi></math> 后计入 <math><msub><mi>G</mi><mn>0</mn></msub></math>。</p>
-        </figure>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><mi>J</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mrow><mo>[</mo><msub><mi>G</mi><mn>0</mn></msub><mo>]</mo></mrow></math></div>
-          <p><math><msub><mi>G</mi><mn>0</mn></msub></math> 是取 <math><mi>t</mi><mo>=</mo><mn>0</mn></math> 得到的特例，表示一条轨迹从回合起点算起的折扣回报。<math><mi>J</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></math> 是当前策略生成的所有可能轨迹的起点回报的期望。</p>
-          <p><math><mi>τ</mi></math> 表示一条完整轨迹。</p>
-        </div>
-        <p>要判断 28 ℃ 时开空调有多好，先固定这个温度和开空调这个动作，之后继续按策略 <math><mi>π</mi></math> 行动。对符合这个条件的轨迹取 <math><msub><mi>G</mi><mi>t</mi></msub></math> 的期望，就得到动作价值 <math><msup><mi>Q</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow></math>。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msup><mi>Q</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>𝔼</mi><mi>π</mi></msub><mrow><mo>[</mo><msub><mi>G</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mi>s</mi><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><mi>a</mi><mo>]</mo></mrow><mo>,</mo><mspace width="0.75em"/><mo>∀</mo><mi>t</mi></math></div>
-          <p>折扣从当前动作开始算。即使开空调当下的奖励是 0，之后开花的奖励也会计入这个动作的价值。</p>
-        </div>
-      </section>
-
-      <section class="method problem-card" id="pg-update">
-        <h3><span class="section-number">1.1.1.2.0.5</span> PG 家族怎么更新</h3>
-        <p class="pg-quick"><span class="pg-weight">这步值多少</span> × <span class="pg-score">往哪个方向改</span> → 这条记录对更新的贡献。</p>
-        <p>策略梯度定理把两样东西乘在一起。动作的对数概率梯度给出调整方向，当前策略下的动作价值 <math><msup><mi>Q</mi><msub><mi>π</mi><mi>θ</mi></msub></msup><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo></mrow></math> 给出这一步的权重。再按 <math><msup><mi>γ</mi><mi>t</mi></msup></math> 折回回合起点，对各步求和，对轨迹取期望。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mrow><mo>[</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow class="pg-weight"><msup><mi>γ</mi><mi>t</mi></msup><msup><mi>Q</mi><msub><mi>π</mi><mi>θ</mi></msub></msup><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow><mrow class="pg-score"><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow><mo>]</mo></mrow></math></div>
-          <p>参数沿估计的梯度方向更新 <math><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>+</mo><mi>α</mi><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi></math>，<math><mi>α</mi></math> 是学习率。</p>
-        </div>
-        <p>实际训练时，要从数据估计动作价值。减去只依赖状态的基线后，样本的权重会改变，取期望后仍得到同一个策略梯度。用状态价值作基线，得到的就是优势。正权重推动所选动作的概率上升，负权重反向推动。</p>
-        <ul>
-          <li><a href="#reinforce">REINFORCE</a> 用完整轨迹里实际发生的折扣奖励来估计 <math><msup><mi>Q</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow></math>。</li>
-          <li><a href="#actor-critic">Actor–Critic</a> 学习一个 Critic。它可以直接估计 <math><msup><mi>Q</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow></math>，也可以用估计的状态价值构造优势。</li>
-          <li><a href="#trpo">TRPO</a> 和 <a href="#ppo">PPO</a> 用新旧策略对已选动作的概率比构造代理目标。TRPO 约束策略的 <span class="term-help">KL 散度<button type="button" class="term-help-button" aria-label="解释 KL 散度" aria-describedby="pg-term-kl" hidden><span aria-hidden="true">?</span></button><span class="term-help-tip" id="pg-term-kl" role="tooltip" hidden>衡量两个概率分布差异的量。两个分布相同时为 0。TRPO 用它限制新旧策略的动作分布变化。</span></span>，PPO 裁剪代理目标中的概率比项。</li>
-          <li><a href="#rloo">RLOO</a> 用同组其他样本的平均奖励做基线。<a href="#grpo">GRPO</a> 用组内均值和标准差算相对优势，再用 PPO 式代理目标更新。</li>
-        </ul>
-      </section>
-
-      <section class="lesson-section review problem-card-review" id="pg-basics-review">
-        <h3><span class="section-number">1.1.1.2.0.6</span> 总结与练习</h3>
-        <p>策略给动作分配概率，动作价值决定对数概率梯度的权重。REINFORCE 和 Actor–Critic 用不同方式得到这个训练信号。</p>
-        <p><strong>练习。</strong> 第一小时开空调没有得分，为什么之后开花的奖励仍会影响开空调的概率？如果改为选关空调，对它对应的权重的偏导是多少？样本权重为 <math><mo>−</mo><mn>2</mn></math> 时，这个分量的加权梯度又是多少？</p>
-        <details><summary>查看答案</summary><p>之后开花的奖励计入 28 ℃ 时开空调的动作价值。选关空调时，对它对应的权重的偏导是 <math><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>)</mo></mrow><mo>×</mo><mn>2</mn><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac></math>。乘 <math><mo>−</mo><mn>2</mn></math> 后是 <math><mo>−</mo><mfrac><mn>8</mn><mn>3</mn></mfrac></math>。</p></details>
-        <p>同样一份回报很高，对不同起点的动作一样好吗？可以先看 <a href="#reinforce-2">REINFORCE 的基线</a>。</p>
-        <p class="lesson-source">图示参考 <a href="https://lilianweng.github.io/posts/2018-04-08-policy-gradient/">Lilian Weng 的 Policy Gradient Algorithms</a>，梯度推导参见 <a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html">Spinning Up</a>。</p>
+        <details><summary>自测 · 想知道环境项去哪了？</summary><p>它仍在抽样分布里。我们对一条固定轨迹的对数概率求导时，环境的反馈规则接收固定的状态和动作，因此对 <i>θ</i> 的导数为零。</p></details>
+        <p class="lesson-source">讲解结构参考 <a href="https://chatgpt.com/share/6b15befa-0610-83eb-a2fe-1e7d0ffd20ea">分享对话「介绍策略梯度」</a>。轨迹推导参见 <a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html">Spinning Up</a>。</p>
       </section>
     </article>
-    <article class="pg-topic" id="reinforce" data-lesson aria-labelledby="reinforce-title" hidden>
-      <header class="chapter">
-        <p class="chapter-path">1.1.1.2.1 <span>RLHF / Policy Gradient</span></p>
+
+    <article class="pg-topic pg-primer" id="reinforce" data-lesson aria-labelledby="reinforce-title" hidden>
+      <header class="chapter pg-intro">
+        <p class="chapter-path"><span>RLHF / Policy Gradient</span></p>
         <h1 id="reinforce-title">REINFORCE</h1>
+        <p>植物第三小时开花得 3 分。这个奖励应该影响哪几步？走完整个回合，就能用实际发生的奖励算出每一步的权重。</p>
       </header>
-      <section class="method problem-card" id="reinforce-1">
-        <h3><span class="section-number">1.1.1.2.1.1</span> 采样回报与梯度估计</h3>
-        <p class="pg-quick">采完一个回合，用每一步实际得到的折扣回报 <math><msub><mi>G</mi><mi>t</mi></msub></math> 估计该动作的价值。</p>
-        <p>如果用当前策略反复采样，给定同一个状态和动作，<a href="#pg-objective">采样回报 <math><msub><mi>G</mi><mi>t</mi></msub></math></a> 的条件期望就是 <math><msup><mi>Q</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow></math>。REINFORCE 直接用每条轨迹产生的 <math><msub><mi>G</mi><mi>t</mi></msub></math> 作为这个动作价值的样本估计。</p>
-        <p>在<a href="#pg-update">策略梯度公式</a>中，用样本回报替换动作价值，再对 <math><mi>N</mi></math> 条采样轨迹取平均，就得到 Monte Carlo 梯度估计。</p>
-        <div class="formula"><div class="math-scroll"><math display="block"><mrow><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mo>≈</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>t</mi></munder><mrow class="pg-weight"><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>G</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><mo>∇</mo><mi>log</mi><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>a</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>∣</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></mrow></math></div><p><i>N</i> 是本批轨迹数，<i>i</i> 标识第几条轨迹。</p></div>
-        <figure class="flow pg-method-flow">
-          <figcaption>一条轨迹怎样变成梯度</figcaption>
-          <ol>
-            <li><strong>走到回合结束</strong><span>记录每一步的状态、动作和奖励</span></li>
-            <li><strong>从后向前算</strong><span>从 <math><msub><mi>G</mi><mi>T</mi></msub><mo>=</mo><mn>0</mn></math> 开始，用 <math><msub><mi>G</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><msub><mi>G</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></math> 算回报</span></li>
-            <li><strong>加权并求和</strong><span>用 <math><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>G</mi><mi>t</mi></msub></math> 乘动作对数概率梯度</span></li>
-          </ol>
-        </figure>
-        <p><strong>算一遍。</strong> <a href="#pg-return-example">三小时温控轨迹</a>的奖励是 <math><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>3</mn><mo>]</mo></mrow></math>。取 <math><mi>γ</mi><mo>=</mo><mn>0.5</mn></math>，从终点往回算，第三小时开花时 <math><msub><mi>G</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn></math>。前两小时没有即时奖励，各折扣一次，得到 <math><msub><mi>G</mi><mn>1</mn></msub><mo>=</mo><mn>1.5</mn></math> 和 <math><msub><mi>G</mi><mn>0</mn></msub><mo>=</mo><mn>0.75</mn></math>。</p>
-        <p>单看第一小时开空调的贡献，取学习率 <math><mi>α</mi><mo>=</mo><mn>0.1</mn></math>、权重 <math><msup><mi>γ</mi><mn>0</mn></msup><msub><mi>G</mi><mn>0</mn></msub><mo>=</mo><mn>0.75</mn></math>。把开空调的梯度列向量乘以 0.075，得到权重改变量 <math><msup><mrow><mo>[</mo><mn>0.05</mn><mo>,</mo><mo>−</mo><mn>0.05</mn><mo>]</mo></mrow><mo>⊤</mo></msup></math>。28 ℃ 对应的输入还是 2，所以开空调的 logit 加 0.1，关空调的 logit 减 0.1。用 Softmax 重算，开空调的概率从 <math><mfrac><mn>2</mn><mn>3</mn></mfrac></math> 升到约 71.0%。</p>
-        <details class="pg-details problem-card-details"><summary>为什么去掉动作以前的奖励？</summary>
-          <p>把轨迹概率取对数，环境项与策略参数无关，导数只剩各步的动作对数概率梯度。给定第 <math><mi>t</mi></math> 步行动前的历史，对当前动作取平均有</p>
-          <div class="math-scroll"><math display="block"><mrow><mi>𝔼</mi><mrow><mo>[</mo><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>]</mo></mrow><mo>=</mo><msub><mo>∇</mo><mi>θ</mi></msub><msub><mo>∑</mo><mi>a</mi></msub><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>a</mi><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>=</mo><mn>0</mn></mrow></math></div>
-          <p>因此，已发生的奖励与这个梯度项相乘后，期望为 0。</p>
+
+      <section class="lesson-section" id="reinforce-1">
+        <h2>当前动作只能影响从现在起的奖励</h2>
+        <p>在<a href="#pg-update">通用 PG 公式</a>里，第 <i>t</i> 步的梯度 <i>u</i><sub>t</sub> 乘着整条轨迹的回报。把回报在抽取当前动作之前切开。此前的奖励已经确定，和当前动作的梯度相乘后，平均贡献为零。留下来的 <i>G</i><sub>t</sub> 叫从当前步开始的回报（reward-to-go）。</p>
+        <div class="formula pg-key-formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-aligned">
+              <mtr>
+                <mtd><msub><mi>G</mi><mi>t</mi></msub></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mi>γ</mi><mrow><mi>k</mi><mo>−</mo><mi>t</mi></mrow></msup><msub><mi>r</mi><mi>k</mi></msub></mtd>
+              </mtr>
+              <mtr>
+                <mtd><msub><mo>∇</mo><mi>θ</mi></msub><mi>J</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>p</mi><mi>θ</mi></msub></mrow></msub><mrow><mo>[</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>T</mi><mo>−</mo><mn>1</mn></mrow></munderover><mrow class="pg-weight"><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>G</mi><mi>t</mi></msub></mrow><mrow class="pg-score"><msub><mi>u</mi><mi>t</mi></msub></mrow><mo>]</mo></mrow></mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div></div>
+        <p><i>G</i><sub>t</sub> 以第 <i>t</i> 步为起点折扣。前面再乘 <i>γ</i><sup>t</sup>，把权重换回 <i>J</i> 所用的回合起点。式子仍是精确的期望。</p>
+        <details><summary>展开证明 · 为什么过去奖励的贡献为零？</summary>
+          <p>给定抽动作前的完整历史，过去的奖励是常数。对当前动作取平均，把 <i>π</i><sub>θ</sub> 乘上它的对数梯度，得到概率本身的梯度。所有动作的概率和为 1，导数为 0。</p>
+          <div class="formula"><div class="math-scroll">
+            <math display="block">
+              <mtable class="pg-math-aligned">
+                <mtr>
+                  <mtd><munder><mo>∑</mo><mi>a</mi></munder><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>a</mi><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>a</mi><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mtd>
+                  <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mo>∇</mo><mi>θ</mi></msub><munder><mo>∑</mo><mi>a</mi></munder><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mi>a</mi><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mtd>
+                </mtr>
+                <mtr>
+                  <mtd></mtd>
+                  <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mo>∇</mo><mi>θ</mi></msub><mn>1</mn></mtd>
+                </mtr>
+                <mtr>
+                  <mtd></mtd>
+                  <mtd><mo lspace=".28em" rspace=".28em">=</mo><mn>0</mn></mtd>
+                </mtr>
+              </mtable>
+            </math>
+          </div></div>
+          <p>这个抵消发生在期望里。一条具体样本乘上过去的奖励，数值可以非零。</p>
         </details>
-      </section>
-      <section class="method problem-card" id="reinforce-sampling">
-        <h3><span class="section-number">1.1.1.2.1.2</span> 单轨迹与分支采样</h3>
-        <p class="pg-quick">两种方式都用实际采样的回报估计动作价值，区别在于后续轨迹从哪里开始采。</p>
-        <p><strong>单轨迹采样（single-path sampling）。</strong> 每个回合从初始状态出发，每小时按当前策略选一个动作，直到开花或死亡。例如，室温从 28 ℃ 降到 26 ℃ 时选了开空调，下一小时植物开花。从 26 ℃ 这一步算起，采样回报是 1.5。一条完整轨迹能为它经过的每一步各提供一个回报样本，这是上面标准 REINFORCE 的做法。</p>
-        <p><strong>分支采样（vine sampling）。</strong> 先跑主轨迹，再挑一些中间状态保存下来。例如回到 26 ℃ 时的同一个环境状态，分出三条轨迹，第一步都开空调，之后各自按当前策略走到回合结束。若三次回报分别为 1.5、0 和 1.5，就用平均值 1 估计这个状态下开空调的动作价值。也可以从同一个状态另开一组，第一步固定为关空调，单独估计关空调的价值。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><mrow>
-            <msup><mover accent="true"><mi>Q</mi><mo>^</mo></mover><mi>π</mi></msup><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo><mo>=</mo>
-            <mfrac><mn>1</mn><mi>K</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover><msubsup><mi>G</mi><mi>t</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup>
-          </mrow></math></div>
-          <p><math><mi>K</mi></math> 是同一状态、同一首动作下的续跑次数。计算该状态和动作的梯度贡献时，可以用这个平均回报替代单次采到的 <math><msub><mi>G</mi><mi>t</mi></msub></math>。</p>
-        </div>
-        <p>在同一固定策略和时间齐次环境下，自然采样中遇到同一个完整状态和动作的样本也可以合并。分支的价值是把采样预算集中在难以到达或想仔细比较的状态上。代价是需要能恢复完整环境状态，并花额外步数续跑。TRPO 论文比较了这两种采样方式。<a href="https://proceedings.mlr.press/v37/schulman15.pdf#page=5">TRPO §5</a></p>
-      </section>
-      <section class="method problem-card" id="reinforce-2">
-        <h3><span class="section-number">1.1.1.2.1.3</span> 方差与基线</h3>
-        <p>回报会随采样波动。可以减去只依赖状态的基线 <i>b</i>(<i>s</i><sub>t</sub>) 来降低方差。面对同一个状态，基线对所有可能动作相同，因此其梯度项在动作分布下的期望为零。</p>
-        <p class="lesson-source"><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html">Spinning Up 的策略优化推导</a></p>
-      </section>
-      <section class="lesson-section review problem-card-review" id="reinforce-review">
-        <h3><span class="section-number">1.1.1.2.1.4</span> 总结与练习</h3>
-        <p>用完整轨迹产生的 <math><msub><mi>G</mi><mi>t</mi></msub></math> 估计动作价值，再给采样动作的梯度加权。</p>
-        <p><strong>练习</strong> 某回合第一小时的采样回报为 0.75，当前状态基线为 1.25。减去基线后的回报是多少？</p>
-        <details><summary>查看答案</summary><p>基线调整后的回报为 −0.5，因此该样本的梯度贡献会推动所采样动作的概率下降。</p></details>
-        <p>如果希望走一步就能估计优势，可以怎么做？接着看 <a href="#actor-critic">Actor–Critic</a>。</p>
-      </section>
-    </article>
-    <article class="pg-topic" id="actor-critic" data-lesson aria-labelledby="actor-critic-title" hidden>
-      <header class="chapter">
-        <p class="chapter-path">1.1.1.2.2 <span>RLHF / Policy Gradient</span></p>
-        <h1 id="actor-critic-title">Actor–Critic</h1>
-      </header>
-      <section class="method problem-card" id="actor-critic-1">
-        <h3><span class="section-number">1.1.1.2.2.1</span> Actor 怎么更新</h3>
-        <p class="pg-quick">Actor 仍用策略梯度。Critic 从刚发生的一步转移估计优势，给这次动作的对数概率梯度加权。</p>
-        <p>回到<a href="#pg-update">通用 PG 公式</a>。其中的动作价值 <math><msup><mi>Q</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow></math> 可以减去状态价值 <math><msup><mi>V</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math>，得到优势。因为同一个状态下所有动作减去的基线相同，策略梯度的期望保持不变。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msup><mi>A</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow><mo>=</mo><msup><mi>Q</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>,</mo><mi>a</mi><mo>)</mo></mrow><mo>−</mo><msup><mi>V</mi><mi>π</mi></msup><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math></div>
-        </div>
-        <p>REINFORCE 可以用实际采到的 <math><msub><mi>G</mi><mi>t</mi></msub></math> 估计动作价值。这里介绍的<strong>单步 Actor–Critic</strong> 学一个 Critic <math><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math>，预测从状态 <math><mi>s</mi></math> 出发继续按当前策略行动的预期折扣回报。一条交互记录 <math><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>,</mo><msub><mi>r</mi><mi>t</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>d</mi><mi>t</mi></msub><mo>)</mo></mrow></math> 到手后，我们已经知道即时奖励和下一状态。把即时奖励加上 Critic 对后续回报的预测，就得到动作价值的一步估计 <math><msub><mi>y</mi><mi>t</mi></msub></math>。再减去当前状态的预测，就得到优势估计 <math><msub><mi>δ</mi><mi>t</mi></msub></math>，也叫 TD 误差。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub><mo>)</mo></mrow><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></math></div>
-          <p><math><msub><mi>d</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn></math> 表示回合已结束，后续价值取 0。回合继续时 <math><msub><mi>d</mi><mi>t</mi></msub><mo>=</mo><mn>0</mn></math>。</p>
-        </div>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
-        </div>
-        <p>如果 Critic 预测的是当前策略的真实状态价值，那么在固定状态和动作下，对环境反馈取期望，就有下面的等式。训练中的 Critic 还在学习，所以实际使用的是近似优势。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>𝔼</mi><msub><mi>π</mi><mi>θ</mi></msub></msub><mrow><mo>[</mo><msub><mi>δ</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>]</mo></mrow><mo>=</mo><msup><mi>A</mi><msub><mi>π</mi><mi>θ</mi></msub></msup><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>a</mi><mi>t</mi></msub><mo>)</mo></mrow></math></div>
-        </div>
-        <p>用优势给 <a href="#pg-update">PG 公式</a>加权，再用 <math><msub><mi>δ</mi><mi>t</mi></msub></math> 估计这个优势，就得到 Actor 的单步更新。<math><mi>α</mi></math> 是策略学习率，<math><msup><mi>γ</mi><mi>t</mi></msup></math> 沿用基础页的折扣回合目标。计算策略梯度时，把 <math><msub><mi>δ</mi><mi>t</mi></msub></math> 当作固定的样本权重。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>+</mo><mi>α</mi><mrow class="pg-weight"><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>δ</mi><mi>t</mi></msub></mrow><mrow class="pg-score"><msub><mo>∇</mo><mi>θ</mi></msub><mi>log</mi><mspace width="0.167em"/><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow></math></div>
-        </div>
-        <p class="lesson-source"><a href="https://www.incompleteideas.net/book/bookdraft2018mar21.pdf#page=353">Sutton 和 Barto §13.5 的单步 Actor–Critic</a></p>
-      </section>
-      <section class="method problem-card" id="actor-critic-2">
-        <h3><span class="section-number">1.1.1.2.2.2</span> Critic 学什么，怎么更新</h3>
-        <p><strong>两个输出，两种训练目标。</strong> Actor <math><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mo>·</mo><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></math> 输出开、关空调的概率。Critic <math><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><mi>s</mi><mo>)</mo></mrow></math> 输出一个数，估计从这个温度出发、按当前 Actor 行动的回报。所以 Actor 的策略变了，Critic 要预测的价值也会跟着变。</p>
-        <p><strong>可以用两个网络，也可以共享前面的层。</strong> 下面按两套独立参数写公式。共享时，同一份状态特征分别接策略头和价值头，共享层接收两种损失的梯度。<a href="https://proceedings.mlr.press/v48/mniha16.pdf#page=4">A3C 的共享网络示例</a></p>
-        <p><strong>Critic 用 TD(0) 拟合当前状态的价值。</strong> 先用这条转移算出目标 <math><msub><mi>y</mi><mi>t</mi></msub></math>，把它固定下来。然后最小化当前预测与目标的平方误差，只对当前状态的预测求导。<math><mi>β</mi></math> 是 Critic 的学习率。</p>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>L</mi><mi>V</mi></msub><mrow><mo>(</mo><mi>φ</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>)</mo></mrow><mn>2</mn></msup></math></div>
-          <p>这次反向传播只经过 <math><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></math>。用来算目标的下一状态预测 <math><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></math> 停止梯度。</p>
-        </div>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><mi>φ</mi><mo>←</mo><mi>φ</mi><mo>+</mo><mi>β</mi><mrow class="pg-weight"><msub><mi>δ</mi><mi>t</mi></msub></mrow><mrow class="pg-state"><msub><mo>∇</mo><mi>φ</mi></msub><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow></math></div>
-        </div>
-        <p><strong>用同一条温控记录算一遍。</strong> 第一小时在 28 ℃ 开空调，降到 26 ℃，还没开花，奖励为 0。Critic 当前预测 28 ℃ 的价值为 0.5、26 ℃ 的价值为 2。取 γ = 0.5，TD 目标为 1，TD 误差为 0.5。</p>
-        <figure class="pg-figure">
-          <figcaption>同一条转移更新两个模型</figcaption>
-          <svg viewBox="0 0 520 222" role="img" aria-labelledby="pg-ac-svg-title">
-            <title id="pg-ac-svg-title">TD 误差给 Actor 的对数概率梯度加权，也给 Critic 的价值预测提供修正量</title>
-            <defs><marker id="pg-ac-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="pg-arrow-head" d="M0 0L8 4L0 8Z"/></marker></defs>
-            <rect class="pg-weight-box" x="140" y="17" width="240" height="58" rx="9"/>
-            <rect class="pg-score-box" x="24" y="132" width="218" height="70" rx="9"/>
-            <rect class="pg-state-box" x="278" y="132" width="218" height="70" rx="9"/>
-            <path class="pg-svg-arrow" fill="none" marker-end="url(#pg-ac-arrow)" d="M260 75V101H133V127"/>
-            <path class="pg-svg-arrow" fill="none" marker-end="url(#pg-ac-arrow)" d="M260 101H387V127"/>
-            <text x="260" y="43">δ = 0 + 0.5 × 2 − 0.5</text><text class="pg-svg-label" x="260" y="63">TD 误差 0.5</text>
-            <text x="133" y="160">Actor</text><text class="pg-svg-label" x="133" y="185">提高开空调的概率</text>
-            <text x="387" y="160">Critic</text><text class="pg-svg-label" x="387" y="185">把 0.5 朝目标 1 调高</text>
-          </svg>
+        <figure class="pg-figure pg-lab" id="pg-return-lab">
+          <figcaption>沿三小时轨迹，查看每一步的回报</figcaption>
+          <div class="pg-slider pg-control">
+            <label for="pg-gamma">折扣 γ</label>
+            <input id="pg-gamma" type="range" min="0" max="1" step="0.1" value="0.5">
+            <output id="pg-gamma-value" for="pg-gamma">0.5</output>
+          </div>
+          <div class="pill-row pg-control" role="group" aria-label="查看哪一小时的动作">
+            <button type="button" class="choice" data-pg-step="0" aria-pressed="true">第 1 小时</button>
+            <button type="button" class="choice" data-pg-step="1" aria-pressed="false">第 2 小时</button>
+            <button type="button" class="choice" data-pg-step="2" aria-pressed="false">第 3 小时</button>
+          </div>
+          <ol class="pg-timeline">
+            <li data-pg-reward-step data-window="current"><small>第 1 小时</small><strong>28 ℃ · 开空调</strong><span>r₀ = 0</span><em>当前步</em></li>
+            <li data-pg-reward-step data-window="future"><small>第 2 小时</small><strong>26 ℃ · 开空调</strong><span>r₁ = 0</span><em>计入</em></li>
+            <li data-pg-reward-step data-window="future"><small>第 3 小时</small><strong>24 ℃ · 关空调</strong><span>r₂ = 3，开花</span><em>计入</em></li>
+          </ol>
+          <p class="pg-result" id="pg-return-result" role="status">G₀ = 0 + 0.5 × 0 + 0.5² × 3 = 0.75。回合起点权重 γ⁰G₀ = 0.75。</p>
         </figure>
-        <p>这是第一小时，<math><msup><mi>γ</mi><mn>0</mn></msup><mo>=</mo><mn>1</mn></math>。开空调对应的策略梯度分量是 <math><mfrac><mn>2</mn><mn>3</mn></mfrac></math>，乘上 0.5 后，该分量是 <math><mfrac><mn>1</mn><mn>3</mn></mfrac></math>。另一边，Critic 在 28 ℃ 的预测低于目标，按自己的梯度把它往上调。若用一个独立参数存 28 ℃ 的价值，取 <math><mi>β</mi><mo>=</mo><mn>0.1</mn></math>，这一步就会把该值从 0.5 更新到 0.55。</p>
       </section>
-      <section class="method problem-card" id="actor-critic-data">
-        <h3><span class="section-number">1.1.1.2.2.3</span> 需要等到回合结束吗</h3>
-        <p><strong>单步 Actor–Critic 收到一条转移就可以更新。</strong> 在第一小时结束时，植物可能还没开花，但我们已经有了即时奖励 0 和下一状态 26 ℃。Critic 的预测补上了后续尚未观察到的回报，这叫自举（bootstrapping）。REINFORCE 使用的实际回报 <math><msub><mi>G</mi><mi>t</mi></msub></math> 则要到回合结束才知道。</p>
-        <p>开花或死亡属于真正的终止，后续价值设为 0。若只是在中途收满一个训练批次，回合仍在继续，就可以用批末状态的价值接上。单步法更早给出训练信号，代价是估计会受到 Critic 预测误差的影响。多步 Actor–Critic 或 GAE 也可以先收集一小段轨迹再更新。<a href="https://arxiv.org/abs/1506.02438">GAE 论文</a></p>
+
+      <section class="lesson-section" id="reinforce-sampling">
+        <h2>把期望换成采样平均</h2>
+        <p>固定当前策略，跑完 <i>N</i> 个回合。第 <i>i</i> 个回合有 <i>T</i><sub>i</sub> 步，从末尾的 <i>G</i><sub>T</sub> = 0 向前递推 <i>G</i><sub>t</sub> = <i>r</i><sub>t</sub> + <i>γG</i><sub>t+1</sub>。把记录下来的状态和动作送回策略网络，得到每步的 <i>u</i><sub>t</sub>，加权求和后除以<strong>回合数</strong>。更新一次参数，再用新策略采样。</p>
+        <div class="formula pg-key-formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-aligned">
+              <mtr>
+                <mtd><mover accent="true"><mi>g</mi><mo>^</mo></mover></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow></munderover><mrow class="pg-weight"><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>G</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow><mrow class="pg-score"><msub><mi>u</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub></mrow></mtd>
+              </mtr>
+              <mtr>
+                <mtd><mi>θ</mi></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">←</mo><mi>θ</mi><mo>+</mo><mi>α</mi><mover accent="true"><mi>g</mi><mo>^</mo></mover></mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div></div>
+        <p>只取三小时轨迹的首步贡献，<i>γ</i><sup>0</sup><i>G</i><sub>0</sub> = 0.75，<a href="#pg-matrix">开空调的对数概率梯度</a>为 [2/3, −2/3]<sup>⊤</sup>。学习率取 0.1，权重改变量就是 [0.05, −0.05]<sup>⊤</sup>，开空调的概率从 66.7% 升到 71.0%。这是<a href="#pg-probability">开场概率图</a>里的正权重更新。</p>
+        <details><summary>延伸 · 如果可以回到同一个环境状态呢？</summary><p>标准做法沿每条轨迹自然采一条后续路径。若模拟器能恢复完整环境状态，可以从同一个 26 ℃ 状态多次续跑，固定同一个首动作，之后按当前策略走。若三次回报为 1.5、0、1.5，平均回报为 1。分支采样用额外交互来细估某个状态下某个动作的回报。<a href="https://proceedings.mlr.press/v37/schulman15.pdf#page=5">TRPO 论文 §5</a></p></details>
       </section>
-      <section class="lesson-section review problem-card-review" id="actor-critic-review">
-        <h3><span class="section-number">1.1.1.2.2.4</span> 总结与练习</h3>
-        <p>一条转移产生一个 TD 误差。Actor 用它估计优势，调整选中动作的概率。Critic 用它修正当前状态的价值预测。</p>
-        <p><strong>练习。</strong> 如果植物在这一小时死亡，奖励为 0，当前预测价值为 0.5，TD 误差是多少？Actor 和 Critic 各往哪个方向更新？</p>
-        <details><summary>查看答案</summary><p>终止后没有后续价值，TD 误差是 −0.5。这个样本推动 Actor 降低刚才所选动作的概率，也推动 Critic 调低当前状态的价值预测。</p></details>
+
+      <section class="lesson-section" id="reinforce-2">
+        <h2>回报为正，也可能低于预期</h2>
+        <p>如果这次开空调拿到 0.75，但从这个状态出发通常能拿到 1.25，这次经验提供的是负信号。可以用 <i>G</i><sub>t</sub> − <i>b</i>(<i>s</i><sub>t</sub>) 给梯度加权。基线 <i>b</i> 在抽当前动作前就固定下来，对这个状态下的所有动作都相同，因此它在期望中的贡献为零。</p>
+        <figure class="pg-figure pg-lab" id="pg-baseline-lab">
+          <figcaption>同一次开空调，换一条基线</figcaption>
+          <div class="pg-slider pg-control">
+            <label for="pg-baseline">状态基线 b(s₀)</label>
+            <input id="pg-baseline" type="range" min="0" max="1.5" step="0.05" value="0.5">
+            <output id="pg-baseline-value" for="pg-baseline">0.5</output>
+          </div>
+          <div class="pg-baseline-chart">
+            <div><span>实际回报 G₀ = 0.75</span><div class="pg-bar-track" aria-hidden="true"><span style="--bar-size: 50%"></span></div></div>
+            <div><span>状态基线 b(s₀) = <span data-pg-baseline-label>0.5</span></span><div class="pg-bar-track" aria-hidden="true"><span data-pg-baseline-bar style="--bar-size: 33.33%"></span></div></div>
+          </div>
+          <p class="pg-result" id="pg-baseline-result" role="status">0.75 − 0.5 = +0.25。这一步推动开空调的概率上升。</p>
+        </figure>
+        <p>合适的基线能降低采样方差。这里的基线在抽动作前固定，也像<a href="#reinforce-1">过去的奖励</a>一样乘上一个条件期望为零的梯度。样本仍使用实际走完后得到的 <i>G</i><sub>t</sub>，这就是带基线的 REINFORCE。</p>
+      </section>
+
+      <section class="lesson-section" id="reinforce-review">
+        <h2>第一小时就想更新怎么办？</h2>
+        <details><summary>自测 · 第三小时的折扣权重是多少？</summary><p>当 γ = 0.5 时，第三小时的 <i>G</i><sub>2</sub> 是 3。换回回合起点，权重是 0.5² × 3 = 0.75。</p></details>
+        <div class="pg-branches">
+          <a href="#actor-critic"><strong>继续读 Actor–Critic</strong><span>用 Critic 接上尚未看到的后续回报。</span><span aria-hidden="true">→</span></a>
+        </div>
       </section>
     </article>
+
+    <article class="pg-topic pg-primer" id="actor-critic" data-lesson aria-labelledby="actor-critic-title" hidden>
+      <header class="chapter pg-intro">
+        <p class="chapter-path"><span>RLHF / Policy Gradient</span></p>
+        <h1 id="actor-critic-title">Actor–Critic</h1>
+        <p>刚从 28 ℃ 降到 26 ℃，即时奖励是 0。假如 Critic 觉得 26 ℃ 的前景更好，这条转移现在就能为策略提供学习信号。</p>
+      </header>
+
+      <section class="lesson-section" id="actor-critic-1">
+        <h2>用价值预测接上回报</h2>
+        <p>从<a href="#reinforce-2">带基线的梯度</a>出发。让 Critic <i>V</i><sub>φ</sub>(<i>s</i>) 预测从状态 <i>s</i> 出发、继续按当前策略走的期望折扣回报。先用它当基线，权重是 <i>G</i><sub>t</sub> − <i>V</i><sub>φ</sub>(<i>s</i><sub>t</sub>)。</p>
+        <ol class="pg-derivation">
+          <li><h3>拆开实际回报</h3><p><i>G</i><sub>t</sub> = <i>r</i><sub>t</sub> + <i>γG</i><sub>t+1</sub>。这一步交互结束时，<i>r</i><sub>t</sub> 已经到手，真实的 <i>G</i><sub>t+1</sub> 还未知。</p></li>
+          <li><h3>用下一状态的预测填上后一项</h3><p>用 <i>V</i><sub>φ</sub>(<i>s</i><sub>t+1</sub>) 接上后续回报，称为自举（bootstrapping）。真正终止时，这一项取 0。记终止标记 <i>d</i><sub>t</sub> 为 1，否则为 0。</p>
+            <div class="formula"><div class="math-scroll">
+              <math display="block">
+                <mtable class="pg-math-aligned">
+                  <mtr>
+                    <mtd><msub><mi>y</mi><mi>t</mi></msub></mtd>
+                    <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mi>r</mi><mi>t</mi></msub><mo>+</mo><mi>γ</mi><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>d</mi><mi>t</mi></msub><mo>)</mo></mrow><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></mtd>
+                  </mtr>
+                  <mtr>
+                    <mtd><mrow class="pg-weight"><msub><mi>δ</mi><mi>t</mi></msub></mrow></mtd>
+                    <mtd><mo lspace=".28em" rspace=".28em">=</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mtd>
+                  </mtr>
+                </mtable>
+              </math>
+            </div></div>
+          </li>
+          <li><h3>Actor 用 TD 误差给动作加权</h3><p>TD 目标 <i>y</i><sub>t</sub> 比当前价值预测高，<i>δ</i><sub>t</sub> 就为正，这个样本推动所选动作的概率上升。Actor 做梯度上升，对 <i>δ</i><sub>t</sub> 停止梯度。</p>
+            <div class="formula pg-key-formula"><div class="math-scroll"><math display="block"><mi>θ</mi><mo>←</mo><mi>θ</mi><mo>+</mo><mi>α</mi><mrow class="pg-weight"><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>δ</mi><mi>t</mi></msub></mrow><mrow class="pg-score"><msub><mi>u</mi><mi>t</mi></msub></mrow></math></div></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="lesson-section" id="actor-critic-2">
+        <h2>同一个误差，也用来教 Critic</h2>
+        <p>Critic 把当前价值预测往 <i>y</i><sub>t</sub> 拉近。将这个目标固定，对平方误差做梯度下降。反向传播只经过当前状态的价值，目标里用到的下一状态预测停止梯度。<i>β</i> 是 Critic 的学习率。</p>
+        <div class="formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-aligned">
+              <mtr>
+                <mtd><msub><mi>L</mi><mi>V</mi></msub></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>−</mo><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow><mo>)</mo></mrow><mn>2</mn></msup></mtd>
+              </mtr>
+              <mtr>
+                <mtd><mi>φ</mi></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">←</mo><mi>φ</mi><mo>+</mo><mi>β</mi><mrow class="pg-weight"><msub><mi>δ</mi><mi>t</mi></msub></mrow><msub><mo>∇</mo><mi>φ</mi></msub><msub><mi>V</mi><mi>φ</mi></msub><mrow><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div></div>
+        <figure class="pg-figure pg-lab" id="pg-td-lab">
+          <figcaption>一次转移，两个更新</figcaption>
+          <div class="pill-row pg-control" role="group" aria-label="选择温控转移">
+            <button class="choice" type="button" data-pg-transition="cool" aria-pressed="true">第一小时 · 降温</button>
+            <button class="choice" type="button" data-pg-transition="flower" aria-pressed="false">第三小时 · 开花</button>
+            <button class="choice" type="button" data-pg-transition="death" aria-pressed="false">第一小时 · 死亡</button>
+          </div>
+          <div class="pg-slider pg-control">
+            <label for="pg-next-value">下一状态预测 V(sₜ₊₁)</label>
+            <input id="pg-next-value" type="range" min="0" max="3" step="0.1" value="2">
+            <output id="pg-next-output" for="pg-next-value">2</output>
+          </div>
+          <p class="pg-result" id="pg-transition-label">28 ℃ 开空调 → 26 ℃，回合继续。γ = 0.5。</p>
+          <div class="pg-td-results" role="status" aria-atomic="true">
+            <p class="pg-td-error" id="pg-td-error">y₀ = 0 + 0.5 × 2 = 1。δ₀ = 1 − 0.5 = +0.5。</p>
+            <div class="pg-update-pair">
+              <div><strong class="pg-score">Actor · 动作概率</strong><p id="pg-td-actor">权重 γ⁰δ₀ = +0.5，推动开空调的概率上升。</p></div>
+              <div><strong class="pg-state">Critic · 当前价值</strong><p id="pg-td-critic">预测 0.5 朝目标 1 上调。表格更新后为 0.55。</p></div>
+            </div>
+          </div>
+          <p class="pg-result">示例分别展示单条样本的 Actor 更新方向，以及 β = 0.1 时表格 Critic 的更新结果。切换到死亡可观察终止时的负误差。</p>
+        </figure>
+        <details><summary>展开 · 两个输出可以共享一个网络吗？</summary><p>可以。两套独立参数时，Actor 只优化动作分布，Critic 只拟合当前状态的价值。共享特征层时，策略头和价值头各自计算损失，两者的梯度都可以流回共享层。<a href="https://proceedings.mlr.press/v48/mniha16.pdf#page=4">A3C 的共享网络示例</a></p></details>
+      </section>
+
+      <section class="lesson-section" id="actor-critic-data">
+        <h2>用同一条轨迹对照</h2>
+        <p>回到第一小时在 28 ℃ 开空调、降到 26 ℃ 的那次转移。拿到的训练权重取决于我们愿意等多久，以及我们有多信任价值预测。</p>
+        <div class="pg-comparison">
+          <table>
+            <thead><tr><th scope="col">比较</th><th scope="col">REINFORCE</th><th scope="col">单步 Actor–Critic</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">首步权重</th><td>γ⁰G₀ = 0.75</td><td>γ⁰δ₀ = 0.5</td></tr>
+              <tr><th scope="row">数据齐备</th><td>第三小时，开花后</td><td>第一小时，降到 26 ℃ 后</td></tr>
+              <tr><th scope="row">回报来源</th><td>完整的采样奖励</td><td>即时奖励 + 后续价值预测</td></tr>
+              <tr><th scope="row">估计取舍</th><td>按当前策略采样时无偏，回报可能波动很大</td><td>通常降低方差，Critic 的误差可能带来偏差</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details><summary>展开 · 偏差从哪来？</summary><p>如果 Critic 给出的是真实状态价值，那么给定当前状态和动作，下一状态价值等于剩余回报的条件均值。因此 TD 误差在这个条件下和 <i>G</i><sub>t</sub> − <i>V</i><sub>φ</sub>(<i>s</i><sub>t</sub>) 有相同的期望。近似 Critic 的下一状态误差可能随所选动作而变化，于是会进入期望策略梯度。</p></details>
+        <p>回合真的结束时，后续价值取 0。如果只是采样批次切断，环境仍可继续，就从批末状态自举。<a href="https://www.incompleteideas.net/book/bookdraft2018mar21.pdf#page=353">Sutton 与 Barto §13.5</a></p>
+      </section>
+
+      <section class="lesson-section" id="actor-critic-review">
+        <h2>自测 · 从反馈到两次更新</h2>
+        <details><summary>植物开花得 3 分，原预测为 1.5，会怎么更新？</summary><p>终止时 <i>y</i><sub>t</sub> = 3，<i>δ</i><sub>t</sub> = +1.5。这个样本推动 Actor 提高所选动作的概率，也让 Critic 把该状态的价值预测往 3 调高。</p></details>
+        <div class="pg-branches">
+          <a href="#trpo"><strong>继续读 TRPO</strong><span>已有动作权重之后，一次策略更新该走多远？</span><span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </article>
+
     <article class="pg-topic" id="trpo" data-lesson aria-labelledby="trpo-title" hidden>
       <header class="chapter">
         <p class="chapter-path">1.1.1.2.3 <span>RLHF / Policy Gradient</span></p>
@@ -462,10 +531,20 @@
         <h3><span class="section-number">1.1.1.2.3.1</span> 信赖域约束</h3>
         <p class="pg-quick">最大化代理收益，同时让平均 KL ≤ 阈值。</p>
         <p>用旧策略采样数据，在旧策略访问的状态上约束新旧策略的平均 KL 散度，并最大化由概率比和优势构成的代理目标。约束控制的是更新前后动作分布的距离。</p>
-        <div class="formula"><div class="math-scroll"><math display="block"><mrow>
-          <munder><mi>max</mi><mi>θ</mi></munder><msub><mi>𝔼</mi><mtext>old</mtext></msub><mo>[</mo><mi>q</mi><mi>A</mi><mo>]</mo><mspace width="1.2em"/><mtext>约束</mtext><mspace width=".6em"/>
+        <div class="formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-steps">
+              <mtr>
+                <mtd><munder><mi>max</mi><mi>θ</mi></munder><msub><mi>𝔼</mi><mtext>old</mtext></msub><mo>[</mo><mi>q</mi><mi>A</mi><mo>]</mo></mtd>
+              </mtr>
+              <mtr>
+                <mtd><mtext>约束</mtext><mspace width=".6em"/>
           <msub class="pg-weight"><mi>𝔼</mi><mtext>old</mtext></msub><mo>[</mo><msub><mi>D</mi><mtext>KL</mtext></msub><mo>(</mo><msub><mi>π</mi><mtext>old</mtext></msub><mo>∥</mo><msub><mi>π</mi><mi>θ</mi></msub><mo>)</mo><mo>]</mo><mo>≤</mo><mi>δ</mi>
-        </mrow></math></div><p><i>q</i> 是新旧动作概率之比，<i>A</i> 是旧策略下估计的优势。KL 对旧策略访问的状态求平均。</p></div>
+        </mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div><p><i>q</i> 是新旧动作概率之比，<i>A</i> 是旧策略下估计的优势。KL 对旧策略访问的状态求平均。</p></div>
         <p><strong>算一遍。</strong> 室温 28 ℃ 时，旧策略开空调的概率是 2/3。若更新后这个概率升到 0.8，两版开关分布的 KL 散度约为 0.049，超过阈值 0.02。若缩短更新步长，候选概率变为 0.73，KL 约为 0.010。这时约束满足，再检查代理目标是否提高。</p>
       </section>
       <section class="method problem-card" id="trpo-2">
@@ -489,10 +568,21 @@
         <h3><span class="section-number">1.1.1.2.4.1</span> 裁剪代理目标</h3>
         <p class="pg-quick">取普通代理收益和裁剪代理收益里较小的那个。</p>
         <p>在一批旧策略样本上计算优势和新旧策略的动作概率比。PPO-Clip 取裁剪前后代理收益的较小值，削弱有利方向上的过大变化带来的优化动力。同批轨迹通常可以用于多个小批次更新。</p>
-        <div class="formula"><div class="math-scroll"><math display="block"><mrow>
-          <mi>q</mi><mo>=</mo><mfrac><msub><mi>π</mi><mi>θ</mi></msub><msub><mi>π</mi><mtext>old</mtext></msub></mfrac><mo>,</mo><mspace width="1em"/>
-          <mi>ℓ</mi><mo>=</mo><mi>min</mi><mo>(</mo><mrow class="pg-score"><mi>q</mi><mi>A</mi></mrow><mo>,</mo><mrow class="pg-weight"><mi>clip</mi><mo>(</mo><mi>q</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><mi>A</mi></mrow><mo>)</mo>
-        </mrow></math></div><p>分子和分母用同一状态和动作。<i>A</i> 是这个旧样本的优势，ε 控制用于计算代理收益的裁剪区间。</p></div>
+        <div class="formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-aligned">
+              <mtr>
+                <mtd><mi>q</mi></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><mfrac><msub><mi>π</mi><mi>θ</mi></msub><msub><mi>π</mi><mtext>old</mtext></msub></mfrac></mtd>
+              </mtr>
+              <mtr>
+                <mtd><mi>ℓ</mi></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><mi>min</mi><mo>(</mo><mrow class="pg-score"><mi>q</mi><mi>A</mi></mrow><mo>,</mo><mrow class="pg-weight"><mi>clip</mi><mo>(</mo><mi>q</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><mi>A</mi></mrow><mo>)</mo>
+        </mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div><p>分子和分母用同一状态和动作。<i>A</i> 是这个旧样本的优势，ε 控制用于计算代理收益的裁剪区间。</p></div>
         <figure class="pg-figure" id="pg-ppo-demo">
           <figcaption>滑动开空调的概率比，看哪一端变平</figcaption>
           <div class="pill-row pg-control" role="group" aria-label="优势的正负">
@@ -569,10 +659,21 @@
         <h3><span class="section-number">1.1.1.2.6.1</span> 组内标准化</h3>
         <p class="pg-quick">优势 =（我的奖励 − 同组均值）÷（同组标准差 + ε）。</p>
         <p>从同一初始室温采样一组回合。每个回合的最终得分先减去组均值，再除以组标准差加上用于数值稳定的小常数。这样就能比较同组回合的相对表现。</p>
-        <div class="formula"><div class="math-scroll"><math display="block"><mrow>
-          <msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>−</mo><mover class="pg-weight"><mi>r</mi><mo>¯</mo></mover></mrow><mrow><msub class="pg-state"><mi>σ</mi><mi>r</mi></msub><mo>+</mo><mi>ε</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/>
-          <msub><mi>σ</mi><mi>r</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msup><mrow><mo>(</mo><msub><mi>r</mi><mi>j</mi></msub><mo>−</mo><mover><mi>r</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt>
-        </mrow></math></div><p>这里用总体标准差，<i>K</i> 是组大小，ε 是防止除以零的小常数。</p></div>
+        <div class="formula"><div class="math-scroll">
+          <math display="block">
+            <mtable class="pg-math-aligned">
+              <mtr>
+                <mtd><msub><mi>A</mi><mi>i</mi></msub></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><mfrac><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>−</mo><mover class="pg-weight" accent="true"><mi>r</mi><mo>¯</mo></mover></mrow><mrow><msub class="pg-state"><mi>σ</mi><mi>r</mi></msub><mo>+</mo><mi>ε</mi></mrow></mfrac></mtd>
+              </mtr>
+              <mtr>
+                <mtd><msub><mi>σ</mi><mi>r</mi></msub></mtd>
+                <mtd><mo lspace=".28em" rspace=".28em">=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>K</mi></mfrac><munder><mo>∑</mo><mi>j</mi></munder><msup><mrow><mo>(</mo><msub><mi>r</mi><mi>j</mi></msub><mo>−</mo><mover accent="true"><mi>r</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt>
+        </mtd>
+              </mtr>
+            </mtable>
+          </math>
+        </div><p>这里用总体标准差，<i>K</i> 是组大小，ε 是防止除以零的小常数。</p></div>
         <figure class="pg-figure" id="pg-grpo-demo">
           <figcaption>中心化之后，奖励变成有正有负的优势</figcaption>
           <div class="pill-row pg-control" role="group" aria-label="植物回合得分分布">
