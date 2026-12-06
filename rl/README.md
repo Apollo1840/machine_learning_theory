@@ -150,3 +150,7 @@ see `policy_gradient.md`.
 
 - state space: $\infty$
 - action space: $\infty$
+
+### Advanced RLHF and LLM RL
+
+See [Advanced RLHF and LLM Reinforcement Learning](../llm/advance_rlhf.md) for PPO-based RLHF, DPO, RLOO, GRPO, and RL with verifiable rewards.

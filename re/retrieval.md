@@ -1,5 +1,8 @@
 # Retrieval
-Retrieval task is  finding relevant information from a large collection of data.
+
+The task of retrieval is to return the most relevant and useful documents/items from a massive collection based primarily on a user's query, context, and current intent.
+
+Unlike recommendation, retrieval is usually driven by an explicit query; recommendation can additionally rely on longer-term user preferences and implicit behavior.
 
 ## Document Retrieval (Search Engines)
 

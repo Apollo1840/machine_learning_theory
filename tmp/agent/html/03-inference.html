@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>推理时的策略编排 · 兰台-agent</title>
+  <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
+  <link rel="stylesheet" href="style.css?v=c0d80582">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<header class="masthead">
+  <div class="shell topbar">
+    <a class="brand" href="index.html">兰台-agent</a>
+    <nav class="course-nav" aria-label="课程大分区">
+      <a class="top-link" href="index.html">课程总览</a>
+      <a class="top-link" href="01-alignment.html">策略对齐</a>
+      <a class="top-link" href="02-environment.html">奖励与环境交互</a>
+      <a class="top-link" href="03-inference.html" aria-current="page">推理编排</a>
+      <a class="top-link" href="04-systems.html">训练与推理系统</a>
+    </nav>
+  </div>
+  <div class="shell">
+    <nav class="method-nav" aria-label="课程小分区">
+      <a href="03-inference.html" aria-current="page">运行时决策</a>
+    </nav>
+  </div>
+</header>
+<div class="shell workspace">
+  <aside class="sidebar">
+    <nav aria-label="章节树">
+      <p class="sidebar-title">运行时决策</p>
+      <details class="tree" open>
+        <summary>推理时的策略编排</summary>
+        <div class="tree-children">
+          <a class="tree-link" href="#patterns">控制流</a>
+          <a class="tree-link" href="#scaling">测试时算力</a>
+        </div>
+      </details>
+    </nav>
+  </aside>
+  <aside class="page-toc">
+    <nav aria-label="本页目录">
+      <p>本页目录</p>
+      <a href="#patterns">按任务选择控制流</a>
+      <a href="#scaling">测试时算力与成功率</a>
+      <a href="#review">总结与练习</a>
+    </nav>
+  </aside>
+  <main class="document" id="content">
+    <article data-lesson>
+      <header class="chapter">
+        <h1>推理时的策略编排</h1>
+        <p>保持模型参数固定，让控制器决定何时规划、行动、验证和停止。测试时预算 <math><mrow><msub><mi>𝒞</mi><mtext>test</mtext></msub></mrow></math> 可以分给采样、工具调用、搜索和审阅。</p>
+      </header>
+      <figure class="flow"><figcaption>生成与检查如何衔接</figcaption>
+        <ol>
+          <li><strong>读取当前上下文</strong><span>任务目标、计划和已有观察</span></li>
+          <li><strong>生成候选动作</strong><span>由模型提出下一步或完整回答</span></li>
+          <li><strong>执行或验证</strong><span>用反馈更新上下文，或选定答案</span></li>
+        </ol>
+      </figure>
+      <section class="lesson-section" id="patterns">
+      <h2><span class="section-number">3.1</span> 按任务选择控制流</h2>
+      <section class="method problem-card">
+        <h3>ReAct</h3>
+        <p>交错进行 Thought、Action 和 Observation。工具返回新观察后，重新判断下一步。</p>
+        
+      </section>
+      <section class="method problem-card">
+        <h3>Plan-Act</h3>
+        <p>先拆出子目标和依赖关系，再逐步执行。新观察推翻前提时，修订计划。</p>
+        
+      </section>
+      <section class="method problem-card">
+        <h3>Generate-Verifier</h3>
+        <p>将生成候选与校验分开，用规则、测试或审阅结果择优，也可以把反馈交回生成器。</p>
+        
+      </section>
+      <section class="method problem-card">
+        <h3>Multi-Agent</h3>
+        <p>通过角色分工和上下文隔离组织检索、实现、审阅。协调和消息传递也占用预算。</p>
+        
+      </section>
+    </section>
+      <section class="lesson-section" id="scaling">
+      <h2><span class="section-number">3.2</span> 测试时算力如何影响成功率</h2>
+      <p>Agent Test-Time Scaling 把额外预算用于多次采样、轨迹搜索、反思或验证。假设每条候选独立且正确率均为 <i>p</i>，采样 <i>N</i> 条，记至少一条正确的事件为 <i>A</i>。</p><div class="formula"><div class="math-scroll"><math display="block"><mrow><mrow><mi>P</mi><mrow><mo>(</mo><mi>A</mi><mo>)</mo></mrow></mrow><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mi>N</mi></msup></mrow></math></div><p>式子描述候选池包含正确答案的概率。最终准确率还取决于验证和选择，实际候选也可能彼此相关。</p></div><p>例如，修代码时先规划排查顺序，按测试反馈调整行动，再比较候选补丁并请独立角色审阅。</p>
+    </section>
+      <section class="lesson-section review problem-card-review" id="review">
+        <h2><span class="section-number">3.3</span> 总结与练习</h2>
+        <p>推理控制流决定如何分配采样、执行、验证与协作的预算。</p>
+        <p><strong>练习</strong> 候选池里有正确答案，最终输出就一定正确吗？</p>
+        <details><summary>查看答案</summary><p>最终结果还取决于验证器能否识别并选中该答案。</p></details>
+      </section>
+    </article>
+    <nav class="pagination" aria-label="章节翻页"><a href="02-environment.html"><small>上一页</small>奖励与环境交互</a><a href="04-systems.html"><small>下一页</small>训练与推理系统</a></nav>
+  </main>
+</div>
+</body>
+</html>

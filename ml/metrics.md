@@ -14,24 +14,43 @@ It represents how much of the percentage of the variance of a dependent variable
 ## Metrics for classification
 
 ### Confusion matrix
-A confusion matrix is used to indicate the performance of a classifier. It is typically formatted as a four-element matrix. Denote number of instances which are actual positive or negative, predicted as positive or negative.
 
-- Type I Error: accepted negative, i.e false alarm
-- Type II Error: rejected positive, i.e miss
+A confusion matrix counts predictions by **actual label** (rows) and **predicted label** (columns):
 
-| TP | FP | TN | FN |
-| ---- | ---- | ---- | ---- | 
+| Actual \ Predicted | Predicted Positive (P) | Predicted Negative (N) |
+| --- | ---: | ---: |
+| Actual Positive | True Positive (TP) | False Negative (FN) |
+| Actual Negative | False Positive (FP) | True Negative (TN) |
 
-- accuracy: T/A
-- precision (ppr): TP/pP
-- recall (sensitivity/sen, TP rate): TP/rP
-- reverse recall (specificity/spe, 1-FP rate): TN/rN
+> **Memory trick:** In this table, **P** and **N** mean the model's **predicted** Positive and Negative labels; the rows show the actual labels.
 
-(PS: ** rate: based on real condition)
+- **Type I error / false alarm**: FP — a negative instance predicted as positive.
+- **Type II error / miss**: FN — a positive instance predicted as negative.
+
+```mermaid
+flowchart TB
+    precision[Precision] --> recall[Recall / TPR]
+    recall --> specificity[Specificity / TNR]
+    specificity --> fallout[Fall-out / FPR]
+
+    recall --> roc(ROC Curve)
+    fallout --> roc
+```
+
+
+Let $actP=TP+FN$ be the number of actual positives and $actN=TN+FP$ be the number of actual negatives. Let $P=TP+FP$ and $N=TN+FN$ be the predicted-positive and predicted-negative counts; then $T=actP+actN=P+N$ is the total number of examples. Common metrics are:
+
+- accuracy: $(TP+TN)/(actP+actN)$
+- **precision**: $TP/P$
+- **recall** (sensitivity): $TP/actP$
+
+Another name of recall is True Positive Rate(TPR), regarding TPR:
+- True Negative Rate(TNR)  $TN/actN$, ie. the negative recall is also called **specificity**.
+- False Positive Rate(FPR) $FP/actN$, ie. 1-TNR, or **1-specificity**, is also called fall-out.
 
 Curves:
-- PR curve: Precision to Recall.
-- ROC curve: `1 - recall_reverse` to `recall` (= 1-spe to sen)(= FP rate to TP rate)
+- PR curve: Precision to Recall. (typically top-right circle)
+- ROC curve: FPR(fall-out) to TPR(recall).  (typically top-left circle)
 
 ROC curve explaination: 
 - bottom left means high Error II rate, all missed.

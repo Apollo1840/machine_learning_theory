@@ -68,7 +68,7 @@ $$
 
 ### How to use PPO to finetune the SFT
 
-refer `rl/PPO.md` for the introduction of PPO.
+For an introduction to PPO, see [Proximal Policy Optimization](../rl/ppo.md).
 
 PPO can be regarded as a simple variation of Policy Gradient (PG). In PG, we need know current reward of the state $r_t$ (after $a_t$),
 and policy function $\pi_{\theta}(a_t \| s_t)$, they are replaced by RM and Language model:
@@ -83,3 +83,4 @@ Note that,
 - $P_\theta$ is exactly the LLM we want.
 - $V_{\phi}(s)$ is finetuned from the SFT drived from previous steps.
 
+Since the release of GPT models, RLHF has advanced well beyond PPO. See [Advanced RLHF and LLM Reinforcement Learning](advance_rlhf.md) for DPO, RLOO, GRPO, and RL with verifiable rewards.

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给定状态，如何选择下一步？ · 兰台-agent</title>
+  <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
+  <link rel="stylesheet" href="style.css?v=c0d80582">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<header class="masthead">
+  <div class="shell topbar">
+    <a class="brand" href="index.html">兰台-agent</a>
+    <nav class="course-nav" aria-label="课程大分区">
+      <a class="top-link" href="index.html" aria-current="page">课程总览</a>
+      <a class="top-link" href="01-alignment.html">策略对齐</a>
+      <a class="top-link" href="02-environment.html">奖励与环境交互</a>
+      <a class="top-link" href="03-inference.html">推理编排</a>
+      <a class="top-link" href="04-systems.html">训练与推理系统</a>
+    </nav>
+  </div>
+  <div class="shell">
+    <nav class="method-nav" aria-label="课程小分区">
+      <a href="index.html" aria-current="page">学习路线</a>
+    </nav>
+  </div>
+</header>
+<div class="shell workspace">
+  <aside class="sidebar">
+    <nav aria-label="章节树">
+      <p class="sidebar-title">学习路线</p>
+      <details class="tree" open>
+        <summary>课程导读</summary>
+        <div class="tree-children">
+          <a class="tree-link" href="#route">四章学习路线</a>
+          <a class="tree-link" href="#scales">切换决策尺度</a>
+        </div>
+      </details>
+    </nav>
+  </aside>
+  <aside class="page-toc">
+    <nav aria-label="本页目录">
+      <p>本页目录</p>
+      <a href="#route">四章学习路线</a>
+      <a href="#scales">切换决策尺度</a>
+      <a href="#review">总结与练习</a>
+    </nav>
+  </aside>
+  <main class="document" id="content">
+    <article data-lesson>
+      <header class="chapter">
+        <h1>给定状态，如何选择下一步？</h1>
+        <p>把大模型与 Agent 看作条件决策策略 <math><mrow><mrow><mi>π</mi><mrow><mo>(</mo><mi>a</mi><mo>∣</mo><mi>s</mi><mo>)</mo></mrow></mrow></mrow></math>。状态可以是文本前缀，也可以包含工具结果、计划进度和团队消息。</p>
+      </header>
+      <nav class="featured" aria-label="RLHF 专题快捷入口">
+        <a href="01-alignment.html#reward-model"><strong>Reward Model</strong><span>从人类偏好到奖励分数</span></a>
+        <a href="01-policy-gradient.html"><strong>Policy Gradient</strong><span>用回报与优势更新策略</span></a>
+      </nav>
+      <figure class="flow"><figcaption>一次决策如何进入下一轮</figcaption>
+        <ol>
+          <li><strong>读取状态</strong><span><math><mrow><msub><mi>s</mi><mi>t</mi></msub></mrow></math></span></li>
+          <li><strong>从策略选择动作</strong><span><math><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>∼</mo><mrow><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><mo>·</mo><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mrow></mrow></math></span></li>
+          <li><strong>接收观察并更新</strong><span><math><mrow><msub><mi>o</mi><mi>t</mi></msub><mo>→</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math></span></li>
+        </ol>
+      </figure>
+      <section class="lesson-section" id="route">
+      <h2><span class="section-number">0.1</span> 四章学习路线</h2>
+      <ol class="toc">
+        <li><a href="01-alignment.html"><span>01</span><div><strong>策略对齐</strong><p>用示范与人类偏好训练回答策略。</p></div></a></li>
+        <li><a href="02-environment.html"><span>02</span><div><strong>奖励与环境交互</strong><p>用验证器或环境回报训练策略，区分奖励来源与交互步数。</p></div></a></li>
+        <li><a href="03-inference.html"><span>03</span><div><strong>推理编排</strong><p>在推理时组织规划、验证、搜索和多角色协作。</p></div></a></li>
+        <li><a href="04-systems.html"><span>04</span><div><strong>训练与推理系统</strong><p>用微调框架、RL 编排与推理引擎支撑整个过程。</p></div></a></li>
+      </ol>
+    </section>
+      <section class="lesson-section" id="scales">
+      <h2><span class="section-number">0.2</span> 切换决策尺度</h2>
+      <div class="demo">
+        <div class="pill-row" role="group" aria-label="动作尺度">
+          <button class="choice" type="button" aria-pressed="true" data-scale="token">生成 Token</button>
+          <button class="choice" type="button" aria-pressed="false" data-scale="tool">调用工具</button>
+          <button class="choice" type="button" aria-pressed="false" data-scale="team">分配角色</button>
+        </div>
+        <dl aria-live="polite"><dt>当前状态</dt><dd id="state-text">“请计算 17 × 23”，已有文本为“答案是”</dd><dt>下一步动作</dt><dd id="action-text">选择一个以“3”开头的 Token</dd></dl>
+        <p id="demo-result">模型为下一步分配概率，解码规则从分布中选出一个 Token。</p>
+      </div>
+    </section>
+      <section class="lesson-section review problem-card-review" id="review">
+        <h2><span class="section-number">0.3</span> 总结与练习</h2>
+        <p>四章依次讨论如何训练策略、利用反馈、组织推理和支撑执行。</p>
+        <p><strong>练习</strong> 调用工具后，状态增加了什么？</p>
+        <details><summary>查看答案</summary><p>工具返回的观察和新增的交互记录。</p></details>
+      </section>
+    </article>
+    <nav class="pagination" aria-label="章节翻页"><a href="01-alignment.html"><small>下一页</small>策略对齐</a></nav>
+  </main>
+</div>
+</body>
+</html>

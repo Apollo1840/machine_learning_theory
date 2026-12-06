@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>可验证奖励与多步交互 · 兰台-agent</title>
+  <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
+  <link rel="stylesheet" href="style.css?v=c0d80582">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<header class="masthead">
+  <div class="shell topbar">
+    <a class="brand" href="index.html">兰台-agent</a>
+    <nav class="course-nav" aria-label="课程大分区">
+      <a class="top-link" href="index.html">课程总览</a>
+      <a class="top-link" href="01-alignment.html">策略对齐</a>
+      <a class="top-link" href="02-environment.html" aria-current="page">奖励与环境交互</a>
+      <a class="top-link" href="03-inference.html">推理编排</a>
+      <a class="top-link" href="04-systems.html">训练与推理系统</a>
+    </nav>
+  </div>
+  <div class="shell">
+    <nav class="method-nav" aria-label="课程小分区">
+      <a href="02-environment.html" aria-current="page">强化学习训练</a>
+    </nav>
+  </div>
+</header>
+<div class="shell workspace">
+  <aside class="sidebar">
+    <nav aria-label="章节树">
+      <p class="sidebar-title">强化学习训练</p>
+      <details class="tree" open>
+        <summary>可验证奖励与多步交互</summary>
+        <div class="tree-children">
+          <a class="tree-link" href="#methods">训练方法</a>
+          <a class="tree-link" href="#overlap">RLVR 与 Agent RL</a>
+        </div>
+      </details>
+    </nav>
+  </aside>
+  <aside class="page-toc">
+    <nav aria-label="本页目录">
+      <p>本页目录</p>
+      <a href="#methods">验证结果怎样用于训练</a>
+      <a href="#overlap">RLVR 与 Agent RL 的交集</a>
+      <a href="#review">总结与练习</a>
+    </nav>
+  </aside>
+  <main class="document" id="content">
+    <article data-lesson>
+      <header class="chapter">
+        <h1>可验证奖励与多步交互</h1>
+        <p>从验证器获取答案反馈，再把决策扩展到多轮行动。奖励如何获得与任务如何交互是两条可以独立变化的维度。</p>
+      </header>
+      <figure class="flow"><figcaption>环境交互闭环</figcaption>
+        <ol>
+          <li><strong>读取状态</strong><span>问题、执行历史和当前观察</span></li>
+          <li><strong>采取动作</strong><span>回答、查看文件或运行测试</span></li>
+          <li><strong>接收反馈</strong><span>观察与奖励；更新状态，回到第一步</span></li>
+        </ol>
+      </figure>
+      <section class="lesson-section" id="methods">
+      <h2><span class="section-number">2.1</span> 验证结果怎样用于训练</h2>
+      <section class="method problem-card">
+        <h3>RFT · 筛选后再模仿</h3>
+        <p>这里指拒绝采样微调。为每个输入采样候选，把通过验证的回答保留下来做 SFT。</p>
+        <div class="formula"><div class="math-scroll"><math display="block"><mrow><msup><mi>𝒟</mi><mo>+</mo></msup><mo>=</mo><mo>{</mo><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mo>∣</mo><mrow><mi>V</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mn>1</mn><mo>}</mo></mrow></math></div></div>
+      </section>
+      <section class="method problem-card">
+        <h3>RLVR · 用验证奖励做强化学习</h3>
+        <p>把答案校验、编译或测试结果直接用作奖励，通过强化学习更新采样策略。下面是单轮的简化目标。</p>
+        <div class="formula"><div class="math-scroll"><math display="block"><mrow><munder><mi>max</mi><mi>π</mi></munder><msub><mi>𝔼</mi><mrow><mi>y</mi><mo>∼</mo><mrow><mi>π</mi><mrow><mo>(</mo><mo>·</mo><mo>∣</mo><mi>x</mi><mo>)</mo></mrow></mrow></mrow></msub><mrow><mo>[</mo><mrow><mi>V</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>]</mo></mrow></mrow></math></div></div>
+      </section>
+      <section class="method problem-card">
+        <h3>Agent RL · 优化整条交互轨迹</h3>
+        <p>环境动作会改变后续决策条件。在 MDP 中可按当前状态行动，在 POMDP 中可用观察历史或信念状态作为策略输入。</p>
+        <div class="formula"><div class="math-scroll"><math display="block"><mrow><mrow><mi>J</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow></mrow><mo>=</mo><msub><mi>𝔼</mi><mrow><mi>τ</mi><mo>∼</mo><msub><mi>π</mi><mi>θ</mi></msub></mrow></msub><mrow><mo>[</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow><mi>T</mi></munderover><msup><mi>γ</mi><mi>t</mi></msup><msub><mi>r</mi><mi>t</mi></msub><mo>]</mo></mrow></mrow></math></div><p>γ 是折扣因子。奖励若只在最后出现，训练仍需判断早期行动对结果的贡献。</p></div>
+      </section>
+    </section>
+      <section class="lesson-section" id="overlap">
+      <h2><span class="section-number">2.2</span> 同一任务可以同时使用 RLVR 与 Agent RL</h2>
+      <p>修代码的 Agent 多轮读取文件、编辑并运行测试，属于多步交互。若训练时用单元测试通过率作为最终奖励，同时也属于 RLVR。若只保留通过的轨迹做监督微调，更新方式则是 RFT。</p>
+    </section>
+      <section class="lesson-section review problem-card-review" id="review">
+        <h2><span class="section-number">2.3</span> 总结与练习</h2>
+        <p>RLVR 描述奖励来源，Agent RL 描述多步交互。</p>
+        <p><strong>练习</strong> Agent 多轮编辑并以测试通过率取得最终奖励，属于哪类？</p>
+        <details><summary>查看答案</summary><p>多步交互属于 Agent RL，使用可验证奖励的部分也属于 RLVR。</p></details>
+      </section>
+    </article>
+    <nav class="pagination" aria-label="章节翻页"><a href="01-alignment.html"><small>上一页</small>策略对齐</a><a href="03-inference.html"><small>下一页</small>推理编排</a></nav>
+  </main>
+</div>
+</body>
+</html>

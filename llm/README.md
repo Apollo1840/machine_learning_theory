@@ -1,6 +1,6 @@
-# Large Language Models (LLM)
+# 1. Large Language Models (LLM)
 
-## Introduction
+## 1.1 Introduction
 
 An area significantly improved performance of solving classic Doc2Doc problem. 
 The reason behind it is its true emerged 'intelligence'.
@@ -22,19 +22,73 @@ Hence we use it solve modern Doc2Doc Problem (or modern NLP Problem) such as:
   - interact with simulation tools
 
 
-## Theory
+## 1.2 Theory
 
-| Model     | Type      |  Encoder | Decoder
-|---------------|---------------|-------------|-------------|
-| Native Transformer; T5 | Encoder-Decoder | x | x|
-| BERT | Encoder-Only |x | |
-| GPT | Decoder-Only |  | x|
+| Model | Type | Encoder | Decoder |
+| --- | --- | :---: | :---: |
+| Native Transformer; T5 | Encoder-Decoder | x | x |
+| BERT | Encoder-Only | x | |
+| GPT | Decoder-Only | | x |
 
-Decoder-only is actually a Encoder architecture, but used causual mask to let model predict next token based on previous tokens. 
+Decoder-only Transformers use repeated decoder-style blocks without an encoder-decoder cross-attention module. Their causal mask lets each token attend only to itself and earlier tokens, so the model learns to predict the next token from its preceding context.
 
-**Causual mask** is not only a traing trick but also is embedded in the nature of Decoder-only architecture. So embedding of each token is only determined by itself and its previous tokens. (Foundation of KV-cache)
+The **causal mask** is not merely a training trick: it defines the information available at each position and enables the key-value cache used for incremental generation.
 
-### BERT (Bidirectional Encoder Representations from Transformers)
+### 1.2.1 T5
+
+```mermaid
+flowchart TB
+    input[Input text] --> enc_embed[Token embedding]
+
+    subgraph encoder[Transformer encoder layer]
+        direction TB
+        enc_embed --> enc_q[Q = X W_Q]
+        enc_embed --> enc_k[K = X W_K]
+        enc_embed --> enc_v[V = X W_V]
+        enc_bias[Relative-position bias] --> enc_scores
+        enc_q --> enc_scores[softmax Q K^T / sqrt d_k]
+        enc_k --> enc_scores
+        enc_scores --> enc_weighted[Attention weights times V]
+        enc_v --> enc_weighted
+        enc_weighted --> enc_mha[Concatenate heads + W_O]
+        enc_mha --> enc_norm1[Residual connection + RMSNorm]
+        enc_norm1 --> enc_ffn[Feed-forward network]
+        enc_ffn --> enc_norm2[Residual connection + RMSNorm]
+    end
+
+    enc_norm2 --> enc_states[Encoder hidden states]
+    target[Shifted target tokens] --> dec_embed[Token embedding]
+
+    subgraph decoder[Transformer decoder layer]
+        direction TB
+        dec_embed --> dec_self_q[Q = Y W_Q]
+        dec_embed --> dec_self_k[K = Y W_K]
+        dec_embed --> dec_self_v[V = Y W_V]
+        dec_bias[Relative-position bias] --> dec_self_scores
+        dec_self_q --> dec_self_scores[Masked softmax Q K^T / sqrt d_k]
+        dec_self_k --> dec_self_scores
+        dec_self_scores --> dec_self_weighted[Attention weights times V]
+        dec_self_v --> dec_self_weighted
+        dec_self_weighted --> dec_self_mha[Concatenate heads + W_O]
+        dec_self_mha --> dec_norm1[Residual connection + RMSNorm]
+
+        dec_norm1 --> cross_q[Q = decoder states W_Q]
+        enc_states --> cross_k[K = encoder states W_K]
+        enc_states --> cross_v[V = encoder states W_V]
+        cross_q --> cross_scores[softmax Q K^T / sqrt d_k]
+        cross_k --> cross_scores
+        cross_scores --> cross_weighted[Attention weights times V]
+        cross_v --> cross_weighted
+        cross_weighted --> cross_mha[Concatenate heads + W_O]
+        cross_mha --> dec_norm2[Residual connection + RMSNorm]
+        dec_norm2 --> dec_ffn[Feed-forward network]
+        dec_ffn --> dec_norm3[Residual connection + RMSNorm]
+    end
+
+    dec_norm3 --> output[Next-token probabilities]
+```
+
+### 1.2.2 BERT (Bidirectional Encoder Representations from Transformers)
 reference: https://arxiv.org/pdf/1810.04805
 
 Based on **Token trick**. Use MLM and NSP to pretrain the model.
@@ -53,7 +107,7 @@ Output: "IsNext The sky is blue. [SEP] It is a beautiful day. [SEP]"
 
 ```
 
-### GPT (Generative Pre-trained Transformer)
+### 1.2.3 GPT (Generative Pre-trained Transformer)
 reference: https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf
 
 
@@ -69,21 +123,19 @@ Output: "The movie was fantastic! Sentiment: Positive"
 
 ```
 
-### Modern Transformer
+#### 1.2.3.1 Why frontier general-purpose LLMs are usually decoder-only
 
-#### **GQA** Grouped-Query Attention
+- **scalable objective.** Next-token prediction can train on almost any unpaired sequence data—web text, code, documents, and tokenized multimodal data—without task-specific input-output pairs or labels. Supervised fine-tuning, preference optimization, and reinforcement learning can then all be expressed as changes to the desired continuation.
+- **Generation approximate intelligence.** A prompt is simply a prefix, and the model continues it token by token. The same mechanism supports chat, question answering, translation, summarization, code generation, tool calls, and in-context learning without separate task heads or an explicit source-target architecture.
+- **Practical large-scale serving.** Causal attention permits key-value caching: after processing the prompt, the server reuses the previous keys and values while producing each new token. This matches the streaming, token-by-token interaction expected from general-purpose assistants.
 
-#### **RoPE** Rotation PE
+### 1.2.4 Modern Transformer
 
-#### Pre-LN
+See [Modern Transformer](../transformer/modern_transformer.md).
 
-#### RMSNorm
+## 1.3 Theory behind LLM
 
-#### SwiGLU
-
-## Theory behind LLM
-
-### Scaling law
+### 1.3.1 Scaling law
 
 | Year | Model Name / Version | Number of Parameters | Training Tokens |
 | :--- | :--- | :--- | :--- |
@@ -98,14 +150,14 @@ Output: "The movie was fantastic! Sentiment: Positive"
 
 Modern(2025) LLM normally has a context window of 128K, Llama4 has 1~10M.
 
-### Context window
+### 1.3.2 Context window
 - Theoretical Possibility: It's theoretically possible to greatly extend the context window using improved PE design.
 
 - Main Limitation: A model's useful context window is a balance between what it learned from its **training data**, and what is affordable given **hardware costs**, considering the optimize attention mechanism rather than native $O(n^{2})$ MHA .
 
 - The Problem with Evaluation: There's no standard way to measure this capability. The large context numbers advertised by companies are more like a statement of potential or a system specification, not a guarantee of consistent performance on all long-text tasks.
 
-### Emergent Properties
+### 1.3.3 Emergent Properties
 
 About Emergent Properties, there are two aspect:
 - As to the **training process**, model reaches its bottleneck on training set performance but increased its generalizaiton ablity "suddenly".
@@ -113,18 +165,24 @@ About Emergent Properties, there are two aspect:
 
 See [emergent properties](emergent_properties.md) for details.
 
+### 1.3.4 Limitations
 
-## Tech based on LLM
+See [weaknesses of LLMs](Weakness%20of%20LLM.md) for philosophical, fundamental technical, and current practical limitations.
 
-### Chatbot
+
+## 1.4 Tech based on LLM
+
+### 1.4.1 Chatbot
 
 See [how ChatGPT is built](chatGPT.md).
 
-### Prompt engineering
+### 1.4.2 Prompt engineering
 
 See [prompt engineering](prompt_engineering.md).
 
-### RAG
+### 1.4.3 RAG
 Refer to [retrieval-augmented generation (RAG)](RAG.md).
 
-### Reasoning AI
+### 1.4.4 Reasoning AI
+
+For the training pipeline used by a reasoning model, see [How DeepSeek R1 is built](deepseek_r1.md).
