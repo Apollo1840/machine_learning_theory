@@ -1,0 +1,10 @@
+{
+  "name": "lantai-agent-course",
+  "private": true,
+  "scripts": {
+    "render:pg-math": "node render-pg-math.cjs"
+  },
+  "devDependencies": {
+    "katex": "0.19.1"
+  }
+}

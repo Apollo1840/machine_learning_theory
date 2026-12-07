@@ -22,7 +22,7 @@ const differences = [...matrixDemo.querySelectorAll('[data-pg-difference]')];
 const cells = [...matrixDemo.querySelectorAll('[data-pg-cell]')];
 const matrixResult = document.getElementById('pg-matrix-result');
 const resultAction = matrixResult.querySelector('[data-pg-result-action]');
-const resultNumerators = [...matrixResult.querySelectorAll('[data-pg-result-numerator]')];
+const resultFormulas = matrixResult.querySelectorAll('[data-pg-result-for-action]');
 const probabilityNumerators = [2, 1];
 const temperatureState = 2;
 
@@ -35,8 +35,9 @@ bindPgChoices(matrixDemo, '[data-pg-action]', (choice) => {
   differences.forEach((item, index) => { item.textContent = fraction(numerators[index]); });
   cells.forEach((item, index) => { item.textContent = fraction(gradientNumerators[index]); });
   resultAction.textContent = choice.textContent;
-  const resultValues = numerators.flatMap((value, index) => [value, gradientNumerators[index]]);
-  resultNumerators.forEach((item, index) => { item.textContent = formatPgNumber(resultValues[index]); });
+  for (const formula of resultFormulas) {
+    formula.hidden = Number(formula.dataset.pgResultForAction) !== action;
+  }
 });
 
 const percent = new Intl.NumberFormat('zh-CN', {
@@ -222,43 +223,55 @@ bindPgChoices(ppoDemo, '[data-pg-advantage]', (choice) => {
 ppoRatio.addEventListener('input', drawPpo);
 
 const grpoDemo = document.getElementById('pg-grpo-demo');
-const rewardBars = [...grpoDemo.querySelectorAll('[data-pg-reward]')];
-const rewardLabels = [...grpoDemo.querySelectorAll('[data-pg-reward-label]')];
-const advantageBars = [...grpoDemo.querySelectorAll('[data-pg-normal]')];
-const advantageLabels = [...grpoDemo.querySelectorAll('[data-pg-normal-label]')];
-const meanLine = document.getElementById('pg-grpo-mean');
+const grpoRows = [...grpoDemo.querySelectorAll('[data-grpo-row]')].map((row) => ({
+  button: row.querySelector('[data-grpo-score]'),
+  score: row.querySelector('[data-grpo-score-text]'),
+  bar: row.querySelector('[data-grpo-bar]'),
+  value: row.querySelector('[data-grpo-value]')
+}));
+const grpoMean = grpoDemo.querySelector('[data-grpo-mean]');
+const grpoStd = grpoDemo.querySelector('[data-grpo-std]');
 const grpoResult = document.getElementById('pg-grpo-result');
-const flowerReward = 3;
+const grpoAnnouncement = grpoDemo.querySelector('[data-grpo-announcement]');
+const grpoDecimal = new Intl.NumberFormat('zh-CN', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
 
-bindPgChoices(grpoDemo, '[data-pg-rewards]', (choice) => {
-  const rewards = choice.dataset.pgRewards.split(',').map(Number);
-  const mean = rewards.reduce((sum, value) => sum + value, 0) / rewards.length;
-  const variance = rewards.reduce((sum, value) => sum + (value - mean) ** 2, 0) / rewards.length;
+function drawGrpo() {
+  const rewards = grpoRows.map(({ button }) => Number(button.getAttribute('aria-pressed') === 'true'));
+  const correct = rewards.reduce((sum, reward) => sum + reward, 0);
+  const mean = correct / rewards.length;
+  const variance = rewards.reduce((sum, reward) => sum + (reward - mean) ** 2, 0) / rewards.length;
   const std = Math.sqrt(variance);
-  const advantages = rewards.map((value) => (value - mean) / (std + 1e-8));
-  const meanY = 154 - (mean / flowerReward) * 92;
-  meanLine.setAttribute('d', `M35 ${meanY}H230`);
+  const numericalEpsilon = 1e-8;
+  const advantages = rewards.map((reward) => (reward - mean) / (std + numericalEpsilon));
 
-  rewards.forEach((reward, index) => {
-    const rewardHeight = (reward / flowerReward) * 92;
-    rewardBars[index].setAttribute('y', 154 - rewardHeight);
-    rewardBars[index].setAttribute('height', rewardHeight);
-    rewardLabels[index].setAttribute('y', 146 - rewardHeight);
-    rewardLabels[index].textContent = formatPgNumber(reward);
-
+  grpoRows.forEach(({ score, bar, value }, index) => {
     const advantage = advantages[index];
-    const height = Math.abs(advantage) * 41;
-    const negative = advantage < 0;
-    const top = negative ? 132 : 132 - height;
-    advantageBars[index].setAttribute('y', top);
-    advantageBars[index].setAttribute('height', height);
-    advantageBars[index].setAttribute('class', negative ? 'pg-weight-box' : 'pg-score-box');
-    advantageLabels[index].setAttribute('y', negative ? 148 + height : top - 8);
-    advantageLabels[index].textContent = formatPgNumber(advantage);
+    const sign = advantage === 0 ? 'zero' : advantage > 0 ? 'positive' : 'negative';
+    const prefix = advantage === 0 ? '' : advantage > 0 ? '+' : '−';
+    score.textContent = rewards[index] ? '正确 · 1' : '错误 · 0';
+    // The track runs from -2 to +2, so one advantage unit spans a quarter of it.
+    bar.style.setProperty('--bar-size', `${Math.abs(advantage) * 25}%`);
+    value.textContent = prefix + grpoDecimal.format(Math.abs(advantage));
+    bar.dataset.sign = sign;
+    value.dataset.sign = sign;
   });
 
-  const values = advantages.map(formatPgNumber).join(', ');
-  const ending = std === 0 ? '组内没有相对强弱。' : '虚线标出组均值。';
-  grpoResult.textContent =
-    `组均值 ${formatPgNumber(mean)}，标准差 ${formatPgNumber(std)}。优势约为 [${values}]。${ending}`;
-});
+  grpoMean.textContent = grpoDecimal.format(mean);
+  grpoStd.textContent = grpoDecimal.format(std);
+  grpoResult.textContent = std === 0
+    ? '全组同分，四个优势都是 0。这一组没有来自结果奖励的更新信号。'
+    : `${correct} / ${rewards.length} 份答对。高于组均值的权重为正，低于组均值的权重为负。`;
+  grpoAnnouncement.textContent = `组均值 ${grpoMean.textContent}，标准差 ${grpoStd.textContent}。各回答的优势为 ${grpoRows.map(({ value }) => value.textContent).join('、')}。${grpoResult.textContent}`;
+}
+
+for (const { button } of grpoRows) {
+  button.addEventListener('click', () => {
+    const wasCorrect = button.getAttribute('aria-pressed') === 'true';
+    button.setAttribute('aria-pressed', String(!wasCorrect));
+    drawGrpo();
+  });
+}
+grpoDemo.classList.add('pg-interactive');

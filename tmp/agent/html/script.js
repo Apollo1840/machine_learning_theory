@@ -53,8 +53,15 @@ function showLesson() {
     }
     for (const outline of topicOutlines) outline.hidden = outline.dataset.topicToc !== selected.id;
     document.title = selected === lessons[0] ? pageTitle : `${selected.querySelector('h1').textContent} · 兰台-agent`;
+    let detailsOpened = false;
+    for (let section = target?.closest('details'); section; section = section.parentElement.closest('details')) {
+      if (!section.open) {
+        section.open = true;
+        detailsOpened = true;
+      }
+    }
     if (target === selected) topicSelector.scrollIntoView();
-    else if (target && visibilityChanged) target.scrollIntoView();
+    else if (target && (visibilityChanged || detailsOpened)) target.scrollIntoView();
   }
   for (const link of outlineLinks) {
     if (link.hash === hash) link.setAttribute('aria-current', 'location');
