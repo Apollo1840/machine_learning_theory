@@ -70,17 +70,25 @@ $$
 
 For an introduction to PPO, see [Proximal Policy Optimization](../rl/ppo.md).
 
-PPO can be regarded as a simple variation of Policy Gradient (PG). In PG, we need know current reward of the state $r_t$ (after $a_t$),
-and policy function $\pi_{\theta}(a_t \| s_t)$, they are replaced by RM and Language model:
+PPO is a policy gradient method that constrains policy updates through a clipped surrogate objective. In LLM-based RLHF, text generation can be formulated as a token-level Markov Decision Process (MDP).
 
-| In PG | In ChatGPT |
-|----------|----------|
-| $r_t$  | $RM(s_t, a_t)$  |
-| $\pi_{\theta}(a_t \| s_t)$ | $\prod_{i=1}^n P_\theta(w_i \mid w_{<i}, s_t)$ |
+|In Policy Gradient|In LLM-based RLHF|
+|---|---|
+|$s_t$|Prompt and previously generated tokens|
+|$a_t$|The next generated token $w_t$|
+|$\pi_\theta(a_t\mid s_t)$|$P_\theta(w_t\mid x,w_{<t})$|
+|$r_t$|Terminal RM reward (if applicable) + token-level KL penalty|
+|$V_\phi(s_t)$|Estimated expected future return|
 
-Note that, 
-- $s_t$ is the prompt, $a_t$ is the response.
-- $P_\theta$ is exactly the LLM we want.
-- $V_{\phi}(s)$ is finetuned from the SFT drived from previous steps.
+Note that:
+- $x$ is the prompt, and $y=(w_1,\ldots,w_T)$ is the generated response.
+- $P_\theta$ is the language model we want to optimise.
+- The Reward Model typically evaluates the entire response after generation is completed. Its score is assigned to the terminal generation step.
+- Intermediate tokens receive training signals through cumulative returns and advantage estimation, even though they do not receive direct RM scores.
+- The Value Model $V_\phi(s_t)$ estimates the expected future return given the current state and is trained during PPO.
+- The probability of generating the entire response is:
+$$  
+\pi_\theta(y\mid x)=\prod_{t=1}^{T}P_\theta(w_t\mid x,w_{<t})  
+$$
 
 Since the release of GPT models, RLHF has advanced well beyond PPO. See [Advanced RLHF and LLM Reinforcement Learning](advance_rlhf.md) for DPO, RLOO, GRPO, and RL with verifiable rewards.

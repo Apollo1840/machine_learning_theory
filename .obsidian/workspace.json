@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "rl/policy_gradient.md",
+                "file": "rl/ppo.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "policy_gradient"
+              "title": "ppo"
             }
           }
         ]
@@ -187,22 +187,23 @@
   },
   "active": "8a5a34764345af38",
   "lastOpenFiles": [
-    "rl/ppo.md",
-    "llm/advance_rlhf.md",
+    "llm/chatGPT.md",
+    "llm/README.md",
+    "llm/advance_rlhf_ch.md",
     "tmp/agent/大纲.md",
     "rl/policy_gradient.md",
+    "tmp/agent/html/fonts/STIXTwoMath-Regular.woff2",
+    "tmp/agent/html/fonts/STIX-OFL.txt",
+    "tmp/agent/html/fonts",
+    "rl/ppo.md",
+    "llm/advance_rlhf.md",
     "tmp/agent/html/guanjie.css",
     "tmp/agent/html/policy-gradient.js",
     "tmp/agent/html/01-policy-gradient.html",
     "tmp/agent/html/script.js",
-    "llm/advance_rlhf_ch.md",
     "tmp/agent/html/sedg1gOHM",
     "tmp/agent/html/style.css",
     "tmp/agent/html/index.html",
-    "tmp/agent/html/04-systems.html",
-    "tmp/agent/html/03-inference.html",
-    "tmp/agent/html/02-environment.html",
-    "llm/README.md",
     "rl/DQN.md",
     "rl/README.md",
     "rl/mc_td.md",
@@ -210,7 +211,6 @@
     "re/retrieval.md",
     "ml/metrics.md",
     "ml/supervised_learning.md",
-    "llm/chatGPT.md",
     "llm/deepseek.md",
     "rl/advance_rlhf.md",
     "llm/deepseek_r1.md",
