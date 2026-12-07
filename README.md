@@ -1,5 +1,6 @@
 # Machine Learning Meta Book
 
+[AI Agent Course on GitHub Pages](https://apollo1840.github.io/machine_learning_theory/)
 
 This is not a stand-alone book but rather a collection of extensive references, specifically designed for senior machine learning researchers.
 It does not include many implementation details and instead focuses more on mathematical foundations.
