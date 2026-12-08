@@ -48,7 +48,8 @@ function showLesson() {
     const visibilityChanged = selected.hidden;
     for (const lesson of lessons) lesson.hidden = lesson !== selected;
     for (const link of topicLinks) {
-      if (link.hash === `#${selected.id}`) link.setAttribute('aria-current', 'true');
+      const group = link.dataset.topicGroup?.split(' ');
+      if (link.hash === `#${selected.id}` || group?.includes(selected.id)) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
     for (const outline of topicOutlines) outline.hidden = outline.dataset.topicToc !== selected.id;

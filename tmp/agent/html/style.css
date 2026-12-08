@@ -45,6 +45,7 @@ button { font: inherit; }
   padding-inline-start: var(--tree-padding);
 }
 .sidebar .tree-link { overflow-wrap: anywhere; }
+.sidebar .rft-subtopic { margin-inline-start: var(--tree-padding); }
 .tree-children, .toc, .flow ol { list-style: none; padding-block: 0; margin-block: 0; }
 .toc, .flow ol { padding-inline: 0; }
 .section-number { color: var(--muted); font-size: .84em; font-variant-numeric: tabular-nums; white-space: nowrap; }

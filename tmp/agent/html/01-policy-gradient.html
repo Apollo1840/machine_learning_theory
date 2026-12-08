@@ -31,15 +31,24 @@
 </header>
 <div class="shell workspace">
   <aside class="sidebar">
-    <nav aria-label="章节树">
+    <nav aria-label="章节树" data-lesson-tree>
       <p class="sidebar-title">LLM 训练</p>
+      <a class="tree-link" href="01-alignment.html#training-overview"><span class="tree-index">1.1.0</span> 流程总览</a>
+      <a class="tree-link" href="01-alignment.html#pretraining"><span class="tree-index">1.1.1</span> 预训练</a>
+      <a class="tree-link" href="01-alignment.html#supervised-training"><span class="tree-index">1.1.2</span> 监督训练</a>
       <details class="tree" open>
-        <summary><span class="tree-index">1.1.1</span> RLHF</summary>
+        <summary><span class="tree-index">1.1.3</span> RFT</summary>
         <div class="tree-children">
-          <a class="tree-link tree-active" href="01-policy-gradient.html" aria-current="page">Policy Gradient</a>
-          <a class="tree-link" href="01-pg-for-llm.html#overview">PG for LLM</a>
+          <a class="tree-link tree-active" aria-current="page" href="01-policy-gradient.html"><span class="tree-index">1.1.3.0</span> 策略优化</a>
+          <a class="tree-link" href="01-alignment.html#rft-overview"><span class="tree-index">1.1.3.1</span> RFT 概览</a>
+          <a class="tree-link" href="01-alignment.html#reward-model"><span class="tree-index">1.1.3.2</span> 奖励模型</a>
+          <a class="tree-link" href="01-alignment.html#rlhf"><span class="tree-index">1.1.3.3</span> 基于奖励模型：RLHF</a>
+          <a class="tree-link rft-subtopic" href="01-pg-for-llm.html#overview">PG for LLM</a>
+          <a class="tree-link rft-subtopic" href="01-alignment.html#policy-update">PPO 训练</a>
+          <a class="tree-link" href="01-alignment.html#dpo"><span class="tree-index">1.1.3.4</span> 无奖励模型：RLVF 与 DPO</a>
         </div>
       </details>
+      <a class="tree-link" href="01-alignment.html#reasoning-training"><span class="tree-index">1.1.4</span> 推理训练</a>
     </nav>
   </aside>
   <aside class="page-toc">
@@ -104,7 +113,7 @@
     </nav>
     <article class="pg-topic pg-primer" id="pg-basics" data-lesson aria-labelledby="pg-basics-title">
       <header class="chapter pg-intro">
-        <p class="chapter-path"><span>RLHF / Policy Gradient</span></p>
+        <p class="chapter-path">1.1.3.0 <span>RFT / 策略优化</span></p>
         <h1 id="pg-basics-title">策略梯度</h1>
         <p>第一小时开空调得了 0 分，第三小时植物才开花。后来拿到的 3 分，怎样帮助策略改进第一小时的选择？</p>
       </header>
@@ -454,7 +463,7 @@ u_t &amp;= \pgScore{\nabla_\theta\log\pi_\theta(a_t\mid s_t)} \\
 
     <article class="pg-topic pg-primer" id="reinforce" data-lesson aria-labelledby="reinforce-title" hidden>
       <header class="chapter pg-intro">
-        <p class="chapter-path"><span>RLHF / Policy Gradient</span></p>
+        <p class="chapter-path">1.1.3.0 <span>RFT / 策略优化</span></p>
         <h1 id="reinforce-title">REINFORCE</h1>
         <p>植物第三小时开花得 3 分。这个奖励应该影响哪几步？走完整个回合，就能用实际发生的奖励算出每一步的权重。</p>
       </header>
@@ -579,7 +588,7 @@ G_t &amp;= \sum_{k=t}^{T-1}\gamma^{k-t}r_k \\
 
     <article class="pg-topic pg-primer" id="actor-critic" data-lesson aria-labelledby="actor-critic-title" hidden>
       <header class="chapter pg-intro">
-        <p class="chapter-path"><span>RLHF / Policy Gradient</span></p>
+        <p class="chapter-path">1.1.3.0 <span>RFT / 策略优化</span></p>
         <h1 id="actor-critic-title">Actor–Critic</h1>
         <p>刚从 28 ℃ 降到 26 ℃，即时奖励是 0。假如 Critic 觉得 26 ℃ 的前景更好，这条转移现在就能为策略提供学习信号。</p>
       </header>
@@ -696,11 +705,11 @@ L_V &amp;= \frac{1}{2}\bigl(y_t - V_\phi(s_t)\bigr)^2 \\
 
     <article class="pg-topic" id="trpo" data-lesson aria-labelledby="trpo-title" hidden>
       <header class="chapter">
-        <p class="chapter-path">1.1.1.2.3 <span>RLHF / Policy Gradient</span></p>
+        <p class="chapter-path">1.1.3.0.3 <span>RFT / 策略优化</span></p>
         <h1 id="trpo-title">TRPO</h1>
       </header>
       <section class="method problem-card" id="trpo-1">
-        <h3><span class="section-number">1.1.1.2.3.1</span> 信赖域约束</h3>
+        <h3><span class="section-number">1.1.3.0.3.1</span> 信赖域约束</h3>
         <p class="pg-quick">最大化代理收益，同时让平均 KL ≤ 阈值。</p>
         <p>用旧策略采样数据，在旧策略访问的状态上约束新旧策略的平均 KL 散度，并最大化由概率比和优势构成的代理目标。约束控制的是更新前后动作分布的距离。</p>
         <div class="formula"><div class="math-scroll">
@@ -726,12 +735,12 @@ L_V &amp;= \frac{1}{2}\bigl(y_t - V_\phi(s_t)\bigr)^2 \\
         <p><strong>算一遍。</strong> 室温 28 ℃ 时，旧策略开空调的概率是 <span class="pg-inline-math"><!-- pg-tex-inline \frac{2}{3} --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>2</mn><mn>3</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{2}{3}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span><!-- /pg-math-output --></span>。若更新后这个概率升到 0.8，两版开关分布的 KL 散度约为 0.049，超过阈值 0.02。若缩短更新步长，候选概率变为 0.73，KL 约为 0.010。这时约束满足，再检查代理目标是否提高。</p>
       </section>
       <section class="method problem-card" id="trpo-2">
-        <h3><span class="section-number">1.1.1.2.3.2</span> 一次更新如何求解</h3>
+        <h3><span class="section-number">1.1.3.0.3.2</span> 一次更新如何求解</h3>
         <p>常用实现用共轭梯度近似求解更新方向，再做回溯线搜索，检查候选更新是否满足 KL 约束并改善代理目标。</p>
         <p class="lesson-source"><a href="https://arxiv.org/abs/1502.05477">TRPO 论文</a></p>
       </section>
       <section class="lesson-section review problem-card-review" id="trpo-review">
-        <h3><span class="section-number">1.1.1.2.3.3</span> 总结与练习</h3>
+        <h3><span class="section-number">1.1.3.0.3.3</span> 总结与练习</h3>
         <p>TRPO 在数值求解过程中检查显式 KL 约束。</p>
         <p><strong>练习</strong> 梯度方向上的候选步提高了代理目标，但超出 KL 阈值，线搜索下一步会怎么做？</p>
         <details><summary>查看答案</summary><p>缩短候选步长并重新检查目标和约束，找不到合格步时保留旧参数。</p></details>
@@ -739,11 +748,11 @@ L_V &amp;= \frac{1}{2}\bigl(y_t - V_\phi(s_t)\bigr)^2 \\
     </article>
     <article class="pg-topic" id="ppo" data-lesson aria-labelledby="ppo-title" hidden>
       <header class="chapter">
-        <p class="chapter-path">1.1.1.2.4 <span>RLHF / Policy Gradient</span></p>
+        <p class="chapter-path">1.1.3.0.4 <span>RFT / 策略优化</span></p>
         <h1 id="ppo-title">PPO</h1>
       </header>
       <section class="method problem-card" id="ppo-1">
-        <h3><span class="section-number">1.1.1.2.4.1</span> 裁剪代理目标</h3>
+        <h3><span class="section-number">1.1.3.0.4.1</span> 裁剪代理目标</h3>
         <p class="pg-quick">取普通代理收益和裁剪代理收益里较小的那个。</p>
         <p>在一批旧策略样本上计算优势和新旧策略的动作概率比。PPO-Clip 取裁剪前后代理收益的较小值，削弱有利方向上的过大变化带来的优化动力。同批轨迹通常可以用于多个小批次更新。</p>
         <div class="formula"><div class="math-scroll">
@@ -793,12 +802,12 @@ q &amp;= \frac{\pi_\theta}{\pi_{\mathrm{old}}} \\
         <p>例如，旧策略开空调的概率是 0.5，新策略是 0.7，概率比就是 1.4。取 <span class="pg-inline-math"><!-- pg-tex-inline \varepsilon = 0.2 --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.2</span></span></span></span><!-- /pg-math-output --></span>。换成 <span class="pg-inline-math"><!-- pg-tex-inline A=-1 --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">A=-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span><!-- /pg-math-output --></span> 和 <span class="pg-inline-math"><!-- pg-tex-inline q = 0.6 --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0.6</mn></mrow><annotation encoding="application/x-tex">q = 0.6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.6</span></span></span></span><!-- /pg-math-output --></span>，普通项是 −0.6，裁剪项是 −0.8，目标取 −0.8，左端变平。这个公式限制的是代理收益，实际动作概率比仍可能走出 <span class="pg-inline-math"><!-- pg-tex-inline [0.8,1.2] --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0.8</mn><mo separator="true">,</mo><mn>1.2</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0.8,1.2]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0.8</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.2</span><span class="mclose">]</span></span></span></span><!-- /pg-math-output --></span>。</p>
       </section>
       <section class="method problem-card" id="ppo-2">
-        <h3><span class="section-number">1.1.1.2.4.2</span> 在 RLHF 中使用</h3>
+        <h3><span class="section-number">1.1.3.0.4.2</span> 在 RLHF 中使用</h3>
         <p>典型的 LLM PPO 用 Critic 估计优势，并可另外对策略偏离固定的 SFT 参考策略施加 KL 惩罚。训练链路、裁剪公式和参考策略的作用见 <a href="01-alignment.html#ppo-clip">PPO 训练</a>。</p>
         <p class="lesson-source"><a href="https://arxiv.org/abs/1707.06347">PPO 论文</a></p>
       </section>
       <section class="lesson-section review problem-card-review" id="ppo-review">
-        <h3><span class="section-number">1.1.1.2.4.3</span> 总结与练习</h3>
+        <h3><span class="section-number">1.1.3.0.4.3</span> 总结与练习</h3>
         <p>PPO-Clip 通过截断继续增大代理收益的区间来抑制过大的策略更新。</p>
         <p><strong>练习</strong> 开空调的优势为 1、概率比为 1.4，取 <span class="pg-inline-math"><!-- pg-tex-inline \varepsilon = 0.2 --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.2</span></span></span></span><!-- /pg-math-output --></span>。该样本的裁剪代理收益是多少？</p>
         <details><summary>查看答案</summary><p><span class="pg-inline-math"><!-- pg-tex-inline \min(1.4 \times 1,1.2 \times 1) = 1.2 --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>1.4</mn><mo>×</mo><mn>1</mn><mo separator="true">,</mo><mn>1.2</mn><mo>×</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">\min(1.4 \times 1,1.2 \times 1) = 1.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">1.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.2</span></span></span></span><!-- /pg-math-output --></span>。</p></details>
@@ -806,11 +815,11 @@ q &amp;= \frac{\pi_\theta}{\pi_{\mathrm{old}}} \\
     </article>
     <article class="pg-topic" id="rloo" data-lesson aria-labelledby="rloo-title" hidden>
       <header class="chapter">
-        <p class="chapter-path">1.1.1.2.5 <span>RLHF / Policy Gradient</span></p>
+        <p class="chapter-path">1.1.3.0.5 <span>RFT / 策略优化</span></p>
         <h1 id="rloo-title">RLOO</h1>
       </header>
       <section class="method problem-card" id="rloo-1">
-        <h3><span class="section-number">1.1.1.2.5.1</span> 留一法基线</h3>
+        <h3><span class="section-number">1.1.3.0.5.1</span> 留一法基线</h3>
         <p class="pg-quick">优势 = 本回合得分 − 同组其他回合的平均得分。</p>
         <p>从同一初始室温独立运行多个回合。这里用回合最终得分做比较。计算某个回合的优势时，把其他回合的平均得分作为基线。</p>
         <div class="formula"><div class="math-scroll">
@@ -826,12 +835,12 @@ q &amp;= \frac{\pi_\theta}{\pi_{\mathrm{old}}} \\
         <p><strong>算一遍。</strong> 三个回合中，两株开花、一株死亡，得分为 <span class="pg-inline-math"><!-- pg-tex-inline [3,3,0] --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>3</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[3,3,0]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">]</span></span></span></span><!-- /pg-math-output --></span>。依次留出一个回合，其余两项的均分为 <span class="pg-inline-math"><!-- pg-tex-inline [1.5,1.5,3] --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1.5</mn><mo separator="true">,</mo><mn>1.5</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1.5,1.5,3]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1.5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">]</span></span></span></span><!-- /pg-math-output --></span>，因此优势为 <span class="pg-inline-math"><!-- pg-tex-inline [1.5,1.5,-3] --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>1.5</mn><mo separator="true">,</mo><mn>1.5</mn><mo separator="true">,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1.5,1.5,-3]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">1.5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1.5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">3</span><span class="mclose">]</span></span></span></span><!-- /pg-math-output --></span>。</p>
       </section>
       <section class="method problem-card" id="rloo-2">
-        <h3><span class="section-number">1.1.1.2.5.2</span> 序列级更新</h3>
+        <h3><span class="section-number">1.1.3.0.5.2</span> 序列级更新</h3>
         <p>在典型 LLM RLOO 做法中，完整回答是动作，序列对数概率为回答各 Token 对数概率之和。无需训练独立的 Critic，每个提示至少需要两个回答样本。</p>
         <p class="lesson-source"><a href="https://arxiv.org/abs/2402.14740">RLOO 在 LLM RLHF 中的研究</a></p>
       </section>
       <section class="lesson-section review problem-card-review" id="rloo-review">
-        <h3><span class="section-number">1.1.1.2.5.3</span> 总结与练习</h3>
+        <h3><span class="section-number">1.1.3.0.5.3</span> 总结与练习</h3>
         <p>RLOO 用同组其他样本的平均奖励作为当前样本的基线。</p>
         <p><strong>练习</strong> 从同一温度出发的四个回合得分为 <span class="pg-inline-math"><!-- pg-tex-inline [3,3,0,0] --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>3</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[3,3,0,0]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">]</span></span></span></span><!-- /pg-math-output --></span>。第一个回合的优势是多少？</p>
         <details><summary>查看答案</summary><p><span class="pg-inline-math"><!-- pg-tex-inline 3 - \frac{3 + 0 + 0}{3} = 2 --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mfrac><mrow><mn>3</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>0</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3 - \frac{3 + 0 + 0}{3} = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span><span class="mbin mtight">+</span><span class="mord mtight">0</span><span class="mbin mtight">+</span><span class="mord mtight">0</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span><!-- /pg-math-output --></span>。</p></details>
@@ -839,7 +848,7 @@ q &amp;= \frac{\pi_\theta}{\pi_{\mathrm{old}}} \\
     </article>
     <article class="pg-topic pg-primer" id="grpo" data-lesson aria-labelledby="grpo-title" hidden>
       <header class="chapter pg-intro">
-        <p class="chapter-path"><span>RLHF / Policy Gradient</span></p>
+        <p class="chapter-path">1.1.3.0 <span>RFT / 策略优化</span></p>
         <h1 id="grpo-title">GRPO</h1>
         <p>同一道题生成四份回答，两份答对、两份答错。组相对策略优化（GRPO）用这四份回答的得分互相参照，为每个生成动作算出学习权重。</p>
       </header>
@@ -1079,8 +1088,8 @@ J_{\mathrm{batch}}(\theta) &amp;= \mathbb{E}_{q\in\mathrm{batch}}\!\left[
       </section>
     </article>
     <nav class="pagination" aria-label="章节翻页">
-      <a href="01-alignment.html"><small>上一页</small>PPO 与 Reward Model</a>
-      <a href="01-pg-for-llm.html#overview"><small>下一页</small>PG for LLM</a>
+      <a href="01-alignment.html#supervised-training"><small>上一节</small>监督训练</a>
+      <a href="01-alignment.html#rft-overview"><small>下一节</small>RFT 概览</a>
     </nav>
   </main>
 </div>

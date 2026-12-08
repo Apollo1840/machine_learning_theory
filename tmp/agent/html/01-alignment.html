@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PPO 与 Reward Model · 兰台-agent</title>
+  <title>流程总览 · LLM 训练 · 兰台-agent</title>
   <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
   <link rel="stylesheet" href="style.css?v=c0d80582">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css?v=0.19.1">
+  <link rel="stylesheet" href="llm-training.css">
   <script src="script.js" defer></script>
+  <script src="llm-training.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">跳到正文</a>
@@ -29,19 +32,66 @@
 </header>
 <div class="shell workspace">
   <aside class="sidebar">
-    <nav aria-label="章节树">
+    <nav aria-label="章节树" data-lesson-tree>
       <p class="sidebar-title">LLM 训练</p>
+      <a class="tree-link" href="#training-overview"><span class="tree-index">1.1.0</span> 流程总览</a>
+      <a class="tree-link" href="#pretraining"><span class="tree-index">1.1.1</span> 预训练</a>
+      <a class="tree-link" href="#supervised-training"><span class="tree-index">1.1.2</span> 监督训练</a>
       <details class="tree" open>
-        <summary><span class="tree-index">1.1.1</span> RLHF</summary>
+        <summary><span class="tree-index">1.1.3</span> RFT</summary>
         <div class="tree-children">
-          <a class="tree-link" href="01-policy-gradient.html">Policy Gradient</a>
-          <a class="tree-link" href="01-pg-for-llm.html#overview">PG for LLM</a>
+          <a class="tree-link" href="01-policy-gradient.html"><span class="tree-index">1.1.3.0</span> 策略优化</a>
+          <a class="tree-link" href="#rft-overview"><span class="tree-index">1.1.3.1</span> RFT 概览</a>
+          <a class="tree-link" href="#reward-model"><span class="tree-index">1.1.3.2</span> 奖励模型</a>
+          <a class="tree-link" href="#rlhf"><span class="tree-index">1.1.3.3</span> 基于奖励模型：RLHF</a>
+          <a class="tree-link rft-subtopic" href="01-pg-for-llm.html#overview">PG for LLM</a>
+          <a class="tree-link rft-subtopic" href="#policy-update">PPO 训练</a>
+          <a class="tree-link" href="#dpo"><span class="tree-index">1.1.3.4</span> 无奖励模型：RLVF 与 DPO</a>
         </div>
       </details>
+      <a class="tree-link" href="#reasoning-training"><span class="tree-index">1.1.4</span> 推理训练</a>
     </nav>
   </aside>
   <aside class="page-toc">
-    <nav aria-label="本页目录" data-topic-toc="policy-update">
+    <nav aria-label="本页目录" data-topic-toc="training-overview">
+      <p>本页目录</p>
+      <a href="#training-map">训练流程</a>
+      <a href="#training-lifecycle">评估与上线</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="pretraining" hidden>
+      <p>本页目录</p>
+      <a href="#pretrain-loop">训练迭代</a>
+      <a href="#pretrain-play">逐 Token 演示</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="supervised-training" hidden>
+      <p>本页目录</p>
+      <a href="#sft-signal">Loss Mask 演示</a>
+      <a href="#sft-data">示范数据</a>
+      <a href="#sft-rejection-ft">延伸 · Rejection FT</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="rft-overview" hidden>
+      <p>本页目录</p>
+      <a href="#rft-loop">训练循环</a>
+      <a href="#rft-signal">反馈来源</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="rlhf" hidden>
+      <p>本页目录</p>
+      <a href="#rlhf-feedback">从通用 PG 到 PG for LLM</a>
+      <a href="#rlhf-routes">PPO、RLOO 与 GRPO</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="dpo" hidden>
+      <p>本页目录</p>
+      <a href="#rlvf">RLVF · 可验证反馈</a>
+      <a href="#dpo-objective">DPO · 损失函数与互动图</a>
+      <a href="#dpo-derivation">从奖励到策略</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="reasoning-training" hidden>
+      <p>本页目录</p>
+      <a href="#reasoning-methods">训练方法</a>
+      <a href="#reasoning-verifier">验证器演示</a>
+      <a href="#reasoning-inference">推理时计算</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="policy-update" hidden>
       <p>本页目录</p>
       <a href="#sft">从示范到偏好优化</a>
       <a href="#ppo-objective">用奖励更新策略</a>
@@ -58,13 +108,377 @@
     </nav>
   </aside>
   <main class="document" id="content">
-    <nav class="badges" aria-label="选择专题" data-topic-selector>
-      <a href="#policy-update" aria-current="true">PPO 训练</a>
-      <a href="#reward-model">Reward Model</a>
+    <nav class="badges" aria-label="选择章节" data-topic-selector>
+      <a href="#training-overview" aria-current="true">流程总览</a>
+      <a href="#pretraining">预训练</a>
+      <a href="#supervised-training">监督训练</a>
+      <a href="#rft-overview" data-topic-group="reward-model rlhf policy-update dpo">RFT</a>
+      <a href="#reasoning-training">推理训练</a>
     </nav>
+    <article class="training-lesson" id="training-overview" data-lesson aria-labelledby="training-overview-title">
+      <header class="chapter">
+        <p class="chapter-path">1.1.0 <span>LLM 训练</span></p>
+        <h1 id="training-overview-title">流程总览</h1>
+        <p>从「接下来写什么」到「怎样回答更合适」。沿着训练信号走一遍，看模型每一步在学什么。</p>
+      </header>
+      <section class="lesson-section" id="training-map">
+        <h2>一张图看懂训练流程</h2>
+        <figure class="training-lab" id="training-route">
+          <figcaption>点击节点，查看该阶段的数据、目标和产物</figcaption>
+          <div class="training-route">
+            <button type="button" class="choice" data-route="pretrain" aria-pressed="true"><small>1.1.1</small>预训练</button>
+            <button type="button" class="choice" data-route="sft" aria-pressed="false"><small>1.1.2</small>监督训练</button>
+            <button type="button" class="choice" data-route="rft" aria-pressed="false"><small>1.1.3</small>RFT</button>
+            <button type="button" class="choice" data-route="reasoning" aria-pressed="false"><small>1.1.4</small>推理训练</button>
+          </div>
+          <div class="training-stage" aria-live="polite">
+            <dl class="training-facts">
+              <div><dt>输入数据</dt><dd id="route-data">大规模文本与代码</dd></div>
+              <div><dt>学习目标</dt><dd id="route-target">预测语料里的下一个 Token</dd></div>
+              <div><dt>训练产物</dt><dd id="route-result">基础模型</dd></div>
+            </dl>
+            <a id="route-link" href="#pretraining">进入预训练</a>
+          </div>
+        </figure>
+        <p>这是理解训练信号的一条典型路线。实际项目会按数据和目标安排次序，可能交替进行指令微调、偏好对齐和推理能力训练。RFT 阶段可以用奖励模型或验证器提供反馈。课程也把直接偏好优化（DPO）放在这一单元比较。</p>
+      </section>
+      <section class="lesson-section" id="training-lifecycle">
+        <h2>从模型检查点到上线</h2>
+        <figure class="flow">
+          <figcaption>训练、评估、部署</figcaption>
+          <ol>
+            <li><strong>训练</strong><span>根据数据或奖励更新权重，保存检查点。</span></li>
+            <li><strong>评估</strong><span>在留出的数据上检查任务表现、偏好和回归。</span></li>
+            <li><strong>部署</strong><span>加载检查点，按提示和解码策略生成回答。</span></li>
+          </ol>
+        </figure>
+        <p>部署阶段可增加验证器或多候选采样，用额外计算换取更合适的输出。评估结果也可以指导下一轮收集数据和训练。</p>
+        <details class="training-check"><summary>自测 · 三种数据各适合怎么用？</summary><p>原始网页可用作预训练语料。高质量示范回答可用于 SFT。同一问题的优选／落选回答可用于训练 RM 或做 DPO。</p></details>
+        <p class="lesson-source">课程参考 <a href="https://chatgpt.com/share/6b181c41-be00-83eb-b8f3-cf7c989c444f">《介绍 LLM 训练》共享聊天</a>与 <a href="https://arxiv.org/abs/2203.02155">InstructGPT 论文</a>。</p>
+      </section>
+    </article>
+
+    <article class="training-lesson" id="pretraining" data-lesson aria-labelledby="pretraining-title">
+      <header class="chapter">
+        <p class="chapter-path">1.1.1 <span>LLM 训练</span></p>
+        <h1 id="pretraining-title">预训练</h1>
+        <p>把连续文本变成数以亿计的「猜下一个 Token」练习，让模型学习语言、知识和代码的统计规律。</p>
+      </header>
+      <section class="lesson-section" id="pretrain-loop">
+        <h2>标签来自文本本身</h2>
+        <figure class="flow">
+          <figcaption>一次训练迭代</figcaption>
+          <ol>
+            <li><strong>准备数据</strong><span>筛选、去重并分词，将 Token ID 组成批次。</span></li>
+            <li><strong>预测下一个 Token</strong><span>因果注意力让每个位置只看到当前及左侧的输入。</span></li>
+            <li><strong>用损失更新参数</strong><span>取真实下一项的负对数概率，反传梯度并更新权重。</span></li>
+          </ol>
+        </figure>
+        <p>Token 可以是字、子词或其他片段，由分词器决定。训练时，真实序列错开一位就得到标签。输入「太阳／从／东方」时，输入位置「东方」预测目标「升」。整段的有效位置可以并行计算，这种使用真实前缀的方式叫作 <strong>Teacher Forcing</strong>。</p>
+        <figure class="training-lab">
+          <figcaption>把原文错开一格，同列就是输入和预测目标</figcaption>
+          <table class="training-token-shift" aria-label="输入位置与下一项标签">
+            <tbody>
+              <tr><th scope="row">输入</th><td>太阳</td><td>从</td><td>东方</td></tr>
+              <tr><th scope="row">目标</th><td>从</td><td>东方</td><td>升</td></tr>
+            </tbody>
+          </table>
+        </figure>
+        <div class="training-equation">
+          <!-- pg-tex
+          \ell_t=-\log p_\theta(x_{t+1}\mid x_{\le t})
+          -->
+          <!-- pg-math-output -->
+          <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="normal">ℓ</mi><mi>t</mi></msub><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\ell_t=-\log p_\theta(x_{t+1}\mid x_{\le t})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2952em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">≤</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2452em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+          <!-- /pg-math-output -->
+        </div>
+        <p>以上是单个位置的交叉熵。对有效位置取平均得到批次损失。真实 Token 的概率越低，该位置的损失越大。</p>
+      </section>
+      <section class="lesson-section" id="pretrain-play">
+        <h2>边预测边续写</h2>
+        <figure class="training-lab" id="token-lab">
+          <figcaption>逐步生成「太阳从东方升起。」</figcaption>
+          <p class="training-sequence" id="token-prefix">太阳从东方</p>
+          <div class="training-stage" id="token-distribution">
+            <div class="training-bar"><span>升</span><meter min="0" max="100" value="82" aria-label="升"></meter><span>82%</span></div>
+            <div class="training-bar"><span>出</span><meter min="0" max="100" value="10" aria-label="出"></meter><span>10%</span></div>
+            <div class="training-bar"><span>落</span><meter min="0" max="100" value="4" aria-label="落"></meter><span>4%</span></div>
+            <div class="training-bar"><span>其他</span><meter min="0" max="100" value="4" aria-label="其他"></meter><span>4%</span></div>
+          </div>
+          <div class="pill-row training-controls">
+            <button type="button" class="choice" id="token-next">生成下一个 Token</button>
+            <button type="button" class="choice" id="token-play">自动播放</button>
+            <button type="button" class="choice" id="token-reset">重置</button>
+          </div>
+          <p class="training-status" id="token-status" role="status">当前真实下一项是「升」，该位置损失约为 0.198。</p>
+          <small>分词和概率为教学示意。演示每一步选取概率最高的 Token，刚好走过真实文本。</small>
+        </figure>
+        <p><strong>训练时</strong>用语料给出的真实下一个 Token 计算损失。<strong>生成时</strong>把刚选出的 Token 接回前缀，再计算一次分布，直到结束符或长度上限。</p>
+        <details class="training-check"><summary>自测 · 若模型把「出」排在第一，训练时用哪一个 Token 算损失？</summary><p>仍用语料里的真实下一项「升」，计算模型对它分配的概率所对应的负对数。</p></details>
+        <p class="lesson-source">延伸阅读 <a href="https://arxiv.org/abs/2005.14165">GPT-3 论文</a>。</p>
+      </section>
+    </article>
+
+    <article class="training-lesson" id="supervised-training" data-lesson aria-labelledby="supervised-training-title">
+      <header class="chapter">
+        <p class="chapter-path">1.1.2 <span>LLM 训练</span></p>
+        <h1 id="supervised-training-title">监督训练</h1>
+        <p>监督微调（SFT）从基础模型出发，用「指令 → 期望响应」示范教模型回答、翻译、澄清和遵循输出格式。</p>
+      </header>
+      <section class="lesson-section" id="sft-signal">
+        <h2>同样是预测下一个 Token，监督落在哪里？</h2>
+        <p>给基础模型输入「地球为什么是圆的？」，它可能继续写出一串问题。SFT 将对话用 Chat Template 编码成带角色的序列，让模型在 Assistant 的位置学习续写一份合适的回答。</p>
+        <figure class="training-lab" id="sft-lab">
+          <figcaption>切换训练样本，再显示 Loss Mask</figcaption>
+          <div class="pill-row">
+            <button type="button" class="choice" data-sft-turns="single" aria-pressed="false">单轮</button>
+            <button type="button" class="choice" data-sft-turns="multi" aria-pressed="true">多轮</button>
+            <button type="button" class="choice" id="sft-mask" aria-pressed="true">显示 Loss Mask</button>
+          </div>
+          <ol class="training-dialog" data-show-mask="true" id="sft-dialog">
+            <li data-role="user"><span>用户</span><p>牛顿是谁？</p><strong class="mask-value" aria-label="掩码 0">0</strong></li>
+            <li data-role="assistant"><span>助手</span><p>牛顿是一位英国物理学家。</p><strong class="mask-value" aria-label="掩码 1">1</strong></li>
+            <li data-role="user" data-followup><span>用户</span><p>他提出了哪些定律？</p><strong class="mask-value" aria-label="掩码 0">0</strong></li>
+            <li data-role="assistant" data-followup><span>助手</span><p>他提出了运动三定律和万有引力定律。</p><strong class="mask-value" aria-label="掩码 1">1</strong></li>
+          </ol>
+          <p class="training-status" id="sft-status" role="status">多轮监督。0 表示该段只作上下文，1 表示该段作为损失目标。</p>
+          <small>按消息简化展示。实作按 Token 应用 mask，角色标记和结束符按训练模板配置。</small>
+        </figure>
+        <div class="training-equation">
+          <!-- pg-tex
+          \mathcal L_{\mathrm{SFT}}=\sum_t m_{t+1}\,\ell_t
+          -->
+          <!-- pg-math-output -->
+          <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">T</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><msub><mi>m</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mtext> </mtext><msub><mi mathvariant="normal">ℓ</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">\mathcal L_{\mathrm{SFT}}=\sum_t m_{t+1}\,\ell_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathcal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">SFT</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.3em;vertical-align:-1.25em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.25em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>
+          <!-- /pg-math-output -->
+        </div>
+        <p>这里的 mask 对齐的是<strong>被预测的目标</strong>。用户提示仍进入前向计算，影响助手 Token 的预测及其梯度。在多轮样本里，后一个回答还能利用前面的对话，训练时可用真实历史一次并行计算各位置。</p>
+      </section>
+      <section class="lesson-section" id="sft-data">
+        <h2>好的示范教的是行为</h2>
+        <ul>
+          <li><strong>任务能力。</strong> 例如问答、摘要、代码、提取结构化字段。</li>
+          <li><strong>对话能力。</strong> 例如解释「他」指谁，或在地点缺失时先询问。</li>
+          <li><strong>约束遵循。</strong> 例如限定字数、返回 JSON、在证据不足时说明不确定性。</li>
+        </ul>
+        <p>开放任务同样可以用 SFT，一个示范只需是可接受的响应。同一指令有多份合格答案时，可以额外收集比较标签，表达质量、语气或准确性上的取舍。</p>
+        <details class="training-check"><summary>自测 · 把互不相关的两个问答拼起来，能练习什么？</summary><p>可以增加单轮任务覆盖，但很难教会模型利用上一轮的信息。让追问引用此前的事实、实体或约束，才能提供相应的多轮示范。</p></details>
+        <p class="lesson-source">延伸阅读 <a href="https://arxiv.org/abs/2203.02155">InstructGPT 的示范数据与 SFT</a>。</p>
+      </section>
+      <section class="lesson-section" id="sft-rejection-ft">
+        <h2>延伸 · Rejection FT（拒绝采样微调）</h2>
+        <p>同一道题可以让模型生成多份解答。用标准答案、测试或评分规则筛选，保留通过的「指令＋回答」作为示范，再按本节的 SFT 目标训练。筛选决定哪些回答进入数据集，交叉熵决定怎样更新模型。</p>
+        <figure class="flow">
+          <figcaption>从候选回答到 SFT 数据</figcaption>
+          <ol>
+            <li><strong>采样</strong><span>给定同一个提示，让模型生成多份候选回答。</span></li>
+            <li><strong>筛选</strong><span>用验证器检查答案、格式或任务要求。</span></li>
+            <li><strong>监督微调</strong><span>将保留的完整回答作为目标，计算助手 Token 的损失。</span></li>
+          </ol>
+        </figure>
+        <figure class="training-lab rejection-lab" id="rejection-lab">
+          <figcaption>筛选实验 · 计算 17 × 23，末行用「答案：数值」</figcaption>
+          <div class="pill-row">
+            <button type="button" class="choice" data-rejection-rule="answer" aria-pressed="false">只核对答案</button>
+            <button type="button" class="choice" data-rejection-rule="format" aria-pressed="false">核对答案与格式</button>
+          </div>
+          <div class="training-candidates training-traces">
+            <div data-rejection-candidate><strong>候选 A</strong><span>340 + 51 = 391</span><span data-candidate-ending>答案：391</span><span data-verdict>待筛选</span></div>
+            <div data-rejection-candidate><strong>候选 B</strong><span>340 + 41 = 381</span><span data-candidate-ending>答案：381</span><span data-verdict>待筛选</span></div>
+            <div data-rejection-candidate><strong>候选 C</strong><span>460 − 69 = 391</span><span data-candidate-ending>所以是 391。</span><span data-verdict>待筛选</span></div>
+          </div>
+          <p class="training-status" id="rejection-status" role="status">选择筛选规则，看看哪些候选会成为 SFT 的示范回答。</p>
+        </figure>
+        <p>用同一个验证器也可以做 <a href="#rlvf">RLVF</a>。在 Rejection FT 中，验证结果决定取舍，保留下来的回答进入 SFT。在 RLVF 中，验证结果转为奖励，再用强化学习更新策略。文献也会将 Rejection Sampling Fine-Tuning 缩写为 RFT，本课程用 Rejection FT 区分它与 1.1.3 的强化微调。</p>
+        <details class="training-check"><summary>自测 · 只核对最终答案，会留下什么问题？</summary><p>格式错误的答案可能通过，碰巧算对结果的错误推导也可能被当作示范。可以结合任务要求增加格式检查、步骤验证，或抽查保留下来的样本。</p></details>
+        <p class="lesson-source">方法与实例见 <a href="https://arxiv.org/html/2402.03300#A1.SS1.SSS2">DeepSeekMath 附录 A.1.2</a>与 <a href="https://arxiv.org/html/2501.12948v1#S2.SS3.SSS3">DeepSeek-R1 §2.3.3</a>。</p>
+      </section>
+    </article>
+
+    <article class="training-lesson" id="rft-overview" data-lesson aria-labelledby="rft-overview-title">
+      <header class="chapter">
+        <p class="chapter-path">1.1.3.1 <span>RFT</span></p>
+        <h1 id="rft-overview-title">RFT 概览</h1>
+        <p>强化微调（Reinforcement Fine-Tuning）让模型尝试回答，再用反馈调整策略。SFT 则用现成的示范教模型如何回答。</p>
+      </header>
+      <section class="lesson-section" id="rft-loop">
+        <h2>先采样，再评价，再更新</h2>
+        <figure class="flow">
+          <figcaption>一次基于奖励的微调迭代</figcaption>
+          <ol>
+            <li><strong>从当前策略采样</strong><span>同一提示可以生成多份回答，组成训练批次。</span></li>
+            <li><strong>为回答打分</strong><span>开放任务可用学到的奖励模型，可验证任务可由规则或测试给分。</span></li>
+            <li><strong>用优势更新策略</strong><span>把得分和基线比较，再把相对好坏转化为参数更新。</span></li>
+          </ol>
+        </figure>
+        <p>在基于奖励的路线中，<strong>谁来评分</strong>和<strong>怎样用分数更新</strong>是两个选择。奖励模型和验证器负责前者。PPO、RLOO 和 GRPO 给出后者的不同实现。</p>
+      </section>
+      <section class="lesson-section" id="rft-signal">
+        <h2>手里有什么反馈？</h2>
+        <div class="training-candidates training-paths">
+          <section>
+            <h3>多份回答可以比较质量</h3>
+            <p>给同一个请求的两份回答标注偏好。可以学一个能给新回答打分的 RM，再用它做 RLHF，也可以用这些固定偏好对直接做 DPO。</p>
+            <p><a href="#reward-model">1.1.3.2 奖励模型</a> · <a href="#rlhf">1.1.3.3 RLHF</a></p>
+          </section>
+          <section>
+            <h3>答案或行为可以自动检查</h3>
+            <p>让规则、答案校验器或单元测试对新候选给分，再做强化学习。例如在算术题里，只用验算结果也能训练模型。</p>
+            <p><a href="#dpo">1.1.3.4 RLVF 与 DPO</a></p>
+          </section>
+        </div>
+        <p>本章把 DPO 放在同一学习单元，方便比较两种利用偏好的方式。标准 DPO 属于离线偏好优化，RFT 在正文中指有采样与奖励反馈的强化微调。</p>
+        <details class="training-check"><summary>自测 · 已有单元测试，也有人工偏好，怎么利用两者？</summary><p>可以让测试验证代码功能，再用人工偏好学习可读性等很难靠测试覆盖的质量维度。两种信号可以分开训练，也可以设计组合奖励。</p></details>
+      </section>
+    </article>
+
+    <article class="reward-lesson training-lesson" id="reward-model" data-lesson aria-labelledby="reward-model-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">1.1.3.2 <span>RFT</span></p>
+        <h1 id="reward-model-title">奖励模型（Reward Model）</h1>
+        <p>把人对两份回答的比较，变成可用于新回答的标量评分。</p>
+      </header>
+      <section class="method problem-card" id="rm-purpose">
+        <h3><span class="section-number">1.1.3.2.1</span> 用途 · 给候选回答打分</h3>
+        <p>同一个请求可能有多份可接受的回答。以礼貌拒信为例，人可以比较哪份更清楚、更符合字数限制，且没有擅自承诺。Reward Model（RM）从这类比较中学习，对「提示词 + 完整回答」输出一个标量分数 <math><msub><mi>r</mi><mi>φ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>。</p>
+        <ul>
+          <li><strong>训练策略。</strong> 在 PPO 阶段，Actor 采样回答，通常冻结的 RM 给出回合奖励，PPO 据此更新 Actor。Critic 则估计当前状态的预期回报，用于估计优势。</li>
+          <li><strong>重排候选。</strong> 推理时也可给同一请求采样多个回答，再选得分最高的一个。此时只改变输出选择。</li>
+        </ul>
+      </section>
+      <section class="method problem-card" id="rm-build">
+        <h3><span class="section-number">1.1.3.2.2</span> 搭建 · 主干模型加标量头</h3>
+        <figure class="flow">
+          <figcaption>一种常见的 decoder-only 搭法</figcaption>
+          <ol>
+            <li><strong>拼接输入</strong><span>按聊天模板编码提示与候选回答</span></li>
+            <li><strong>提取特征</strong><span>用语言模型主干读取最后一个有效 Token 的隐藏向量</span></li>
+            <li><strong>输出分数</strong><span>线性头把向量投影成一个标量</span></li>
+          </ol>
+        </figure>
+        <div class="formula">
+          <div class="math-scroll"><math display="block"><msub><mi>r</mi><mi>φ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>=</mo><msup><mi>w</mi><mo>⊤</mo></msup><msub><mi>h</mi><mtext>last</mtext></msub><mo>+</mo><mi>b</mi></math></div>
+          <p>主干可从 SFT 检查点初始化。用注意力掩码定位最后一个非填充位置，并统一训练与打分时的模板、结束符和截断策略。</p>
+        </div>
+      </section>
+      <section class="method problem-card" id="rm-train">
+        <h3><span class="section-number">1.1.3.2.3</span> 训练 · 把偏好变成排序损失</h3>
+        <figure class="training-lab" id="preference-lab">
+          <figcaption>任务 · 礼貌拒绝周五聚餐，别编造理由</figcaption>
+          <div class="training-candidates">
+            <button type="button" class="choice" data-preference="a" aria-pressed="false"><strong>选择 A</strong>谢谢邀请！周五我就不参加了，祝大家玩得开心。</button>
+            <button type="button" class="choice" data-preference="b" aria-pressed="false"><strong>选择 B</strong>谢谢邀请！我周五要出差，改天一定来。</button>
+          </div>
+          <p class="training-status" id="preference-status" role="status">选一份更符合任务的回答，看看偏好记录如何生成。</p>
+        </figure>
+        <ol class="training-steps">
+          <li><strong>构造偏好对。</strong> 对同一提示采样多个回答。让标注者按任务完成度、事实准确性和格式约束比较，得到 <code>prompt</code>、<code>chosen</code>、<code>rejected</code>。平局和分歧可以单独记录。</li>
+          <li><strong>按提示分组切分。</strong> 让同一提示下的所有候选和偏好对进入同一个数据集划分，并检查近重复提示，减少验证泄漏。</li>
+          <li><strong>共享模型打两次分。</strong> 用同一个 RM 分别计算优选分数与落选分数。每个训练批次对偏好对的损失取平均，再反向传播更新参数。</li>
+        </ol>
+        <div class="formula">
+          <div class="math-scroll"><math display="block"><msub><mi>ℓ</mi><mtext>pair</mtext></msub><mo>=</mo><mo>−</mo><mi>log</mi><mi>σ</mi><mo>(</mo><mi>Δ</mi><mi>r</mi><mo>)</mo></math></div>
+          <p><math><mi>Δ</mi><mi>r</mi><mo>=</mo><msup><mi>r</mi><mo>+</mo></msup><mo>−</mo><msup><mi>r</mi><mo>−</mo></msup></math>，其中两项分别是同一提示下优选和落选回答的分数。模型用 <math><mi>σ</mi><mo>(</mo><mi>Δ</mi><mi>r</mi><mo>)</mo></math> 预测人会选择优选回答的概率。</p>
+        </div>
+        <p>例如优选回答得 1.4，落选回答得 0.4，模型给出的偏好概率约为 73%，该对的损失约为 0.31。两分同时加 5，概率与损失都相同。</p>
+      </section>
+      <section class="method problem-card" id="rm-eval">
+        <h3><span class="section-number">1.1.3.2.4</span> 验收 · 检查学到了什么</h3>
+        <p>先在按提示隔离的测试集上报告成对排序准确率和损失，再在 PPO 试运行中检查分数的变化是否对应真实质量提升。</p>
+        <ul>
+          <li><strong>离线评估。</strong> 报告优选得分更高的比例、平分比例和成对损失。按任务类型、回复长度和来源分组，定位总体指标掩盖的错误。</li>
+          <li><strong>偏差压力测试。</strong> 构造内容相同但长度、语气或格式不同的反例，检查 RM 是否偏向表面特征，并复核高置信度错排样本。</li>
+          <li><strong>策略回归评估。</strong> 在同一批未见提示上盲评 PPO 前后的回答，同时记录 RM 分数和任务指标。若 RM 分数上升而人工偏好下降，复核高分样本与奖励过度优化。</li>
+        </ul>
+        <p>验收前按业务分布约定各组门槛，以现有模型或排序基线作比较。</p>
+        <p class="lesson-source">关于经典三阶段流程、标量头和偏好损失，参见 <a href="https://arxiv.org/abs/2203.02155">InstructGPT 论文 §3.5</a>。</p>
+      </section>
+      <section class="method review problem-card-review" id="rm-review">
+        <h3><span class="section-number">1.1.3.2.5</span> 总结与练习</h3>
+        <p>RM 将人类偏好转换为标量奖励。用同一提示下的成对比较训练，并通过离线排序和策略输出盲评两个环节验收。</p>
+        <p><strong>练习</strong> 两份回答的分数从 1.4 和 0.4 变成 6.4 和 5.4，偏好概率如何变化？</p>
+        <details><summary>查看答案</summary><p>分差仍是 1，因此偏好概率仍约为 73%。</p></details>
+      </section>
+    </article>
+
+    <article class="training-lesson" id="rlhf" data-lesson aria-labelledby="rlhf-title">
+      <header class="chapter">
+        <p class="chapter-path">1.1.3.3 <span>RFT</span></p>
+        <h1 id="rlhf-title">基于奖励模型：RLHF</h1>
+        <p>人类先比较回答，奖励模型学会打分。接下来要解决的是，怎样把整条回答的分数变成语言模型的参数更新？</p>
+      </header>
+      <section class="lesson-section" id="rlhf-feedback">
+        <h2>从通用 PG 到 PG for LLM</h2>
+        <div class="training-candidates training-paths">
+          <section>
+            <h3>通用策略梯度</h3>
+            <p>智能体根据状态采样动作，环境在轨迹中给出奖励。用回报或优势加权已采样动作的对数概率梯度。</p>
+            <p><a href="01-policy-gradient.html#pg-rollout">回看 1.1.3.0 的温控示例</a></p>
+          </section>
+          <section>
+            <h3>语言模型里的对应关系</h3>
+            <p>状态是提示与已写出的前缀，动作是下一个 Token。Token 接入前缀形成下一状态，生成结束后，冻结的 RM 给整条回答分配奖励。</p>
+            <p><a href="01-pg-for-llm.html#llm-rollout">查看 PG for LLM 的轨迹图</a></p>
+          </section>
+        </div>
+        <div class="training-equation">
+          <!-- pg-tex
+          \begin{aligned}
+          s_t&=(x,y_{<t}),\quad a_t=y_t\\
+          \log\pi_\theta(y\mid x)&=\sum_t\log\pi_\theta(a_t\mid s_t)
+          \end{aligned}
+          -->
+          <!-- pg-math-output -->
+          <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>s</mi><mi>t</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi>y</mi><mi>t</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>log</mi><mo>⁡</mo><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><munder><mo>∑</mo><mi>t</mi></munder><mi>log</mi><mo>⁡</mo><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+s_t&amp;=(x,y_{&lt;t}),\quad a_t=y_t\\
+\log\pi_\theta(y\mid x)&amp;=\sum_t\log\pi_\theta(a_t\mid s_t)
+\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:3.8em;vertical-align:-1.65em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.15em;"><span style="top:-4.36em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.65em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.65em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.15em;"><span style="top:-4.36em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1774em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.65em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.25em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.65em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+          <!-- /pg-math-output -->
+        </div>
+        <p>整条回答的对数概率可以分解到每个 Token。最简单的结果奖励写法，会用同一个回答级权重乘这些梯度之和。若想给不同前缀分配不同的学习信号，可以训练 Critic 预测后续回报，再用 GAE 估计逐 Token 优势。</p>
+      </section>
+      <section class="lesson-section" id="rlhf-routes">
+        <h2>PPO、RLOO 与 GRPO 怎样分配更新权重？</h2>
+        <div class="training-candidates training-paths training-methods">
+          <section>
+            <h3>PPO + Critic</h3>
+            <p>Critic 估计每个前缀的价值，结合奖励计算逐 Token 优势。PPO 裁剪新旧策略概率比，参考策略的 KL 代价用于限制长期漂移。</p>
+            <p><a href="#policy-update">PPO 训练细节</a> · <a href="01-pg-for-llm.html#llm-actor-critic">Actor–Critic 逐 Token 演示</a></p>
+          </section>
+          <section>
+            <h3>RLOO · 留一基线</h3>
+            <p>从每份回答的得分里减去同题其他回答的平均分。这个序列级优势用于整条回答的对数概率梯度。</p>
+            <p><a href="01-policy-gradient.html#rloo-2">RLOO 更新推导</a></p>
+          </section>
+          <section>
+            <h3>GRPO · 组相对优势</h3>
+            <p>在结果监督版本中，以全组均值为基线，用组内标准差缩放分差。同一回答的 Token 共享组优势，更新时各有自己的概率比。</p>
+            <p><a href="01-policy-gradient.html#grpo-objective">GRPO 目标推导</a></p>
+          </section>
+        </div>
+        <figure class="training-lab" id="rlhf-group-lab">
+          <figcaption>用同一组 RM 打分比较 RLOO 与 GRPO</figcaption>
+          <div class="pill-row">
+            <button type="button" class="choice" data-group-method="rloo" aria-pressed="true">RLOO</button>
+            <button type="button" class="choice" data-group-method="grpo" aria-pressed="false">GRPO</button>
+          </div>
+          <div class="training-candidates training-traces" id="group-results">
+            <div><strong>回答 A</strong><span>RM 得分 1</span><span data-group-score="1">优势 +0.667</span></div>
+            <div><strong>回答 B</strong><span>RM 得分 1</span><span data-group-score="1">优势 +0.667</span></div>
+            <div><strong>回答 C</strong><span>RM 得分 0</span><span data-group-score="0">优势 −0.667</span></div>
+            <div><strong>回答 D</strong><span>RM 得分 0</span><span data-group-score="0">优势 −0.667</span></div>
+          </div>
+          <p class="training-status" id="group-status" role="status">以回答 A 为例，其他三份回答的均值是 1/3，所以优势为 1 − 1/3 ≈ 0.667。</p>
+          <small>四个得分为教学示例。GRPO 演示使用总体标准差并省略分母中的数值稳定项。</small>
+        </figure>
+        <p>两种组内方法都可以用同题采样替代独立的 Critic。只切换优势估计时，可以继续用同一个 RM 评分。把 RM 换成可验证规则，也可以继续用 GRPO 更新策略。</p>
+        <p class="lesson-source">原始方法 <a href="https://arxiv.org/abs/2203.02155">InstructGPT</a>、<a href="https://arxiv.org/abs/2402.14740">RLOO</a>与 <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath（GRPO）</a>。</p>
+      </section>
+    </article>
+
     <article id="policy-update" data-lesson aria-labelledby="ppo-title">
       <header class="chapter">
-        <p class="chapter-path">1.1.1.1.1 <span>RLHF</span></p>
+        <p class="chapter-path">1.1.3.3.1 <span>RLHF</span></p>
         <h1 id="ppo-title">PPO 与 Reward Model</h1>
         <p>从示范和偏好数据出发，学习奖励模型，并用评分更新回答策略。</p>
       </header>
@@ -77,7 +491,7 @@
             </ol>
           </figure>
       <section class="lesson-section" id="sft">
-          <h3><span class="section-number">1.1.1.1.1.1</span> 从示范到偏好优化</h3>
+          <h3><span class="section-number">1.1.3.3.1.1</span> 从示范到偏好优化</h3>
           <section class="method problem-card">
             <h4>SFT · 模仿示范</h4>
             <p>提高示范回答在给定指令下的概率，学习任务行为与输出结构。<math><mi>𝒟</mi></math> 是包含输入与示范回答的训练集。</p>
@@ -85,7 +499,7 @@
           </section>
         </section>
       <section class="lesson-section" id="ppo-objective">
-          <h3><span class="section-number">1.1.1.1.1.2</span> 用奖励更新策略</h3>
+          <h3><span class="section-number">1.1.3.3.1.2</span> 用奖励更新策略</h3>
           <section class="method problem-card">
             <h4>奖励目标与参考策略</h4>
             <p>从当前策略采样回答，用奖励模型评分。PPO 裁剪策略比率构成的代理目标，参考策略的 KL 惩罚则用来限制整体偏离。</p>
@@ -105,78 +519,164 @@
           </section>
         </section>
         <section class="lesson-section" id="example">
-          <h3><span class="section-number">1.1.1.1.1.3</span> 例子 · 写一封礼貌的拒信</h3>
+          <h3><span class="section-number">1.1.3.3.1.3</span> 例子 · 写一封礼貌的拒信</h3>
           <p>SFT 示范如何感谢、拒绝和收尾。偏好标注可以进一步选出两份合格拒信中更简洁、真诚的一份。当任务可以自动判断对错时，下一章的验证器可以直接给出训练信号。</p>
         </section>
       <section class="lesson-section review problem-card-review" id="review">
-        <h3><span class="section-number">1.1.1.1.1.4</span> 总结与练习</h3>
+        <h3><span class="section-number">1.1.3.3.1.4</span> 总结与练习</h3>
         <p>对齐流程先用 SFT 学习示范，再用 RM 奖励和 Critic 估计优势，最后以 PPO 更新策略。</p>
         <p><strong>练习</strong> 训练几个小批次后，PPO 概率比的分母和参考策略分别来自哪里？</p>
         <details><summary>查看答案</summary><p>分母来自本轮采样用的旧策略。用于 KL 惩罚的参考策略通常是固定的 SFT 策略。</p></details>
       </section>
     </article>
-    <article class="reward-lesson" id="reward-model" data-lesson aria-labelledby="reward-model-title" hidden>
+
+    <article class="training-lesson" id="dpo" data-lesson aria-labelledby="dpo-title">
       <header class="chapter">
-        <p class="chapter-path">1.1.1.1.2 <span>RLHF</span></p>
-        <h1 id="reward-model-title">Reward Model（奖励模型）</h1>
+        <p class="chapter-path">1.1.3.4 <span>RFT</span></p>
+        <h1 id="dpo-title">无奖励模型：RLVF 与 DPO</h1>
+        <p>可以让验证器给新生成的回答打分，也可以让模型直接从已有的偏好对学习。两条路线都可以省去单独训练的奖励模型。</p>
       </header>
-      <section class="method problem-card" id="rm-purpose">
-        <h3><span class="section-number">1.1.1.1.2.1</span> 用途 · 给候选回答打分</h3>
-        <p>同一个请求可能有多份可接受的回答。以礼貌拒信为例，人可以比较哪份更清楚、更符合字数限制，且没有擅自承诺。Reward Model（RM）从这类比较中学习，对「提示词 + 完整回答」输出一个标量分数 <math><msub><mi>r</mi><mi>φ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>。</p>
-        <ul>
-          <li><strong>训练策略。</strong> 在 PPO 阶段，Actor 采样回答，通常冻结的 RM 给出回合奖励，PPO 据此更新 Actor。Critic 则估计当前状态的预期回报，用于估计优势。</li>
-          <li><strong>重排候选。</strong> 推理时也可给同一请求采样多个回答，再选得分最高的一个。此时只改变输出选择。</li>
-        </ul>
-      </section>
-      <section class="method problem-card" id="rm-build">
-        <h3><span class="section-number">1.1.1.1.2.2</span> 搭建 · 主干模型加标量头</h3>
+      <section class="lesson-section" id="rlvf">
+        <h2>RLVF · 验证新回答，再用奖励做强化学习</h2>
         <figure class="flow">
-          <figcaption>一种常见的 decoder-only 搭法</figcaption>
+          <figcaption>以可验证的算术任务为例</figcaption>
           <ol>
-            <li><strong>拼接输入</strong><span>按聊天模板编码提示与候选回答</span></li>
-            <li><strong>提取特征</strong><span>用语言模型主干读取最后一个有效 Token 的隐藏向量</span></li>
-            <li><strong>输出分数</strong><span>线性头把向量投影成一个标量</span></li>
+            <li><strong>生成候选</strong><span>针对 27 × 34，当前策略生成 928、918 等答案。</span></li>
+            <li><strong>运行验证器</strong><span>提取最终答案并和 918 比较，通过得 1 分，未通过得 0 分。</span></li>
+            <li><strong>更新策略</strong><span>用 GRPO 等方法比较同题得分，将优势用于整条生成轨迹。</span></li>
           </ol>
         </figure>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>r</mi><mi>φ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>=</mo><msup><mi>w</mi><mo>⊤</mo></msup><msub><mi>h</mi><mtext>last</mtext></msub><mo>+</mo><mi>b</mi></math></div>
-          <p>主干可从 SFT 检查点初始化。用注意力掩码定位最后一个非填充位置，并统一训练与打分时的模板、结束符和截断策略。</p>
-        </div>
+        <p>本课程把可验证反馈转成奖励的路线称为 RLVF（Reinforcement Learning with Verifiable Feedback），在相关章节中也使用 RLVR（Reinforcement Learning with Verifiable Rewards）。测试覆盖决定奖励信号的质量。最终答案通过只确认了它满足验证规则。</p>
+        <p>用 <a href="#reasoning-verifier">1.1.4 的交互验证器</a>动手计算组内优势，也可以继续阅读<a href="02-environment.html#methods">可验证奖励与环境交互</a>。</p>
+        <p class="lesson-source">可验证奖励实例见 <a href="https://arxiv.org/html/2501.12948v1#S2">DeepSeek-R1 技术报告</a>。</p>
       </section>
-      <section class="method problem-card" id="rm-train">
-        <h3><span class="section-number">1.1.1.1.2.3</span> 训练 · 把偏好变成排序损失</h3>
-        <ol class="training-steps">
-          <li><strong>构造偏好对。</strong> 对同一提示采样多个回答。让标注者按任务完成度、事实准确性和格式约束比较，得到 <code>prompt</code>、<code>chosen</code>、<code>rejected</code>。平局和分歧可以单独记录。</li>
-          <li><strong>按提示分组切分。</strong> 让同一提示下的所有候选和偏好对进入同一个数据集划分，并检查近重复提示，减少验证泄漏。</li>
-          <li><strong>共享模型打两次分。</strong> 用同一个 RM 分别计算优选分数与落选分数。每个训练批次对偏好对的损失取平均，再反向传播更新参数。</li>
+      <section class="lesson-section" id="dpo-objective">
+        <h2>DPO · 直接用固定回答对学习偏好</h2>
+        <p>标准 DPO 用已有偏好对训练，无需在每次更新前采样新回答和估计优势。取同一个提示 <i>x</i> 的优选 <i>y</i><sup>+</sup> 和落选 <i>y</i><sup>−</sup>。当前策略与参考策略各计算两条回答的序列对数概率，逐 Token 相加，条件包含提示和真实回答前缀。参考策略通常取冻结的 SFT 检查点。</p>
+        <div class="training-equation">
+          <!-- pg-tex
+          \begin{aligned}
+          g(y)&=\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}\\
+          d&=\beta\,[g(y^+)-g(y^-)]\\
+          \ell_{\mathrm{DPO}}&=-\log\sigma(d)
+          \end{aligned}
+          -->
+          <!-- pg-math-output -->
+          <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>log</mi><mo>⁡</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>d</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>β</mi><mtext> </mtext><mo stretchy="false">[</mo><mi>g</mi><mo stretchy="false">(</mo><msup><mi>y</mi><mo>+</mo></msup><mo stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><msup><mi>y</mi><mo>−</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi mathvariant="normal">ℓ</mi><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">O</mi></mrow></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+g(y)&amp;=\log\frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}\\
+d&amp;=\beta\,[g(y^+)-g(y^-)]\\
+\ell_{\mathrm{DPO}}&amp;=-\log\sigma(d)
+\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:5.363em;vertical-align:-2.4315em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.9315em;"><span style="top:-4.9315em;"><span class="pstrut" style="height:3.427em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span><span style="top:-2.8555em;"><span class="pstrut" style="height:3.427em;"></span><span class="mord"><span class="mord mathnormal">d</span></span></span><span style="top:-1.3555em;"><span class="pstrut" style="height:3.427em;"></span><span class="mord"><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">DPO</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.4315em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.9315em;"><span style="top:-4.9315em;"><span class="pstrut" style="height:3.427em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-2.8555em;"><span class="pstrut" style="height:3.427em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8213em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8213em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">−</span></span></span></span></span></span></span></span><span class="mclose">)]</span></span></span><span style="top:-1.3555em;"><span class="pstrut" style="height:3.427em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.4315em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+          <!-- /pg-math-output -->
+        </div>
+        <p><i>g</i> 是相对于参考策略的对数概率变化。对整批偏好对取平均后反传，只更新当前策略。当前策略与参考策略相同时，得分差为零，单对损失是 ln 2。</p>
+        <figure class="training-lab" id="dpo-lab">
+          <figcaption>调节概率，观察 DPO 损失</figcaption>
+          <p>标签固定为 A 优于 B。参考模型给 A、B 各 10%，其余概率分配给其他回答。</p>
+          <div class="training-slider-grid">
+            <label for="dpo-chosen">当前策略 · A（优选）<output id="dpo-chosen-value" for="dpo-chosen">20%</output></label>
+            <input id="dpo-chosen" type="range" min="1" max="45" value="20">
+            <label for="dpo-rejected">当前策略 · B（落选）<output id="dpo-rejected-value" for="dpo-rejected">5%</output></label>
+            <input id="dpo-rejected" type="range" min="1" max="45" value="5">
+            <label for="dpo-beta">β · 得分差缩放<output id="dpo-beta-value" for="dpo-beta">1.0</output></label>
+            <input id="dpo-beta" type="range" min="0.1" max="3" step="0.1" value="1">
+          </div>
+          <div class="training-bar"><span>参考线</span><meter min="0" max="100" value="50" aria-label="偏好概率中点"></meter><span>50%</span></div>
+          <div class="training-bar"><span>偏好 A</span><meter id="dpo-meter" min="0" max="100" value="80" aria-label="拟合的优选概率"></meter><span id="dpo-probability">80.0%</span></div>
+          <dl class="training-facts" id="dpo-metrics" aria-live="polite">
+            <div><dt>缩放后分差</dt><dd id="dpo-gap">1.386</dd></div>
+            <div><dt>单对损失</dt><dd id="dpo-loss">0.223</dd></div>
+          </dl>
+          <div class="pill-row">
+            <button class="choice" type="button" id="dpo-equal">回到参考概率</button>
+            <button class="choice" type="button" id="dpo-reset">还原示例</button>
+          </div>
+          <small>试试把 A 调到 8%、B 调到 2%。此时两条回答的概率都比参考值低，β 为 1 时损失仍是 0.223。</small>
+        </figure>
+      </section>
+      <section class="lesson-section" id="dpo-derivation">
+        <h2>两次优化怎样变成一次？</h2>
+        <ol class="training-derivation">
+          <li><strong>固定奖励，先看策略的理论解。</strong> 最大化期望奖励减去相对参考策略的 KL 代价时，最优策略将参考概率按指数奖励重新加权，再用 <i>Z</i>(<i>x</i>) 归一化。</li>
+          <li><strong>用最优策略表达奖励。</strong> 对该解取对数并重排。同一提示下，两个回答共享归一化项。</li>
+          <li><strong>用分差拟合偏好。</strong> Bradley–Terry 模型只使用奖励差。共享的归一化项消去后，可直接用策略相对于参考策略的变化来拟合偏好。</li>
         </ol>
-        <div class="formula">
-          <div class="math-scroll"><math display="block"><msub><mi>ℓ</mi><mtext>pair</mtext></msub><mo>=</mo><mo>−</mo><mi>log</mi><mi>σ</mi><mo>(</mo><mi>Δ</mi><mi>r</mi><mo>)</mo></math></div>
-          <p><math><mi>Δ</mi><mi>r</mi><mo>=</mo><msup><mi>r</mi><mo>+</mo></msup><mo>−</mo><msup><mi>r</mi><mo>−</mo></msup></math>，其中两项分别是同一提示下优选和落选回答的分数。模型用 <math><mi>σ</mi><mo>(</mo><mi>Δ</mi><mi>r</mi><mo>)</mo></math> 预测人会选择优选回答的概率。</p>
+        <div class="training-equation">
+          <!-- pg-tex
+          \begin{aligned}
+          \pi_r(y\mid x)&=\frac{\pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}}{Z(x)}\\
+          r(x,y)&=\beta\log\frac{\pi_r(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}\\
+          &\quad+\beta\log Z(x)
+          \end{aligned}
+          -->
+          <!-- pg-math-output -->
+          <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>π</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><msup><mi>e</mi><mrow><mi>r</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>β</mi></mrow></msup></mrow><mrow><mi>Z</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>r</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>β</mi><mi>log</mi><mo>⁡</mo><mfrac><mrow><msub><mi>π</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>π</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mspace width="1em"/><mo>+</mo><mi>β</mi><mi>log</mi><mo>⁡</mo><mi>Z</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+\pi_r(y\mid x)&amp;=\frac{\pi_{\mathrm{ref}}(y\mid x)e^{r(x,y)/\beta}}{Z(x)}\\
+r(x,y)&amp;=\beta\log\frac{\pi_r(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}\\
+&amp;\quad+\beta\log Z(x)
+\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:6.664em;vertical-align:-3.082em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.582em;"><span style="top:-5.582em;"><span class="pstrut" style="height:3.565em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-2.919em;"><span class="pstrut" style="height:3.565em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span><span style="top:-0.843em;"><span class="pstrut" style="height:3.565em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.082em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.582em;"><span style="top:-5.582em;"><span class="pstrut" style="height:3.565em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.565em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.888em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">x</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span><span class="mclose mtight">)</span><span class="mord mtight">/</span><span class="mord mathnormal mtight" style="margin-right:0.0528em;">β</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-2.919em;"><span class="pstrut" style="height:3.565em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.0778em;">ref</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-0.843em;"><span class="pstrut" style="height:3.565em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.082em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+          <!-- /pg-math-output -->
         </div>
-        <p>例如优选回答得 1.4，落选回答得 0.4，模型给出的偏好概率约为 73%，该对的损失约为 0.31。两分同时加 5，概率与损失都相同。</p>
-      </section>
-      <section class="method problem-card" id="rm-eval">
-        <h3><span class="section-number">1.1.1.1.2.4</span> 验收 · 检查学到了什么</h3>
-        <p>先在按提示隔离的测试集上报告成对排序准确率和损失，再在 PPO 试运行中检查分数的变化是否对应真实质量提升。</p>
-        <ul>
-          <li><strong>离线评估。</strong> 报告优选得分更高的比例、平分比例和成对损失。按任务类型、回复长度和来源分组，定位总体指标掩盖的错误。</li>
-          <li><strong>偏差压力测试。</strong> 构造内容相同但长度、语气或格式不同的反例，检查 RM 是否偏向表面特征，并复核高置信度错排样本。</li>
-          <li><strong>策略回归评估。</strong> 在同一批未见提示上盲评 PPO 前后的回答，同时记录 RM 分数和任务指标。若 RM 分数上升而人工偏好下降，复核高分样本与奖励过度优化。</li>
-        </ul>
-        <p>验收前按业务分布约定各组门槛，以现有模型或排序基线作比较。</p>
-        <p class="lesson-source">关于经典三阶段流程、标量头和偏好损失，参见 <a href="https://arxiv.org/abs/2203.02155">InstructGPT 论文 §3.5</a>。</p>
-      </section>
-      <section class="method review problem-card-review" id="rm-review">
-        <h3><span class="section-number">1.1.1.1.2.5</span> 总结与练习</h3>
-        <p>RM 将人类偏好转换为标量奖励。用同一提示下的成对比较训练，并通过离线排序和策略输出盲评两个环节验收。</p>
-        <p><strong>练习</strong> 两份回答的分数从 1.4 和 0.4 变成 6.4 和 5.4，偏好概率如何变化？</p>
-        <details><summary>查看答案</summary><p>分差仍是 1，因此偏好概率仍约为 73%。</p></details>
+        <p>这个重参数化依赖 KL 正则化目标与成对偏好模型等假设。有限数据、策略的表示能力和优化误差都会影响实际结果。标准 DPO 使用预先收集的回答，数据覆盖范围取决于采样与标注。</p>
+        <p class="lesson-source">公式与推导参见 <a href="https://arxiv.org/html/2305.18290#S4">DPO 论文 §4</a>。</p>
+        <details class="training-check"><summary>自测 · 对同一组候选运行测试，接下来怎样分别做 RLVF 和 DPO？</summary><p>RLVF 将测试结果作为新采样回答的奖励，用强化学习更新策略。DPO 可以先据测试结果构造优选与落选的固定回答对，再用成对损失更新。</p></details>
       </section>
     </article>
-    <nav class="pagination" aria-label="章节翻页">
+
+    <article class="training-lesson" id="reasoning-training" data-lesson aria-labelledby="reasoning-training-title">
+      <header class="chapter">
+        <p class="chapter-path">1.1.4 <span>LLM 训练</span></p>
+        <h1 id="reasoning-training-title">推理训练</h1>
+        <p>用推理示范或可验证的反馈，帮助模型学会分解问题、检查答案和修正错误。</p>
+      </header>
+      <section class="lesson-section" id="reasoning-methods">
+        <h2>训练信号从哪里来？</h2>
+        <div class="training-candidates training-paths">
+          <section><h3>学习示范 · 推理 SFT</h3><p>给定题目、可读的解法与答案，训练模型续写整份示范。可以由教师模型生成多份候选，筛选通过验证的解法，再用它们做 SFT。</p></section>
+          <section><h3>学习反馈 · RLVR</h3><p>用当前策略采样候选解法，用答案解析器或单元测试计算奖励。使用 GRPO 等算法，将同题候选的得分转换成更新信号。</p></section>
+        </div>
+        <p>生成时，一段中间推理 Token 可以成为随后答案的上下文。RLVR（Reinforcement Learning with Verifiable Rewards）允许我们只用结果反馈训练整条轨迹。最终答案正确只验证了结果，步骤正确性需要独立检查。</p>
+      </section>
+      <section class="lesson-section" id="reasoning-verifier">
+        <h2>同一道题，验证四条路径</h2>
+        <figure class="training-lab" id="reasoning-lab" data-phase="0">
+          <figcaption>计算 27 × 34，观察采样、验分和组内优势</figcaption>
+          <ol class="training-phases" aria-label="训练步骤">
+            <li aria-current="step">采样候选</li><li>验证结果</li><li>计算优势</li>
+          </ol>
+          <div class="training-candidates training-traces">
+            <div><strong>直接作答</strong><span>928</span><span data-verdict>待验证</span></div>
+            <div><strong>拆分乘法</strong><span>810 + 108 = 918</span><span data-verdict>待验证</span></div>
+            <div><strong>近似估算</strong><span>900</span><span data-verdict>待验证</span></div>
+            <div><strong>换一种拆法复核</strong><span>1020 − 102 = 918</span><span data-verdict>待验证</span></div>
+          </div>
+          <div class="pill-row training-controls">
+            <button class="choice" type="button" id="reasoning-next">运行验证器</button>
+            <button class="choice" type="button" id="reasoning-reset">重置</button>
+          </div>
+          <p class="training-status" id="reasoning-status" role="status">四条候选已就绪。本例使用固定候选和 0／1 的结果奖励。</p>
+        </figure>
+        <p>这里使用组内标准化的简化优势。若一组全对或全错，正确性奖励无法区分这组样本。完整的 GRPO 还涉及逐 Token 权重、概率比裁剪和参考策略约束等设计。详见 <a href="01-policy-gradient.html#grpo-1">GRPO 课程</a>。</p>
+        <p>DeepSeek-R1-Zero 直接从基础模型做 RL，使用正确性与格式奖励。DeepSeek-R1 则结合冷启动示范、RL、拒绝采样与后续微调等阶段。评估推理训练时可以分别跟踪未见题的正确率、答案格式与 Token 成本。<a href="https://arxiv.org/html/2501.12948v1#S2">DeepSeek-R1 技术报告</a></p>
+      </section>
+      <section class="lesson-section" id="reasoning-inference">
+        <h2>推理训练与推理时计算</h2>
+        <figure class="flow">
+          <figcaption>同一个验证器可以用在两个环节</figcaption>
+          <ol>
+            <li><strong>训练时</strong><span>采样 → 验分 → 用奖励更新模型权重。</span></li>
+            <li><strong>推理时</strong><span>采样 → 验分 → 用固定模型挑选本次的回答。</span></li>
+            <li><strong>衡量效果</strong><span>分别记录准确率、Token 用量与延迟。</span></li>
+          </ol>
+        </figure>
+        <p>推理时计算扩展（Test-Time Scaling）也可以给单条回答更多生成预算，或让模型探索多条路径。效果取决于候选质量、验证器与题目难度。<a href="https://arxiv.org/abs/2408.03314">Test-Time Compute 论文</a></p>
+        <details class="training-check"><summary>自测 · 服务端生成四个答案并选出通过测试的一项，模型有更新吗？</summary><p>这个流程只选择本次输出。把候选及其反馈用于梯度更新，才进入训练环节。</p></details>
+      </section>
+    </article>
+
+    <nav class="pagination" aria-label="章节翻页" id="training-pagination">
       <a href="index.html"><small>上一页</small>课程总览</a>
-      <a href="01-policy-gradient.html"><small>下一页</small>Policy Gradient</a>
+      <a href="#pretraining"><small>下一页</small>预训练</a>
     </nav>
   </main>
 </div>

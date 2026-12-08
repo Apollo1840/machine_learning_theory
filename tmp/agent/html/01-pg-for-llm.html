@@ -31,15 +31,24 @@
 </header>
 <div class="shell workspace">
   <aside class="sidebar">
-    <nav aria-label="章节树">
+    <nav aria-label="章节树" data-lesson-tree>
       <p class="sidebar-title">LLM 训练</p>
+      <a class="tree-link" href="01-alignment.html#training-overview"><span class="tree-index">1.1.0</span> 流程总览</a>
+      <a class="tree-link" href="01-alignment.html#pretraining"><span class="tree-index">1.1.1</span> 预训练</a>
+      <a class="tree-link" href="01-alignment.html#supervised-training"><span class="tree-index">1.1.2</span> 监督训练</a>
       <details class="tree" open>
-        <summary><span class="tree-index">1.1.1</span> RLHF</summary>
+        <summary><span class="tree-index">1.1.3</span> RFT</summary>
         <div class="tree-children">
-          <a class="tree-link" href="01-policy-gradient.html">Policy Gradient</a>
-          <a class="tree-link tree-active" href="01-pg-for-llm.html#overview" aria-current="page">PG for LLM</a>
+          <a class="tree-link" href="01-policy-gradient.html"><span class="tree-index">1.1.3.0</span> 策略优化</a>
+          <a class="tree-link" href="01-alignment.html#rft-overview"><span class="tree-index">1.1.3.1</span> RFT 概览</a>
+          <a class="tree-link" href="01-alignment.html#reward-model"><span class="tree-index">1.1.3.2</span> 奖励模型</a>
+          <a class="tree-link" href="01-alignment.html#rlhf"><span class="tree-index">1.1.3.3</span> 基于奖励模型：RLHF</a>
+          <a class="tree-link rft-subtopic tree-active" aria-current="page" href="01-pg-for-llm.html#overview">PG for LLM</a>
+          <a class="tree-link rft-subtopic" href="01-alignment.html#policy-update">PPO 训练</a>
+          <a class="tree-link" href="01-alignment.html#dpo"><span class="tree-index">1.1.3.4</span> 无奖励模型：RLVF 与 DPO</a>
         </div>
       </details>
+      <a class="tree-link" href="01-alignment.html#reasoning-training"><span class="tree-index">1.1.4</span> 推理训练</a>
     </nav>
   </aside>
   <aside class="page-toc">
@@ -58,7 +67,7 @@
     </nav>
     <article class="pg-topic pg-primer" id="overview" data-lesson aria-labelledby="overview-title">
       <header class="chapter pg-intro">
-        <p class="chapter-path"><span>策略对齐 / LLM 训练 / RLHF / PG for LLM</span></p>
+        <p class="chapter-path">1.1.3.3 <span>RFT / <a href="01-alignment.html#rlhf">基于奖励模型：RLHF</a></span></p>
         <h1 id="overview-title">PG for LLM</h1>
         <p>「17 × 23 等于多少？」答对得 1 分，评分要等整条回答写完。Actor–Critic 怎么用这个分数，判断回答里的哪一步值得鼓励？</p>
       </header>
@@ -197,8 +206,8 @@ Y_t &amp;= r_t + \gamma V_\phi(s_{t+1}) \\
       </section>
     </article>
     <nav class="pagination" aria-label="章节翻页">
-      <a href="01-policy-gradient.html"><small>上一页</small>Policy Gradient</a>
-      <a href="02-environment.html"><small>下一页</small>奖励与环境交互</a>
+      <a href="01-alignment.html#rlhf"><small>返回上级</small>RLHF</a>
+      <a href="01-alignment.html#dpo"><small>下一节</small>RLVF 与 DPO</a>
     </nav>
   </main>
 </div>
