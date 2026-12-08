@@ -35,6 +35,7 @@ if (currentChapter) {
 
 const topicSelector = document.querySelector('[data-topic-selector]');
 const topicLinks = document.querySelectorAll('[data-topic-selector] a');
+const topicTreeLinks = document.querySelectorAll('[data-topic-tree] a');
 const lessons = document.querySelectorAll('.document > [data-lesson][id]');
 const topicOutlines = document.querySelectorAll('[data-topic-toc]');
 const outlineLinks = document.querySelectorAll('.page-toc a');
@@ -49,7 +50,15 @@ function showLesson() {
     for (const lesson of lessons) lesson.hidden = lesson !== selected;
     for (const link of topicLinks) {
       const group = link.dataset.topicGroup?.split(' ');
-      if (link.hash === `#${selected.id}` || group?.includes(selected.id)) link.setAttribute('aria-current', 'true');
+      if (link.hash === `#${selected.id}` || group?.includes(selected.id)) {
+        link.setAttribute('aria-current', topicSelector.dataset.topicCurrent ?? 'true');
+      }
+      else link.removeAttribute('aria-current');
+    }
+    for (const link of topicTreeLinks) {
+      const active = link.hash === `#${selected.id}`;
+      link.classList.toggle('tree-active', active);
+      if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
     for (const outline of topicOutlines) outline.hidden = outline.dataset.topicToc !== selected.id;
@@ -61,13 +70,18 @@ function showLesson() {
         detailsOpened = true;
       }
     }
-    if (target === selected) topicSelector.scrollIntoView();
+    if (target === selected) scrollToLesson(selected);
     else if (target && (visibilityChanged || detailsOpened)) target.scrollIntoView();
   }
   for (const link of outlineLinks) {
     if (link.hash === hash) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
+}
+
+function scrollToLesson(lesson) {
+  const destination = topicSelector.dataset.topicScroll === 'lesson' ? lesson : topicSelector;
+  destination.scrollIntoView();
 }
 
 showLesson();
@@ -77,5 +91,6 @@ topicSelector?.addEventListener('click', (event) => {
   const link = event.target.closest('a');
   if (link?.hash !== window.location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  topicSelector.scrollIntoView();
+  const lesson = document.querySelector('.document > [data-lesson]:not([hidden])');
+  scrollToLesson(lesson ?? topicSelector);
 });

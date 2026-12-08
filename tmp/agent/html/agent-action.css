@@ -1,0 +1,35 @@
+.agent-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.agent-facts dd { font-weight: 550; }
+#agent-runtime-lab pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+[data-credit-step][data-credit="positive"] {
+  background: var(--lab-green-bg);
+  color: var(--lab-green);
+}
+[data-credit-step][data-credit="negative"] {
+  background: var(--lab-red-bg);
+  color: var(--lab-red);
+}
+[data-credit-value] { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.agent-mask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  padding: 0;
+  list-style: none;
+}
+.agent-mask li {
+  padding: .3rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--sidebar);
+}
+.agent-mask li[data-generated] {
+  background: var(--lab-green-bg);
+  color: var(--lab-green);
+}
+.agent-mask strong { margin-inline-start: .2rem; }
