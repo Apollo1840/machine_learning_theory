@@ -3,75 +3,170 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>推理训练 · 推理与行动 · 兰台-agent</title>
-  <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
-  <link rel="stylesheet" href="style.css?v=c0d80582">
+  <title>综述 · 推理 · 兰台-AI智能体</title>
+  <!-- course-assets -->
+  <link rel="stylesheet" href="guanjie.css?v=shared-course-nav">
+  <link rel="stylesheet" href="style.css?v=lantai-brand">
+  <script src="script.js?v=lantai-brand" defer></script>
+  <!-- /course-assets -->
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=0.19.1">
   <link rel="stylesheet" href="llm-training.css">
   <link rel="stylesheet" href="agent-action.css">
-  <script src="script.js" defer></script>
   <script src="reasoning-training.js" defer></script>
-  <script src="agent-action.js" defer></script>
+  <script src="agent-action.js?v=coding-example-1" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">跳到正文</a>
+<!-- course-header -->
 <header class="masthead">
   <div class="shell topbar">
-    <a class="brand" href="index.html">兰台-agent</a>
+    <a class="brand" href="index.html">
+      <img class="brand-icon" src="lantai-app-icon.png" alt="" width="32" height="32">
+      <span>兰台-AI智能体</span>
+    </a>
     <nav class="course-nav" aria-label="课程大分区">
       <a class="top-link" href="index.html">课程总览</a>
-      <a class="top-link" href="01-alignment.html">策略对齐</a>
+      <a class="top-link" href="01-alignment.html">LLM 训练</a>
       <a class="top-link" href="02-environment.html" aria-current="page">推理与行动</a>
-      <a class="top-link" href="03-inference.html">推理编排</a>
-      <a class="top-link" href="04-systems.html">训练与推理系统</a>
+      <a class="top-link" href="03-inference.html">智能体与智能体协作</a>
+      <a class="top-link" href="04-systems.html">工程化</a>
     </nav>
   </div>
   <div class="shell">
-    <nav class="method-nav" aria-label="课程小分区" data-topic-selector data-topic-current="page" data-topic-scroll="lesson">
-      <a href="#reasoning-training" aria-current="page">推理</a>
-      <a href="#action">行动</a>
+    <nav class="method-nav" aria-label="二级导航" data-topic-selector data-topic-current="page" data-topic-scroll="lesson">
+      <a href="#reasoning-training" data-topic-group="reasoning-sft reasoning-rlvr" aria-current="page">推理</a>
+      <a href="#action" data-topic-group="agent-observation agent-runtime agent-credit agent-exploration">行动</a>
     </nav>
   </div>
 </header>
+<!-- /course-header -->
 <div class="shell workspace">
-  <aside class="sidebar">
-    <nav aria-label="章节树" data-topic-tree>
-      <p class="sidebar-title">推理与行动</p>
-      <a class="tree-link" href="#reasoning-training"><span class="tree-index">2.1</span> 推理训练</a>
-      <a class="tree-link" href="#action"><span class="tree-index">2.2</span> Agent RL</a>
+  <!-- course-sidebar -->
+  <aside class="sidebar" data-course-sidebar>
+    <nav aria-label="推理章节" data-topic-tree>
+      <p class="sidebar-title">推理</p>
+      <a class="tree-link tree-active" href="#reasoning-training" aria-current="location"><span class="tree-index">2.1.1</span> 综述</a>
+      <a class="tree-link" href="#reasoning-sft"><span class="tree-index">2.1.2</span> 推理 SFT</a>
+      <a class="tree-link" href="#reasoning-rlvr"><span class="tree-index">2.1.3</span> RLVR</a>
+    </nav>
+    <nav aria-label="行动章节" data-topic-tree hidden>
+      <p class="sidebar-title">行动</p>
+      <a class="tree-link" href="#action"><span class="tree-index">2.2.1</span> 综述</a>
+      <a class="tree-link" href="#agent-observation"><span class="tree-index">2.2.2</span> 观测、历史与 POMDP</a>
+      <a class="tree-link" href="#agent-runtime"><span class="tree-index">2.2.3</span> 从 Token 到行动</a>
+      <a class="tree-link" href="#agent-credit"><span class="tree-index">2.2.4</span> 信用分配与 Action Mask</a>
+      <a class="tree-link" href="#agent-exploration"><span class="tree-index">2.2.5</span> 探索与信息价值</a>
     </nav>
   </aside>
+  <!-- /course-sidebar -->
   <aside class="page-toc">
     <nav aria-label="本页目录" data-topic-toc="reasoning-training">
       <p>本页目录</p>
-      <a href="#reasoning-methods">训练方法</a>
-      <a href="#reasoning-verifier">验证器演示</a>
+      <a href="#reasoning-methods">训练信号</a>
       <a href="#reasoning-inference">推理时计算</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="reasoning-sft" hidden>
+      <p>本页目录</p>
+      <a href="#reasoning-sft-example">示范样本</a>
+      <a href="#reasoning-sft-quality">筛选与质量</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="reasoning-rlvr" hidden>
+      <p>本页目录</p>
+      <a href="#reasoning-verifier">验证器演示</a>
+      <a href="#reasoning-rlvr-update">如何更新策略</a>
     </nav>
     <nav aria-label="本页目录" data-topic-toc="action" hidden>
       <p>本页目录</p>
-      <a href="#agent-loop">交互轨迹与目标</a>
-      <a href="#agent-observation">观测、历史与 POMDP</a>
-      <a href="#agent-runtime">从 Token 到行动</a>
-      <a href="#agent-credit">信用分配与 Action Mask</a>
-      <a href="#agent-exploration">探索与信息价值</a>
+      <a href="#agent-loop">交互闭环</a>
+      <a href="#agent-objective">优化目标</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="agent-observation" hidden>
+      <p>本页目录</p>
+      <a href="#agent-context-lab">观测与上下文回放</a>
+      <a href="#agent-belief">信念更新</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="agent-runtime" hidden>
+      <p>本页目录</p>
+      <a href="#agent-runtime-lab">工具调用演示</a>
+      <a href="#agent-policy-gradient">策略梯度</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="agent-credit" hidden>
+      <p>本页目录</p>
+      <a href="#agent-credit-lab">信用分配演示</a>
+      <a href="#agent-mask-heading">Action Mask</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="agent-exploration" hidden>
+      <p>本页目录</p>
+      <a href="#agent-probe-lab">探查价值互动</a>
+      <a href="#agent-review">自测</a>
     </nav>
   </aside>
   <main class="document" id="content">
+    <!-- course-tabs -->
+    <!-- /course-tabs -->
     <article class="training-lesson" id="reasoning-training" data-lesson aria-labelledby="reasoning-training-title">
       <header class="chapter">
-        <p class="chapter-path">2.1 <span>推理</span></p>
-        <h1 id="reasoning-training-title">推理训练</h1>
+        <p class="chapter-path">2.1.1 <span>推理</span></p>
+        <h1 id="reasoning-training-title">综述</h1>
         <p>用推理示范或可验证的反馈，帮助模型学会分解问题、检查答案和修正错误。</p>
       </header>
       <section class="lesson-section" id="reasoning-methods">
         <h2>训练信号从哪里来？</h2>
         <div class="training-candidates training-paths">
-          <section><h3>学习示范 · 推理 SFT</h3><p>给定题目、可读的解法与答案，训练模型续写整份示范。可以由教师模型生成多份候选，筛选通过验证的解法，再用它们做 SFT。</p></section>
-          <section><h3>学习反馈 · RLVR</h3><p>用当前策略采样候选解法，用答案解析器或单元测试计算奖励。使用 GRPO 等算法，将同题候选的得分转换成更新信号。</p></section>
+          <section><h3><a href="#reasoning-sft">学习示范 · 推理 SFT</a></h3><p>给定题目、可读的解法与答案，训练模型续写整份示范。可以由教师模型生成多份候选，筛选通过验证的解法，再用它们做 SFT。</p></section>
+          <section><h3><a href="#reasoning-rlvr">学习反馈 · RLVR</a></h3><p>用当前策略采样候选解法，用答案解析器或单元测试计算奖励。使用 GRPO 等算法，将同题候选的得分转换成更新信号。</p></section>
         </div>
         <p>生成时，一段中间推理 Token 可以成为随后答案的上下文。RLVR（Reinforcement Learning with Verifiable Rewards）允许我们只用结果反馈训练整条轨迹。最终答案正确只验证了结果，步骤正确性需要独立检查。</p>
       </section>
+      <section class="lesson-section" id="reasoning-inference">
+        <h2>推理训练与推理时计算</h2>
+        <figure class="flow">
+          <figcaption>同一个验证器可以用在两个环节</figcaption>
+          <ol>
+            <li><strong>训练时</strong><span>采样 → 验分 → 用奖励更新模型权重。</span></li>
+            <li><strong>推理时</strong><span>采样 → 验分 → 用固定模型挑选本次的回答。</span></li>
+            <li><strong>衡量效果</strong><span>分别记录准确率、Token 用量与延迟。</span></li>
+          </ol>
+        </figure>
+        <p>推理时计算扩展（Test-Time Scaling）也可以给单条回答更多生成预算，或让模型探索多条路径。效果取决于候选质量、验证器与题目难度。<a href="https://arxiv.org/abs/2408.03314">Test-Time Compute 论文</a></p>
+        <details class="training-check"><summary>自测 · 服务端生成四个答案并选出通过测试的一项，模型有更新吗？</summary><p>这个流程只选择本次输出。把候选及其反馈用于梯度更新，才进入训练环节。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="01-alignment.html#dpo"><small>上一节</small>LLM 训练</a><a href="#reasoning-sft"><small>下一节</small>推理 SFT</a></nav>
+    </article>
+
+    <article class="training-lesson" id="reasoning-sft" data-lesson aria-labelledby="reasoning-sft-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">2.1.2 <span>推理</span></p>
+        <h1 id="reasoning-sft-title">推理 SFT</h1>
+        <p>用「题目、解法、答案」作为示范，让模型练习生成可复核的解题步骤。</p>
+      </header>
+      <section class="lesson-section" id="reasoning-sft-example">
+        <h2>一道题怎样写成监督样本？</h2>
+        <figure class="flow">
+          <figcaption>从题目到可训练的解题示范</figcaption>
+          <ol>
+            <li><strong>给定问题</strong><span>计算 27 × 34，并给出简洁的解法。</span></li>
+            <li><strong>提供解法</strong><span>把 34 拆成 30 + 4，分别算出 810 和 108。</span></li>
+            <li><strong>给出结论</strong><span>810 + 108 = 918。可以用另一种拆法独立复核。</span></li>
+          </ol>
+        </figure>
+        <p>训练样本将题目放在用户消息中，将解法与答案放在助手消息中。使用助手位置的 Loss Mask 时，模型在真实前缀的条件下学习预测示范解法和答案的 Token。<a href="01-alignment.html#sft-signal">回看 SFT 的 Loss Mask 演示</a></p>
+      </section>
+      <section class="lesson-section" id="reasoning-sft-quality">
+        <h2>怎样筛选推理示范？</h2>
+        <p>可以人工撰写示范，也可以从教师模型生成的多份解法中选取。先验证结论，再检查过程是否完整、算式是否成立。若回答写成「800 + 118 = 918」，加法成立，却没有对应正确的两项乘积。只核对最后的 918 会放过这处错误。</p>
+        <p>同一道题可以保留多种正确解法，例如按 34 = 30 + 4 或 27 = 30 − 3 拆分。筛出的解法作为固定示范，继续用监督损失训练。<a href="01-alignment.html#sft-rejection-ft">回看 Rejection FT 的筛选演示</a></p>
+        <details class="training-check"><summary>自测 · 模型需要在每个训练批次重新解题吗？</summary><p>固定数据的推理 SFT 直接读取已经收集的解法，按真实前缀计算下一 Token 的交叉熵。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#reasoning-training"><small>上一节</small>综述</a><a href="#reasoning-rlvr"><small>下一节</small>RLVR</a></nav>
+    </article>
+
+    <article class="training-lesson" id="reasoning-rlvr" data-lesson aria-labelledby="reasoning-rlvr-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">2.1.3 <span>推理</span></p>
+        <h1 id="reasoning-rlvr-title">RLVR</h1>
+        <p>可验证奖励强化学习（RLVR）用答案校验器或测试给候选解法打分，再用得分更新策略。</p>
+      </header>
       <section class="lesson-section" id="reasoning-verifier">
         <h2>同一道题，验证四条路径</h2>
         <figure class="training-lab" id="reasoning-lab" data-phase="0">
@@ -91,43 +186,33 @@
           </div>
           <p class="training-status" id="reasoning-status" role="status">四条候选已就绪。本例使用固定候选和 0／1 的结果奖励。</p>
         </figure>
-        <p>这里使用组内标准化的简化优势。若一组全对或全错，正确性奖励无法区分这组样本。完整的 GRPO 还涉及逐 Token 权重、概率比裁剪和参考策略约束等设计。详见 <a href="01-policy-gradient.html#grpo-1">GRPO 课程</a>。</p>
+      </section>
+      <section class="lesson-section" id="reasoning-rlvr-update">
+        <h2>从验证结果到策略更新</h2>
+        <p>这里使用组内标准化的简化优势。若一组全对或全错，正确性奖励无法区分这组样本。完整的 GRPO 还涉及逐 Token 权重、概率比裁剪和参考策略约束等设计。详见 <a href="01-alignment.html#grpo-1">GRPO 课程</a>。</p>
         <p>DeepSeek-R1-Zero 直接从基础模型做 RL，使用正确性与格式奖励。DeepSeek-R1 则结合冷启动示范、RL、拒绝采样与后续微调等阶段。评估推理训练时可以分别跟踪未见题的正确率、答案格式与 Token 成本。<a href="https://arxiv.org/html/2501.12948v1#S2">DeepSeek-R1 技术报告</a></p>
       </section>
-      <section class="lesson-section" id="reasoning-inference">
-        <h2>推理训练与推理时计算</h2>
-        <figure class="flow">
-          <figcaption>同一个验证器可以用在两个环节</figcaption>
-          <ol>
-            <li><strong>训练时</strong><span>采样 → 验分 → 用奖励更新模型权重。</span></li>
-            <li><strong>推理时</strong><span>采样 → 验分 → 用固定模型挑选本次的回答。</span></li>
-            <li><strong>衡量效果</strong><span>分别记录准确率、Token 用量与延迟。</span></li>
-          </ol>
-        </figure>
-        <p>推理时计算扩展（Test-Time Scaling）也可以给单条回答更多生成预算，或让模型探索多条路径。效果取决于候选质量、验证器与题目难度。<a href="https://arxiv.org/abs/2408.03314">Test-Time Compute 论文</a></p>
-        <details class="training-check"><summary>自测 · 服务端生成四个答案并选出通过测试的一项，模型有更新吗？</summary><p>这个流程只选择本次输出。把候选及其反馈用于梯度更新，才进入训练环节。</p></details>
-      </section>
-      <nav class="pagination" aria-label="章节翻页"><a href="01-alignment.html#dpo"><small>上一章</small>LLM 训练</a><a href="#action"><small>下一节</small>行动 · Agent RL</a></nav>
+      <nav class="pagination" aria-label="章节翻页"><a href="#reasoning-sft"><small>上一节</small>推理 SFT</a><a href="#action"><small>下一节</small>综述</a></nav>
     </article>
 
     <article class="training-lesson" id="action" data-lesson aria-labelledby="action-title" hidden>
       <header class="chapter">
-        <p class="chapter-path">2.2 <span>行动</span></p>
-        <h1 id="action-title">Agent RL</h1>
-        <p>温室灌溉报警了。Agent 可以先看传感器、检查水箱，再选择修复方案。强化学习要优化的是这一连串决策的预期回报。</p>
+        <p class="chapter-path">2.2.1 <span>行动</span></p>
+        <h1 id="action-title">Agent RL 综述</h1>
+        <p>一个购物车程序把空购物车的总额显示成 5 元，正确结果是 0 元。Coding Agent 可以先复现失败、查看源码，再提交修复。Agent RL 用整条调试轨迹的结果训练模型，帮助它学会下一步该查什么、改什么。</p>
       </header>
-
       <section class="lesson-section" id="agent-loop">
         <h2>一次行动怎样改变下一次决策？</h2>
         <figure class="flow">
-          <figcaption>Agent 与环境的交互闭环</figcaption>
+          <figcaption>Coding Agent 与仓库、测试环境的交互闭环</figcaption>
           <ol>
-            <li><strong>构建上下文</strong><span>把任务、工具定义和选中的历史整理成模型输入。</span></li>
-            <li><strong>执行行动</strong><span>模型生成调用，运行时解析并执行，环境随之转移。</span></li>
-            <li><strong>记录反馈</strong><span>新观测进入历史，奖励记录到轨迹，准备下一轮。</span></li>
+            <li><strong>构建上下文</strong><span>把任务、工具定义、已读代码和相关测试日志整理成模型输入。</span></li>
+            <li><strong>执行行动</strong><span>调用工具读取 cart.py、运行测试或提交补丁。补丁会改变工作区。</span></li>
+            <li><strong>记录反馈</strong><span>文件内容和测试输出成为新观测。提交后，评测器将结果记为终局奖励。</span></li>
           </ol>
         </figure>
         <p>采样一条从初始观测到任务终止的交互轨迹，称为一次 rollout。轨迹包含每轮的观测、动作和奖励。初始状态、策略采样及环境反馈共同决定哪条轨迹会出现。</p>
+        <h3 id="agent-objective">优化目标</h3>
         <div class="training-equation">
           <!-- pg-tex
           G(\tau)=\sum_{t=0}^{T-1}\gamma^t r_t,\quad
@@ -138,22 +223,30 @@
 J(\theta)=\mathbb E_{\tau}[G(\tau)]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">G</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:3.0954em;vertical-align:-1.2671em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">=</span><span class="mord mtight">0</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2671em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8436em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathbb">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.1132em;">τ</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord mathnormal">G</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mclose">)]</span></span></span></span></span>
           <!-- /pg-math-output -->
         </div>
-        <p>策略训练最大化期望回报。如果取无折扣，成功时终局给 1 分，其余奖励为 0，期望回报就是成功概率。监控台返回的水位读数属于观测，训练器发出的成功分数属于奖励。</p>
+        <p>本例中，评测器检查空车总额是否为 0，以及非空购物车是否仍能正确求和。无折扣、两项均通过才给终局奖励 1，其余奖励为 0，期望回报就是通过评测的概率。调试时工具返回的「预期 0，实际 5」是观测，提交后评测器给出的 0 或 1 是训练奖励。</p>
       </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#reasoning-rlvr"><small>上一节</small>RLVR</a><a href="#agent-observation"><small>下一节</small>观测、历史与 POMDP</a></nav>
+    </article>
 
-      <section class="lesson-section" id="agent-observation">
+    <article class="training-lesson" id="agent-observation" data-lesson aria-labelledby="agent-observation-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">2.2.2 <span>行动</span></p>
+        <h1 id="agent-observation-title">观测、历史与 POMDP</h1>
+        <p>从同一次工具调用出发，区分环境返回的观测、记录下来的历史，以及模型真正接收的上下文。</p>
+      </header>
+      <section class="lesson-section">
         <h2>观测、历史和上下文各包含什么？</h2>
         <figure class="training-lab" id="agent-context-lab">
-          <figcaption>回放两次工具调用，查看三种信息视图</figcaption>
+          <figcaption>回放一次失败测试和一次源码读取</figcaption>
           <div class="pill-row">
-            <button class="choice" type="button" data-agent-turn="0" aria-pressed="true">初始报警</button>
-            <button class="choice" type="button" data-agent-turn="1" aria-pressed="false">读取流量后</button>
-            <button class="choice" type="button" data-agent-turn="2" aria-pressed="false">检查水箱后</button>
+            <button class="choice" type="button" data-agent-turn="0" aria-pressed="true">收到缺陷报告</button>
+            <button class="choice" type="button" data-agent-turn="1" aria-pressed="false">复现失败后</button>
+            <button class="choice" type="button" data-agent-turn="2" aria-pressed="false">读取源码后</button>
           </div>
           <dl class="training-facts agent-facts">
-            <div><dt>最新观测 o<sub>t</sub></dt><dd id="agent-observed">灌溉报警，原因未知。</dd></div>
-            <div><dt>交互历史 h<sub>t</sub></dt><dd id="agent-history">收到灌溉报警。</dd></div>
-            <div><dt>模型上下文 c<sub>t</sub></dt><dd id="agent-context">任务、工具定义、灌溉报警。</dd></div>
+            <div><dt>最新观测 o<sub>t</sub></dt><dd id="agent-observed">缺陷报告：空购物车总额显示为 5 元。</dd></div>
+            <div><dt>交互历史 h<sub>t</sub></dt><dd id="agent-history">收到空购物车总额错误的报告。</dd></div>
+            <div><dt>模型上下文 c<sub>t</sub></dt><dd id="agent-context">修复任务、工具定义和初始缺陷报告。</dd></div>
           </dl>
           <p class="training-status" id="agent-context-status" role="status">准备选择第一次工具调用。</p>
         </figure>
@@ -172,8 +265,8 @@ c_t&amp;=F(x,h_t)
           <!-- /pg-math-output -->
         </div>
         <p>观测还可以是截图、错误码、检索结果和可见的剩余预算。历史记下截至当前发生的事件。运行时函数 <i>F</i> 可以截断、摘要、检索并补入系统指令与工具定义，得到真正输入模型的上下文。如果两段需要不同处理的历史被压缩为同一个上下文，固定模型会给出相同的下一步动作分布。</p>
-        <h3>POMDP 与信念更新</h3>
-        <p>水箱见底和管路堵塞都可能导致零流量。POMDP 用隐状态 <i>s</i> 表示真实情况，用观测模型描述在不同状态和动作下看到什么。信念状态 <i>b</i> 是给定历史后对隐状态的后验分布。在标准 POMDP 假设下，可以用信念代替完整历史规划。</p>
+        <h3 id="agent-belief">POMDP 与信念更新</h3>
+        <p>空购物车显示 5 元，可能是求和函数把初值设成了 5，也可能是展示层把合法的 0 替换成默认值 5。同一条失败日志无法区分这两种情况。POMDP 用隐状态 <i>s</i> 描述 Agent 尚未看全的仓库与运行状态，用观测模型描述每种状态下工具会返回什么。信念状态 <i>b</i> 是给定历史后对隐状态的后验分布。在标准 POMDP 假设下，可以用信念代替完整历史规划。</p>
         <div class="training-equation">
           <!-- pg-tex
           \begin{aligned}
@@ -190,11 +283,19 @@ b_{t+1}(s&#x27;)&amp;\propto
 \end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:3.8913em;vertical-align:-1.6957em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.1957em;"><span style="top:-4.1957em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9313em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">b</span></span><span style="top:-3.6134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">~</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span><span style="top:-1.7144em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.6957em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.1957em;"><span style="top:-4.1957em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.9em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.25em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span><span style="top:-1.7144em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∝</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">o</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9313em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">b</span></span><span style="top:-3.6134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">~</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.6957em;"><span></span></span></span></span></span></span></span></span></span></span></span>
           <!-- /pg-math-output -->
         </div>
-        <p>先按状态转移预测，再用新观测的似然加权并归一化。若两种故障先验各 50%，某条证据在缺水时出现的概率是在堵塞时的四倍，后验就是 80% 对 20%。实践中的 LLM Agent 往往依靠上下文形成隐式表征。把隐藏向量当作校准后的信念分布，需要额外验证。</p>
+        <p>先按状态转移预测，再用新观测的似然加权并归一化。假设起初两种原因各占 50%，某条日志在计算缺陷下出现的概率是在展示缺陷下的四倍，更新后两者就是 80% 和 20%。这是示意概率。实际排查可读源码，或单独测试求和函数。LLM Agent 往往依靠上下文表示这些证据，判断其估计是否经过校准需要额外验证。</p>
         <p class="lesson-source">理论参考 <a href="https://cs.brown.edu/research/pubs/techreports/reports/CS-96-08.html">Kaelbling、Littman 与 Cassandra 的 POMDP 论文</a>。</p>
       </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#action"><small>上一节</small>综述</a><a href="#agent-runtime"><small>下一节</small>从 Token 到行动</a></nav>
+    </article>
 
-      <section class="lesson-section" id="agent-runtime">
+    <article class="training-lesson" id="agent-runtime" data-lesson aria-labelledby="agent-runtime-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">2.2.3 <span>行动</span></p>
+        <h1 id="agent-runtime-title">从 Token 到行动</h1>
+        <p>模型生成调用文本，运行时将通过校验的请求转换成环境动作。</p>
+      </header>
+      <section class="lesson-section">
         <h2>Token 怎样成为环境行动？</h2>
         <figure class="training-lab" id="agent-runtime-lab">
           <figcaption>对比两次工具调用的解析结果</figcaption>
@@ -202,11 +303,11 @@ b_{t+1}(s&#x27;)&amp;\propto
             <button class="choice" type="button" data-agent-call="valid" aria-pressed="true">有效调用</button>
             <button class="choice" type="button" data-agent-call="missing" aria-pressed="false">缺少参数</button>
           </div>
-          <pre><code id="agent-call-json">{"tool":"read_sensor","sensor":"flow"}</code></pre>
+          <pre><code id="agent-call-json">{"tool":"read_file","path":"cart.py"}</code></pre>
           <dl class="training-facts agent-facts">
             <div><dt>运行时校验</dt><dd id="agent-call-validation">工具存在，必需参数齐全。</dd></div>
-            <div><dt>环境动作</dt><dd id="agent-call-action">读取流量传感器。</dd></div>
-            <div><dt>返回观测</dt><dd id="agent-call-result">流量：0 L/min。</dd></div>
+            <div><dt>环境动作</dt><dd id="agent-call-action">读取模拟仓库中的 cart.py。</dd></div>
+            <div><dt>返回观测</dt><dd id="agent-call-result">源码片段：return sum(prices, 5)</dd></div>
           </dl>
           <p class="training-status" id="agent-call-status" role="status">校验通过，调用已在模拟环境中执行。</p>
         </figure>
@@ -227,6 +328,7 @@ a_t &amp;= g(y_t)\\
 \end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:4.066em;vertical-align:-1.783em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.283em;"><span style="top:-4.493em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.783em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.783em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.283em;"><span style="top:-4.493em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span><span style="top:-2.783em;"><span class="pstrut" style="height:3.05em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.809em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span><span class="mrel mtight">:</span><span class="mspace mtight" style="margin-right:0.1952em;"></span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">g</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span><span class="mclose mtight">)</span><span class="mrel mtight">=</span><span class="mord mtight"><span class="mord mathnormal mtight">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2963em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.516em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.783em;"><span></span></span></span></span></span></span></span></span></span></span></span>
           <!-- /pg-math-output -->
         </div>
+        <h3 id="agent-policy-gradient">从动作概率到策略梯度</h3>
         <p>在固定运行时条件下，确定性解析器 <i>g</i> 可以把字段顺序或空格不同的序列映射为同一个动作。训练可直接对实际采样的序列求对数概率，再分解为各 Token 的对数概率之和。</p>
         <div class="training-equation">
           <!-- pg-tex
@@ -244,8 +346,16 @@ u_\theta(\tau)&amp;=\sum_t\nabla_\theta\log p_\theta(y_t\mid c_t)\\
         </div>
         <p>这里展示使用全轨迹回报的 REINFORCE 形式。若环境、奖励和运行时都没有对模型参数的直接依赖，轨迹的对数概率梯度就只来自被采样的模型输出。奖励通过权重影响更新，梯度只需在模型内部计算。</p>
       </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#agent-observation"><small>上一节</small>观测、历史与 POMDP</a><a href="#agent-credit"><small>下一节</small>信用分配与 Action Mask</a></nav>
+    </article>
 
-      <section class="lesson-section" id="agent-credit">
+    <article class="training-lesson" id="agent-credit" data-lesson aria-labelledby="agent-credit-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">2.2.4 <span>行动</span></p>
+        <h1 id="agent-credit-title">信用分配与 Action Mask</h1>
+        <p>从同一条成功轨迹出发，比较终局优势如何传给整条轨迹，以及逐步估值能提供哪些信息。</p>
+      </header>
+      <section class="lesson-section">
         <h2>终局成功了，哪些步骤应该被强化？</h2>
         <p>同一条成功轨迹可能同时包含有效诊断和失败尝试。若四条同题轨迹得分为 1、1、0、0，简化的组相对优势会给每条成功轨迹约 +1。该轨迹内的所有被采样动作共享这个信号。</p>
         <figure class="training-lab" id="agent-credit-lab">
@@ -255,12 +365,12 @@ u_\theta(\tau)&amp;=\sum_t\nabla_\theta\log p_\theta(y_t\mid c_t)\\
             <button class="choice" type="button" data-agent-credit="step" aria-pressed="false">逐步 TD 误差</button>
           </div>
           <div class="training-candidates training-traces">
-            <div data-credit-step><strong>读取流量</strong><span>发现流量为零</span><span data-credit-value>+1.00</span></div>
-            <div data-credit-step><strong>尝试重启</strong><span>故障依旧</span><span data-credit-value>+1.00</span></div>
-            <div data-credit-step><strong>检查水箱</strong><span>发现水位为零</span><span data-credit-value>+1.00</span></div>
-            <div data-credit-step><strong>补水并复测</strong><span>任务成功，奖励 1</span><span data-credit-value>+1.00</span></div>
+            <div data-credit-step><strong>复现测试失败</strong><span>空车总额预期为 0，实际为 5。</span><span data-credit-value>+1.00</span></div>
+            <div data-credit-step><strong>尝试修改显示格式</strong><span>显示成 5.00 元，测试仍失败。</span><span data-credit-value>+1.00</span></div>
+            <div data-credit-step><strong>读取 cart.py</strong><span>发现求和初值误设为 5。</span><span data-credit-value>+1.00</span></div>
+            <div data-credit-step><strong>提交修复</strong><span>求和从 0 开始，评测通过，奖励 1。</span><span data-credit-value>+1.00</span></div>
           </div>
-          <p class="training-status" id="agent-credit-status" role="status">共享终局信号时，失败的重启步骤也得到正优势。</p>
+          <p class="training-status" id="agent-credit-status" role="status">共享终局信号时，无效的格式修改也得到正优势。</p>
         </figure>
         <div class="training-equation">
           <!-- pg-tex
@@ -271,9 +381,9 @@ u_\theta(\tau)&amp;=\sum_t\nabla_\theta\log p_\theta(y_t\mid c_t)\\
           <!-- /pg-math-output -->
         </div>
         <p>逐步示例使用折扣 1，Critic 给出的价值依次为 0.40、0.60、0.15、0.80、0（终止）。用 TD 误差可观察估值的局部变化，再用 GAE 汇总后续误差。一条轨迹上的数值依赖 Critic 与实际观测，要估计某个动作的因果贡献还需比较替代动作。</p>
-        <h3>Action Mask 决定训练哪些 Token</h3>
+        <h3 id="agent-mask-heading">Action Mask 决定训练哪些 Token</h3>
         <ol class="agent-mask" aria-label="一段交互中的策略损失掩码">
-          <li>任务提示 <strong>0</strong></li><li data-generated>生成分析 <strong>1</strong></li><li data-generated>工具调用 <strong>1</strong></li><li>工具返回 <strong>0</strong></li><li data-generated>最终回答 <strong>1</strong></li>
+          <li>缺陷报告 <strong>0</strong></li><li data-generated>生成调试分析 <strong>1</strong></li><li data-generated>生成读取调用 <strong>1</strong></li><li>工具返回源码 <strong>0</strong></li><li data-generated>生成补丁 <strong>1</strong></li>
         </ol>
         <div class="training-equation">
           <!-- pg-tex
@@ -286,34 +396,42 @@ u_\theta(\tau)&amp;=\sum_t\nabla_\theta\log p_\theta(y_t\mid c_t)\\
           <!-- /pg-math-output -->
         </div>
         <p>这里的 1 指该 Token 是策略采样的训练目标，0 指它只作为上下文。工具返回因此能影响后续决策。优势则给每个纳入损失的 Token 分配更新权重。多轮训练若每轮重建上下文，计算对数概率时也要保留各次采样实际用过的前缀。</p>
-        <p class="lesson-source">延伸阅读 <a href="01-pg-for-llm.html#llm-group-methods">组内基线与优势</a>及 <a href="https://arxiv.org/abs/2508.03680">Agent Lightning 的轨迹与训练单元设计</a>。</p>
+        <p class="lesson-source">延伸阅读 <a href="01-alignment.html#llm-group-methods">组内基线与优势</a>及 <a href="https://arxiv.org/abs/2508.03680">Agent Lightning 的轨迹与训练单元设计</a>。</p>
       </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#agent-runtime"><small>上一节</small>从 Token 到行动</a><a href="#agent-exploration"><small>下一节</small>探索与信息价值</a></nav>
+    </article>
 
-      <section class="lesson-section" id="agent-exploration">
+    <article class="training-lesson" id="agent-exploration" data-lesson aria-labelledby="agent-exploration-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">2.2.5 <span>行动</span></p>
+        <h1 id="agent-exploration-title">探索与信息价值</h1>
+        <p>主动获取信息有成本。先探查还是直接行动，取决于新证据能否改善接下来的决策。</p>
+      </header>
+      <section class="lesson-section">
         <h2>什么时候值得先探查？</h2>
-        <p><strong>训练时探索</strong>通过采样不同决策序列发现更好的策略。<strong>任务中探查</strong>通过读取水位等动作减少当前任务的不确定性。探查的价值来自它能否改变后续决策并提高成功率。</p>
+        <p><strong>训练时探索</strong>让模型尝试不同调试顺序，例如先运行失败测试，或先读求和函数。<strong>任务中探查</strong>是在这一次修复中收集证据，例如把购物车求和单独跑一次，判断问题发生在计算层还是展示层。探查的价值来自它能否改变后续修复决策并提高成功率。</p>
         <figure class="training-lab" id="agent-probe-lab">
           <figcaption>调节先验置信度和探查成本，比较期望回报</figcaption>
-          <p>在这个简化模型里，两种故障各有一种有效修复，成功得 1 分。探查能准确区分两种故障，且不会改变环境状态。</p>
+          <p>简化设定中，计算缺陷与展示缺陷各有一种有效补丁。修对得 1 分。单独测试求和函数能准确区分两种原因，会消耗工具预算，但不会修改源码。</p>
           <div class="training-slider-grid">
-            <label for="probe-confidence">对最可能故障的置信度 <output id="probe-confidence-value" for="probe-confidence">60%</output></label>
+            <label for="probe-confidence">对最可能原因的置信度 <output id="probe-confidence-value" for="probe-confidence">60%</output></label>
             <input id="probe-confidence" type="range" min="50" max="100" value="60">
             <label for="probe-cost">探查成本 <output id="probe-cost-value" for="probe-cost">0.10</output></label>
             <input id="probe-cost" type="range" min="0" max="1" step="0.01" value="0.10">
           </div>
           <dl class="training-facts">
-            <div><dt>直接行动</dt><dd id="probe-direct">0.60</dd></div>
-            <div><dt>先探查再行动</dt><dd id="probe-investigate">0.90</dd></div>
+            <div><dt>直接提交补丁</dt><dd id="probe-direct">0.60</dd></div>
+            <div><dt>先诊断再提交</dt><dd id="probe-investigate">0.90</dd></div>
             <div><dt>信息价值（扣成本前）</dt><dd id="probe-voi">0.40</dd></div>
           </dl>
-          <p class="training-status" id="probe-status" role="status">主动探查的期望回报较高。</p>
+          <p class="training-status" id="probe-status" role="status">先诊断再提交的期望回报较高。</p>
         </figure>
         <p>在无折扣、探查后立即决策的设定下，信息价值等于「看到证据后再选动作的期望回报」减去「凭现有信息直接行动的回报」。当信息价值超过探查成本，先探查更划算。带噪声的工具要按每种可能返回的概率加权计算。</p>
         <p>终局奖励可以间接强化有用的探查。要学出来，训练任务须包含信息不足且能被探查化解的情形，采样策略也须有机会尝试这类行动。可以用诊断示范启动、提供覆盖不同故障的任务或加入动作成本。只按调用次数给正奖，会把重复查询也变成获取奖励的途径。</p>
         <details class="training-check" id="agent-review"><summary>自测 · 怎样检验 Agent 学会了按需探查？</summary><p>比较线索充足、线索不足和工具回报有噪声的留出任务。联合记录成功率、调用次数与总成本，检查 Agent 是否在缺信息时采集相关证据，并在证据充分时直接处理。</p></details>
         <p class="lesson-source">课程参考 <a href="https://chatgpt.com/share/6b1874df-4ac0-83eb-bf4d-ae893b224f6a">《介绍 Agent RL》共享聊天</a>。</p>
       </section>
-      <nav class="pagination" aria-label="章节翻页"><a href="#reasoning-training"><small>上一节</small>推理训练</a><a href="03-inference.html"><small>下一章</small>推理编排</a></nav>
+      <nav class="pagination" aria-label="章节翻页"><a href="#agent-credit"><small>上一节</small>信用分配与 Action Mask</a><a href="03-inference.html"><small>下一节</small>智能体与智能体协作</a></nav>
     </article>
   </main>
 </div>

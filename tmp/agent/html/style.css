@@ -7,7 +7,8 @@
 .skip { position: fixed; top: 10px; left: 10px; transform: translateY(-180%); padding: 8px 16px; background: var(--paper); z-index: 3; }
 .skip:focus { transform: translateY(0); }
 button { font: inherit; }
-.topbar .brand { flex: none; white-space: nowrap; }
+.topbar .brand { flex: none; align-items: center; gap: .55rem; white-space: nowrap; }
+.brand-icon { display: block; flex: none; width: 32px; height: 32px; border-radius: 8px; }
 .course-nav {
   display: grid;
   flex: 1 1 0;
@@ -45,7 +46,6 @@ button { font: inherit; }
   padding-inline-start: var(--tree-padding);
 }
 .sidebar .tree-link { overflow-wrap: anywhere; }
-.sidebar .rft-subtopic { margin-inline-start: var(--tree-padding); }
 .tree-children, .toc, .flow ol { list-style: none; padding-block: 0; margin-block: 0; }
 .toc, .flow ol { padding-inline: 0; }
 .section-number { color: var(--muted); font-size: .84em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -59,6 +59,7 @@ button { font: inherit; }
   html { scroll-padding-top: 1rem; }
   .topbar { align-items: stretch; flex-direction: column; gap: .25rem; padding-block: .45rem; }
   .brand { align-self: start; }
+  .course-nav { flex: none; }
 }
 .flow { margin: 0; background: var(--sidebar); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
 .flow figcaption { font-size: .9rem; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
@@ -103,6 +104,63 @@ math { font-size: 1.05em; }
 .featured a + a { background: #edf4fc; color: #305f9e; }
 .featured a:hover strong, .lesson-source a { text-decoration: underline; }
 .featured span { display: block; font-size: .9rem; }
+
+.course-map { margin-block-start: 1rem; }
+.course-map ul { list-style: none; margin: 0; padding: 0; }
+.course-map a {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: .08rem .35rem;
+  border-radius: .3rem;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 1px;
+}
+.course-map a:hover, .course-map [aria-current="page"] { background: var(--tint); }
+.course-map .course-map-root {
+  padding: .2rem .65rem;
+  border: 1px solid var(--line);
+  background: var(--tint);
+  font-weight: 700;
+}
+.course-map .course-map-branches {
+  display: grid;
+  gap: .7rem;
+  margin-inline-start: .6rem;
+  padding-block-start: .65rem;
+  padding-inline-start: .75rem;
+  border-inline-start: 1px solid var(--line);
+}
+.course-map-branches > li {
+  min-inline-size: 0;
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--sidebar);
+}
+.course-map-branches > li > a { font-weight: 700; }
+.course-map-branches > li > p { margin: .15rem .35rem .4rem; color: var(--muted); font-size: .88rem; }
+.course-map-branches li > ul {
+  margin-inline-start: .55rem;
+  padding-inline-start: .6rem;
+  border-inline-start: 1px solid var(--line);
+}
+.course-map-branches li:has(> ul) > a { font-weight: 650; }
+.course-map-branches ul > li { position: relative; font-size: .92rem; }
+.course-map-branches ul > li::before {
+  position: absolute;
+  inset-block-start: .9em;
+  inset-inline-start: -.6rem;
+  inline-size: .6rem;
+  border-block-start: 1px solid var(--line);
+  content: "";
+}
+
+@container (min-width: 39rem) {
+  .course-map .course-map-branches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .course-map-branches > li:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  .course-map-branches > li:nth-child(2) { grid-row: span 2; }
+}
+
 .reward-lesson .flow { margin-top: 9px; }
 .training-steps, .reward-lesson ul { padding-inline-start: 1.35em; }
 .training-steps li + li, .reward-lesson li + li { margin-top: 6px; }
@@ -271,15 +329,11 @@ math { font-size: 1.05em; }
 
 
 /* Policy-gradient primer */
-.pg-primer .pg-intro {
-  background: linear-gradient(125deg, #f1eafb, #faf7fd 57%, #f0f8f4);
-}
-.pg-intro .chapter-path span { margin-inline-start: 0; }
 .pg-primer > .lesson-section {
   padding-block-start: clamp(1rem, 2.5vw, 1.6rem);
   border-block-start: 1px solid var(--line);
 }
-.pg-primer > .pg-intro + .lesson-section { padding-block-start: 0; border: 0; }
+.pg-primer > .chapter + .lesson-section { padding-block-start: 0; border: 0; }
 .pg-primer .lesson-section .pg-example-heading {
   margin-block: 1.35rem .65rem;
   padding-block-start: .8rem;

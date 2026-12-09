@@ -18,22 +18,22 @@
 
   const turns = [
     {
-      observation: '灌溉报警，原因未知。',
-      history: '收到灌溉报警。',
-      context: '任务、工具定义、灌溉报警。',
+      observation: '缺陷报告：空购物车总额显示为 5 元。',
+      history: '收到空购物车总额错误的报告。',
+      context: '修复任务、工具定义和初始缺陷报告。',
       status: '准备选择第一次工具调用。',
     },
     {
-      observation: '流量：0 L/min。',
-      history: '收到报警 → 读取流量 → 流量为零。',
-      context: '任务、工具定义、读取流量的调用和结果。',
-      status: '零流量可能由缺水或堵塞引起，下一步可以检查水箱。',
+      observation: '结算测试失败：预期总额 0 元，实际 5 元。',
+      history: '收到缺陷报告 → 运行结算测试 → 复现总额错误。',
+      context: '修复任务、工具定义和失败测试的调用与输出。',
+      status: '先确认这 5 元来自求和函数还是展示层。',
     },
     {
-      observation: '水箱水位：0%。',
-      history: '收到报警 → 读取流量 → 流量为零 → 检查水箱 → 水位为零。',
-      context: '任务、工具定义、摘要「无流量」、最新水位 0%。',
-      status: '运行时压缩了早先的日志。零水位成为下一步决策的新证据。',
+      observation: '源码片段：return sum(prices, 5)',
+      history: '收到缺陷报告 → 复现测试失败 → 读取 cart.py → 找到求和初值 5。',
+      context: '修复任务、工具定义、测试失败摘要和 cart.py 的相关片段。',
+      status: '旧日志已压缩。源码显示求和从 5 开始，下一步可以修正初值并验证回归。',
     },
   ];
 
@@ -47,18 +47,18 @@
   });
 
   const calls = {
-    valid: '{"tool":"read_sensor","sensor":"flow"}',
-    missing: '{"tool":"read_sensor"}',
+    valid: '{"tool":"read_file","path":"cart.py"}',
+    missing: '{"tool":"read_file"}',
   };
 
   showSelection('[data-agent-call]', (button) => {
     const rawCall = calls[button.dataset.agentCall];
     const call = JSON.parse(rawCall);
-    const valid = call.tool === 'read_sensor' && call.sensor === 'flow';
+    const valid = call.tool === 'read_file' && call.path === 'cart.py';
     setText('agent-call-json', rawCall);
-    setText('agent-call-validation', valid ? '工具存在，必需参数齐全。' : '缺少必需参数 sensor。');
-    setText('agent-call-action', valid ? '读取流量传感器。' : '未向环境派发动作。');
-    setText('agent-call-result', valid ? '流量：0 L/min。' : '运行时错误：请指定传感器。');
+    setText('agent-call-validation', valid ? '工具存在，必需参数齐全。' : '缺少必需参数 path。');
+    setText('agent-call-action', valid ? '读取模拟仓库中的 cart.py。' : '未向环境派发动作。');
+    setText('agent-call-result', valid ? turns[2].observation : '运行时错误：请指定文件路径。');
     setText('agent-call-status', valid ? '校验通过，调用已在模拟环境中执行。' : '校验失败，错误会进入下一轮上下文。');
     return byId('agent-call-result').closest('dl');
   });
@@ -76,8 +76,8 @@
         (credit < 0 ? '−' : '+') + Math.abs(credit).toFixed(2);
     }
     setText('agent-credit-status', byStep
-      ? '重启后价值从 0.60 降到 0.15，TD 误差为 −0.45。'
-      : '共享终局信号时，失败的重启步骤也得到正优势。');
+      ? '格式修改后测试仍失败，Critic 估值从 0.60 降到 0.15，TD 误差为 −0.45。'
+      : '共享终局信号时，无效的格式修改也得到正优势。');
     return creditSteps[0].parentElement;
   });
 
@@ -94,9 +94,9 @@
     setText('probe-investigate', (investigate / 100).toFixed(2));
     setText('probe-voi', ((100 - direct) / 100).toFixed(2));
     if (investigate === direct) {
-      setText('probe-status', '两种行动的期望回报相同。');
+      setText('probe-status', '两种修复路线的期望回报相同。');
     } else {
-      setText('probe-status', investigate > direct ? '主动探查的期望回报较高。' : '直接行动的期望回报较高。');
+      setText('probe-status', investigate > direct ? '先诊断再提交的期望回报较高。' : '直接提交补丁的期望回报较高。');
     }
   }
 

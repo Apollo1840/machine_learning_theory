@@ -3,99 +3,337 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>推理时的策略编排 · 兰台-agent</title>
-  <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
-  <link rel="stylesheet" href="style.css?v=c0d80582">
-  <script src="script.js" defer></script>
+  <title>智能体与智能体协作 · 兰台-AI智能体</title>
+  <!-- course-assets -->
+  <link rel="stylesheet" href="guanjie.css?v=shared-course-nav">
+  <link rel="stylesheet" href="style.css?v=lantai-brand">
+  <script src="script.js?v=lantai-brand" defer></script>
+  <!-- /course-assets -->
+  <link rel="stylesheet" href="llm-training.css">
+  <link rel="stylesheet" href="agent-collaboration.css">
+  <script src="agent-collaboration.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">跳到正文</a>
+<!-- course-header -->
 <header class="masthead">
   <div class="shell topbar">
-    <a class="brand" href="index.html">兰台-agent</a>
+    <a class="brand" href="index.html">
+      <img class="brand-icon" src="lantai-app-icon.png" alt="" width="32" height="32">
+      <span>兰台-AI智能体</span>
+    </a>
     <nav class="course-nav" aria-label="课程大分区">
       <a class="top-link" href="index.html">课程总览</a>
-      <a class="top-link" href="01-alignment.html">策略对齐</a>
+      <a class="top-link" href="01-alignment.html">LLM 训练</a>
       <a class="top-link" href="02-environment.html">推理与行动</a>
-      <a class="top-link" href="03-inference.html" aria-current="page">推理编排</a>
-      <a class="top-link" href="04-systems.html">训练与推理系统</a>
+      <a class="top-link" href="03-inference.html" aria-current="page">智能体与智能体协作</a>
+      <a class="top-link" href="04-systems.html">工程化</a>
     </nav>
   </div>
   <div class="shell">
-    <nav class="method-nav" aria-label="课程小分区">
-      <a href="03-inference.html" aria-current="page">运行时决策</a>
+    <nav class="method-nav" aria-label="二级导航" data-topic-selector data-topic-current="page" data-topic-scroll="lesson">
+      <a href="#agent-overview" data-topic-group="react" aria-current="page">单智能体</a>
+      <a href="#plan-act" data-topic-group="generate-verifier multi-agent">多智能体</a>
     </nav>
   </div>
 </header>
+<!-- /course-header -->
 <div class="shell workspace">
-  <aside class="sidebar">
-    <nav aria-label="章节树">
-      <p class="sidebar-title">运行时决策</p>
-      <details class="tree" open>
-        <summary>推理时的策略编排</summary>
-        <div class="tree-children">
-          <a class="tree-link" href="#patterns">控制流</a>
-          <a class="tree-link" href="#scaling">测试时算力</a>
-        </div>
-      </details>
+  <!-- course-sidebar -->
+  <aside class="sidebar" data-course-sidebar>
+    <nav aria-label="单智能体章节" data-topic-tree>
+      <p class="sidebar-title">单智能体</p>
+      <a class="tree-link tree-active" href="#agent-overview" aria-current="location"><span class="tree-index">3.1.0</span> 综述</a>
+      <a class="tree-link" href="#react"><span class="tree-index">3.1.1</span> ReAct</a>
+    </nav>
+    <nav aria-label="多智能体章节" data-topic-tree hidden>
+      <p class="sidebar-title">多智能体</p>
+      <a class="tree-link" href="#plan-act"><span class="tree-index">3.2.1</span> Plan-Act</a>
+      <a class="tree-link" href="#generate-verifier"><span class="tree-index">3.2.2</span> Generate-Verifier</a>
+      <a class="tree-link" href="#multi-agent"><span class="tree-index">3.2.3</span> Multi-agent</a>
     </nav>
   </aside>
+  <!-- /course-sidebar -->
   <aside class="page-toc">
-    <nav aria-label="本页目录">
+    <nav aria-label="本页目录" data-topic-toc="agent-overview">
       <p>本页目录</p>
-      <a href="#patterns">按任务选择控制流</a>
-      <a href="#scaling">测试时算力与成功率</a>
-      <a href="#review">总结与练习</a>
+      <a href="#patterns">同一任务的四种解法</a>
+      <a href="#agent-boundary">怎样数智能体</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="react" hidden>
+      <p>本页目录</p>
+      <a href="#react-loop">行动与观察闭环</a>
+      <a href="#react-trace">逐轮回放</a>
+      <a href="#react-runtime">运行时与成本</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="plan-act" hidden>
+      <p>本页目录</p>
+      <a href="#plan-roles">规划与执行</a>
+      <a href="#plan-dag">依赖与并行</a>
+      <a href="#plan-replanning">局部调整与重新规划</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="generate-verifier" hidden>
+      <p>本页目录</p>
+      <a href="#verify-loop">候选与验收</a>
+      <a href="#scaling">Best-of-N 与测试时算力</a>
+      <a href="#verify-errors">验证器的错误</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="multi-agent" hidden>
+      <p>本页目录</p>
+      <a href="#multi-topology">通信拓扑</a>
+      <a href="#multi-handoff">分工、交接与验收</a>
+      <a href="#multi-cost">协作成本</a>
+      <a href="#review">综合练习</a>
     </nav>
   </aside>
   <main class="document" id="content">
-    <article data-lesson>
+    <!-- course-tabs -->
+    <!-- /course-tabs -->
+    <article class="training-lesson collaboration-lesson" id="agent-overview" data-lesson aria-labelledby="agent-overview-title">
       <header class="chapter">
-        <h1>推理时的策略编排</h1>
-        <p>保持模型参数固定，让控制器决定何时规划、行动、验证和停止。测试时预算 <math><mrow><msub><mi>𝒞</mi><mtext>test</mtext></msub></mrow></math> 可以分给采样、工具调用、搜索和审阅。</p>
+        <p class="chapter-path">3.1.0 <span>单智能体</span></p>
+        <h1 id="agent-overview-title">综述</h1>
+        <p>一次模型调用可以直接生成答案。智能体还可以围绕目标保留任务状态，选择行动，从工具取得观察，再决定如何继续。</p>
       </header>
-      <figure class="flow"><figcaption>生成与检查如何衔接</figcaption>
-        <ol>
-          <li><strong>读取当前上下文</strong><span>任务目标、计划和已有观察</span></li>
-          <li><strong>生成候选动作</strong><span>由模型提出下一步或完整回答</span></li>
-          <li><strong>执行或验证</strong><span>用反馈更新上下文，或选定答案</span></li>
-        </ol>
-      </figure>
       <section class="lesson-section" id="patterns">
-      <h2><span class="section-number">3.1</span> 按任务选择控制流</h2>
-      <section class="method problem-card">
-        <h3>ReAct</h3>
-        <p>交错进行 Thought、Action 和 Observation。工具返回新观察后，重新判断下一步。</p>
-        
+        <h2>用同一份年报任务理解四种模式</h2>
+        <p>为一家虚构公司整理三年收入、计算逐年同比，并附上年报出处。练习数据使用同一币种与口径，2023、2024、2025 年分别为 80、100、125 亿元。假设 2024 年的原始链接已失效，但公告归档仍有同版年报。</p>
+        <div class="collab-table">
+          <table>
+            <thead><tr><th scope="col">模式</th><th scope="col">要回答的问题</th><th scope="col">在案例中怎样做</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#react">ReAct</a></th><td>下一步怎么做？</td><td>观察到链接失效，改查公告归档。</td></tr>
+              <tr><th scope="row"><a href="#plan-act">Plan-Act</a></th><td>先后要做哪些事？</td><td>先拆出三个检索任务，数据齐备后计算和撰写。</td></tr>
+              <tr><th scope="row"><a href="#generate-verifier">Generate-Verifier</a></th><td>哪份候选达到验收条件？</td><td>重算同比，并核对单位、口径和引用。</td></tr>
+              <tr><th scope="row"><a href="#multi-agent">Multi-agent</a></th><td>谁负责什么，怎样交接？</td><td>协调者路由给检索、分析和审阅智能体。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="flow">
+          <figcaption>一个智能体的运行闭环</figcaption>
+          <ol>
+            <li><strong>决策</strong><span>模型读取目标、工作状态和可用工具。</span></li>
+            <li><strong>行动</strong><span>运行时执行工具调用，或接收完成信号。</span></li>
+            <li><strong>观察</strong><span>将工具结果写回状态，供下一轮读取。</span></li>
+          </ol>
+        </figure>
       </section>
-      <section class="method problem-card">
-        <h3>Plan-Act</h3>
-        <p>先拆出子目标和依赖关系，再逐步执行。新观察推翻前提时，修订计划。</p>
-        
+      <section class="lesson-section" id="agent-boundary">
+        <h2>按决策主体识别智能体</h2>
+        <p>本章把一个智能体理解为持有任务目标、决策策略、工作状态和可用工具的主体。一个主体可以调用多个模型或工具。多个主体也可以共用一个底层模型，各自持有上下文、权限，并决定自己的下一步。</p>
+        <p>3.2 先用 Plan-Act 和 Generate-Verifier 介绍两种职责拆分。同一个智能体可以承担两个职责，工作流也可以把它们串起来。把这些职责交给能独立决策和交换消息的主体后，就可以组成多智能体系统。</p>
+        <details class="training-check"><summary>自测 · 一个控制器调用搜索、计算和格式校验，算几个智能体？</summary><p>这里只有一个负责选择下一步的主体。搜索、计算和格式校验由控制器按需调用。</p></details>
+        <p class="lesson-source">案例和图解改编自<a href="https://chatgpt.com/share/6b1943ed-fac8-83eb-ab20-c1f93feccd82">《AI 智能体架构课程》共享对话</a>。</p>
       </section>
-      <section class="method problem-card">
-        <h3>Generate-Verifier</h3>
-        <p>将生成候选与校验分开，用规则、测试或审阅结果择优，也可以把反馈交回生成器。</p>
-        
-      </section>
-      <section class="method problem-card">
-        <h3>Multi-Agent</h3>
-        <p>通过角色分工和上下文隔离组织检索、实现、审阅。协调和消息传递也占用预算。</p>
-        
-      </section>
-    </section>
-      <section class="lesson-section" id="scaling">
-      <h2><span class="section-number">3.2</span> 测试时算力如何影响成功率</h2>
-      <p>Agent Test-Time Scaling 把额外预算用于多次采样、轨迹搜索、反思或验证。假设每条候选独立且正确率均为 <i>p</i>，采样 <i>N</i> 条，记至少一条正确的事件为 <i>A</i>。</p><div class="formula"><div class="math-scroll"><math display="block"><mrow><mrow><mi>P</mi><mrow><mo>(</mo><mi>A</mi><mo>)</mo></mrow></mrow><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mi>N</mi></msup></mrow></math></div><p>式子描述候选池包含正确答案的概率。最终准确率还取决于验证和选择，实际候选也可能彼此相关。</p></div><p>例如，修代码时先规划排查顺序，按测试反馈调整行动，再比较候选补丁并请独立角色审阅。</p>
-    </section>
-      <section class="lesson-section review problem-card-review" id="review">
-        <h2><span class="section-number">3.3</span> 总结与练习</h2>
-        <p>推理控制流决定如何分配采样、执行、验证与协作的预算。</p>
-        <p><strong>练习</strong> 候选池里有正确答案，最终输出就一定正确吗？</p>
-        <details><summary>查看答案</summary><p>最终结果还取决于验证器能否识别并选中该答案。</p></details>
-      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="02-environment.html#agent-exploration"><small>上一节</small>探索与信息价值</a><a href="#react"><small>下一节</small>ReAct</a></nav>
     </article>
-    <nav class="pagination" aria-label="章节翻页"><a href="02-environment.html#action"><small>上一页</small>推理与行动</a><a href="04-systems.html"><small>下一页</small>训练与推理系统</a></nav>
+    <article class="training-lesson collaboration-lesson" id="react" data-lesson aria-labelledby="react-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">3.1.1 <span>单智能体</span></p>
+        <h1 id="react-title">ReAct</h1>
+        <p>ReAct 将推理和行动交织在同一个循环。工具带回的信息会改变下一轮决策。</p>
+      </header>
+      <section class="lesson-section" id="react-loop">
+        <h2>Thought → Action → Observation</h2>
+        <figure class="flow">
+          <figcaption>每个观察都可能改变下次行动</figcaption>
+          <ol>
+            <li><strong>Thought · 决策</strong><span>从目标和历史判断当前缺什么、下一步查什么。</span></li>
+            <li><strong>Action · 执行</strong><span>运行时接收工具名与参数，执行获准的调用。</span></li>
+            <li><strong>Observation · 观察</strong><span>工具返回数据或失败信息，更新工作状态。</span></li>
+          </ol>
+          <p class="collab-return">观察写入历史，回到下一轮决策。满足完成条件时结束。</p>
+        </figure>
+        <p>第 <i>t</i> 轮可以写成 <code>aₜ ∼ πθ(· | g, hₜ)</code>。<i>g</i> 是目标，<i>h</i><sub>t</sub> 是已有行动与观察，<i>a</i><sub>t</sub> 是下一步行动。执行后，将行动及返回的观察追加到历史。课堂演示用简短的决策摘要表示 Thought。</p>
+        <p class="lesson-source">原始论文 <a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a>。</p>
+      </section>
+      <section class="lesson-section" id="react-trace">
+        <h2>回放一次链接失效后的重试</h2>
+        <p>假定 2023 年和 2025 年的数据已确认。观察 2024 年的取数结果怎样影响下一步。</p>
+        <figure class="collab-lab demo" data-react-demo>
+          <figcaption>ReAct 执行回放</figcaption>
+          <div class="collab-controls" hidden>
+            <button class="choice" type="button" data-react-step="-1">上一步</button>
+            <button class="choice" type="button" data-react-step="1">下一步</button>
+            <button class="choice" type="button" data-react-step="0">重新开始</button>
+            <span data-react-progress aria-live="polite"></span>
+          </div>
+          <ol class="collab-rounds">
+            <li><strong>查询官网</strong><dl><dt>决策</dt><dd>补齐缺少的 2024 年数据。</dd><dt>行动</dt><dd>打开官网的 2024 年年报链接。</dd><dt>观察</dt><dd>链接返回 404。</dd></dl></li>
+            <li><strong>改查归档</strong><dl><dt>决策</dt><dd>用公告归档补齐同一份证据。</dd><dt>行动</dt><dd>按公司与会计年度查询归档。</dd><dt>观察</dt><dd>同版年报列出收入 100 亿元。</dd></dl></li>
+            <li><strong>计算同比</strong><dl><dt>决策</dt><dd>三年数据齐备，交给计算工具。</dd><dt>行动</dt><dd>计算 (100 − 80) ÷ 80 和 (125 − 100) ÷ 100。</dd><dt>观察</dt><dd>两次同比均为 25%。</dd></dl></li>
+            <li><strong>提交结果</strong><dl><dt>决策</dt><dd>数字、单位和出处齐全。</dd><dt>行动</dt><dd>提交简报及来源。</dd><dt>观察</dt><dd>运行时记录任务完成。</dd></dl></li>
+          </ol>
+        </figure>
+      </section>
+      <section class="lesson-section" id="react-runtime">
+        <h2>运行时负责停止，历史决定上下文成本</h2>
+        <pre><code>history = []
+for step in range(max_steps):
+    decision = choose_action(goal, history, allowed_tools)
+    if decision.kind == "finish":
+        return decision.answer
+    observation = execute_allowed_tool(decision)
+    history.append((decision, observation))
+return incomplete(history)</code></pre>
+        <p>工具失败也是有效观察。运行时应记录失败、识别重复请求，并在达到步数或时间预算时返回已获得的证据和未完成项。若每轮重传完整历史，初始输入为 1,000 tokens、每轮追加 200 tokens，则第 1 至 10 轮共输入 <code>10 × 1000 + 200 × (0 + … + 9) = 19,000</code> tokens。按这个假设，累计输入随轮数二次增长，实际开销还取决于摘要和缓存。</p>
+        <details class="training-check"><summary>自测 · 工具调用固定为三步，第二步结果会改变第三步吗？</summary><p>固定流程照原顺序执行。让运行时依据新观察重新选择第三步，才形成这里的反馈闭环。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#agent-overview"><small>上一节</small>综述</a><a href="#plan-act"><small>下一节</small>Plan-Act</a></nav>
+    </article>
+    <article class="training-lesson collaboration-lesson" id="plan-act" data-lesson aria-labelledby="plan-act-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">3.2.1 <span>多智能体</span></p>
+        <h1 id="plan-act-title">Plan-Act</h1>
+        <p>Planner 先决定需要哪些子任务和依赖，Executor 再把就绪的子任务落实为工具操作。</p>
+      </header>
+      <section class="lesson-section" id="plan-roles">
+        <h2>规划关注子目标，执行关注具体行动</h2>
+        <figure class="flow">
+          <figcaption>从目标到可执行计划</figcaption>
+          <ol>
+            <li><strong>Planner</strong><span>从目标和约束生成子任务、依赖与验收条件。</span></li>
+            <li><strong>计划</strong><span>记录依赖、状态及每步应该提交的证据。</span></li>
+            <li><strong>Executor</strong><span>领取已就绪子任务，利用 ReAct 完成检索等具体操作。</span></li>
+          </ol>
+        </figure>
+        <p>例如 Planner 要求「交付 2024 年收入和页码」，Executor 选择搜索词、定位文档、读表，再回传结构化结果。两个角色可以由同一模型用不同提示词承担，也可由各自持有工作状态的智能体承担。</p>
+        <p class="lesson-source">原始研究 <a href="https://arxiv.org/abs/2308.05960">BOLAA 的 PlanAct</a>、<a href="https://arxiv.org/abs/2503.09572">Plan-and-Act</a>。</p>
+      </section>
+      <section class="lesson-section" id="plan-dag">
+        <h2>用依赖图找出可并行的任务</h2>
+        <figure class="collab-lab">
+          <figcaption>三条检索分支汇入计算，再交给撰写</figcaption>
+          <ul class="collab-nodes">
+            <li><strong>查 2023 年报</strong><span>4 秒</span></li>
+            <li><strong>查 2024 年报</strong><span>5 秒</span></li>
+            <li><strong>查 2025 年报</strong><span>6 秒</span></li>
+          </ul>
+          <p class="collab-connector">↓ 三份证据齐备后</p>
+          <div class="collab-node"><strong>统一口径并计算同比</strong><span>2 秒</span></div>
+          <p class="collab-connector" aria-hidden="true">↓</p>
+          <div class="collab-node"><strong>撰写带引用的简报</strong><span>3 秒</span></div>
+          <dl class="collab-times">
+            <div><dt>串行</dt><dd>4 + 5 + 6 + 2 + 3 = <strong>20 秒</strong></dd></div>
+            <div><dt>并行</dt><dd>max(4, 5, 6) + 2 + 3 = <strong>11 秒</strong></dd></div>
+          </dl>
+        </figure>
+        <p>资源充足且忽略调度开销时，最长依赖路径决定并行耗时。如果 2024 年报有重述数据、必须读完 2025 年报才能选对口径，应把这一依赖也写进图中。</p>
+      </section>
+      <section class="lesson-section" id="plan-replanning">
+        <h2>在哪一层处理失败？</h2>
+        <p><strong>局部调整。</strong> 2024 年官网链接失效时，Executor 可以切换到公告归档，沿用同一子任务和验收条件。</p>
+        <p><strong>重新规划。</strong> 如果 2025 年报改变了收入确认口径，Planner 应保留仍有效的证据，把「查重述数据」加入剩余计划，并标记依赖旧口径的计算和草稿需要重做。执行器按新依赖继续，预算耗尽就报告阻塞和已完成项。</p>
+        <details class="training-check"><summary>自测 · 先画依赖图，再在检索节点里用 ReAct，两层分别决定什么？</summary><p>规划层决定节点、依赖和验收条件。节点内的 ReAct 决定调用什么工具，以及怎样根据结果调整。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#react"><small>上一节</small>ReAct</a><a href="#generate-verifier"><small>下一节</small>Generate-Verifier</a></nav>
+    </article>
+    <article class="training-lesson collaboration-lesson" id="generate-verifier" data-lesson aria-labelledby="generate-verifier-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">3.2.2 <span>多智能体</span></p>
+        <h1 id="generate-verifier-title">Generate-Verifier</h1>
+        <p>Generator 提出候选，Verifier 根据目标、规则与证据判断候选是否可交付。</p>
+      </header>
+      <section class="lesson-section" id="verify-loop">
+        <h2>候选生成与验收</h2>
+        <figure class="flow">
+          <figcaption>验收失败可以触发下一次生成</figcaption>
+          <ol>
+            <li><strong>生成</strong><span>提交一份或多份带引用的收入简报。</span></li>
+            <li><strong>验证</strong><span>独立重算同比，检查基期、单位、来源与年份覆盖。</span></li>
+            <li><strong>选择</strong><span>仅从达到验收标准的候选中择优。</span></li>
+          </ol>
+          <p class="collab-return">所有候选未达标时，在预算内重采样或依据诊断修订。预算耗尽后报告原因。</p>
+        </figure>
+        <p>候选 A 写两年同比均为 20%，分母错用了本年收入。候选 B 算出 25%，但没有 2024 年出处。候选 C 按上年收入作分母，附上三年对应出处，因此通过这组检查。</p>
+        <p>确定性规则适合复算和格式检查，环境回查适合核实文档版本和页码，模型评分可以比较表述清晰度。验证成本取决于验收标准。例如代入可验证一个方程根，证明所有根都已找齐还需要额外论证。</p>
+        <p class="lesson-source">原始研究 <a href="https://arxiv.org/abs/2110.14168">Training Verifiers to Solve Math Word Problems</a>。</p>
+      </section>
+      <section class="lesson-section" id="scaling">
+        <h2>Best-of-N 与测试时算力</h2>
+        <p>采样 <i>N</i> 份候选，用验证器过滤，再在合格集合中选取得分最高的一份。假设每份候选独立且正确率均为 <i>p</i>，全错的概率是 <code>(1 − p)ᴺ</code>，所以至少一份正确的概率为：</p>
+        <div class="formula">
+          <div class="math-scroll"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mi>N</mi></msup></mrow></math></div>
+          <p><i>A</i> 表示候选池至少有一份正确。若验证器总能从候选池识别并选中正确候选，这也是最终选中正确答案的概率。</p>
+        </div>
+        <figure class="collab-lab" data-bon>
+          <figcaption>调节候选数量，观察候选覆盖率</figcaption>
+          <div class="collab-sliders" data-lab-controls hidden>
+            <label for="candidate-chance">单次正确率 <output data-value-for="candidate-chance">20%</output></label>
+            <input id="candidate-chance" type="range" min="0" max="100" value="20">
+            <label for="candidate-count">候选数 <output data-value-for="candidate-count">5</output></label>
+            <input id="candidate-count" type="range" min="1" max="30" value="5">
+          </div>
+          <label for="candidate-coverage">至少一个候选正确</label>
+          <p class="collab-meter"><meter id="candidate-coverage" min="0" max="100" value="67.232"></meter><output data-lab-result aria-live="polite">67.23%</output></p>
+        </figure>
+        <p>增加候选数会消耗更多采样和验证预算。候选可能共享错误证据，导致结果相关。此时独立采样算式可能高估覆盖率的增长。额外预算还可以用于工具查证或轨迹搜索。比较方案时可同时记录通过率、最终准确率、延迟和 token 开销。</p>
+      </section>
+      <section class="lesson-section" id="verify-errors">
+        <h2>把漏判和误放分开衡量</h2>
+        <p>设正确答案通过率为 <i>α</i>，错误答案通过率为 <i>β</i>。从单次采样中随机抽取一份已通过的候选，其真正正确的概率为 <code>pα ÷ [pα + (1 − p)β]</code>，前提是有候选能通过。这个比率衡量验收的可信度，多个候选择优时还取决于排名规则。</p>
+        <p>例如 <i>p</i> = 20%、<i>α</i> = 90%、<i>β</i> = 10% 时，预期每 100 个候选有 18 个正确候选和 8 个错误候选被放行。通过的候选中约 69.23% 正确。</p>
+        <details class="training-check"><summary>自测 · 候选池有正确答案，但评分最高的是错的，应检查哪个环节？</summary><p>检查验收阈值与排序器，用规则或独立证据排除不合格候选，再在可接受的候选之间排序。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#plan-act"><small>上一节</small>Plan-Act</a><a href="#multi-agent"><small>下一节</small>Multi-agent</a></nav>
+    </article>
+    <article class="training-lesson collaboration-lesson" id="multi-agent" data-lesson aria-labelledby="multi-agent-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">3.2.3 <span>多智能体</span></p>
+        <h1 id="multi-agent-title">Multi-agent</h1>
+        <p>多个具有一定自主性的决策主体通过任务交接、消息传递和状态共享，一起完成同一个目标。</p>
+      </header>
+      <section class="lesson-section" id="multi-topology">
+        <h2>三种通信拓扑</h2>
+        <figure class="collab-lab">
+          <figcaption>箭头表示路由或通信关系</figcaption>
+          <ul class="collab-nodes collab-topologies">
+            <li><strong>中心化</strong><span>协调者 ↔ 各执行者</span><p>协调者分配任务、接收结果并安排后续，由它处理冲突和验收。</p></li>
+            <li><strong>层级式</strong><span>总协调者 ↔ 子协调者 ↔ 执行者</span><p>各子团队管理自己的子目标，再向上汇报。</p></li>
+            <li><strong>去中心化</strong><span>检索 ↔ 分析 ↔ 审阅</span><p>同级主体直接协调，需要一致的认领、交接和冲突处理规则。</p></li>
+          </ul>
+        </figure>
+        <p>共享模型的角色可拥有不同的目标、输入证据、工具权限和决策循环。固定步骤的工作流也能串起多个模型，但步骤由外层流程预先决定。设计时应明确哪些环节需要由主体根据观察自主行动。</p>
+        <p class="lesson-source">相关原始研究 <a href="https://arxiv.org/abs/2308.05960">BOLAA 的多智能体协调器</a>。</p>
+      </section>
+      <section class="lesson-section" id="multi-handoff">
+        <h2>Supervisor–Worker 怎样完成同一份报告</h2>
+        <figure class="collab-lab">
+          <figcaption>协调者按依赖派发任务，并汇总验收结果</figcaption>
+          <div class="collab-node"><strong>协调者 · Plan-Act</strong><span>设定依赖、预算和交付条件</span></div>
+          <p class="collab-connector">↓ 派发子任务　↑ 接收结果与阻塞</p>
+          <ul class="collab-nodes">
+            <li><strong>检索智能体</strong><span>用 ReAct 获取年报和页码</span></li>
+            <li><strong>分析智能体</strong><span>按统一口径计算并生成候选简报</span></li>
+            <li><strong>审阅智能体</strong><span>用 Verifier 复算并回查引用</span></li>
+          </ul>
+        </figure>
+        <p>检索方交付按年份组织的证据。分析方读取证据、计算并提交简报候选。审阅方收到候选和来源标识后独立查证。如果 2024 年的页码缺失，协调者把补证任务退给检索方，待新版本入库后再检查依赖项。</p>
+        <p><strong>消息传递。</strong> 交接至少包括任务 ID、状态、产物引用与阻塞原因。例：<code>FY2024 · 已完成 · 年报 v2 第 42 页 · 100 亿元</code>。接收者只需要与当前任务有关的证据。</p>
+        <p><strong>共享状态。</strong> 将年报、计算结果、候选和审阅状态写入统一工作区，通过版本号区分新旧。明确谁可以写入哪些字段，以及同一任务收到两份冲突证据时由谁裁决。</p>
+      </section>
+      <section class="lesson-section" id="multi-cost">
+        <h2>协作带来的通信成本和错误传播</h2>
+        <figure class="collab-lab" data-topology>
+          <figcaption>同样数量的智能体可以有不同数量的通信连接</figcaption>
+          <div class="collab-sliders" data-lab-controls hidden>
+            <label for="agent-count">智能体总数（含协调者） <output data-value-for="agent-count">9</output></label>
+            <input id="agent-count" type="range" min="2" max="20" value="9">
+          </div>
+          <dl class="collab-times">
+            <div><dt>星形 · n − 1</dt><dd><output id="star-connections" aria-live="polite">8</output> 条</dd></div>
+            <div><dt>全连接 · n(n − 1) ÷ 2</dt><dd><output id="mesh-connections" aria-live="polite">36</output> 条</dd></div>
+          </dl>
+        </figure>
+        <p>连接数描述可能的通信路径。实际成本由消息频率、内容长度、汇总和等待决定。分工能带来并行和独立审阅，也会引入交接遗漏和重复劳动。</p>
+        <p>若 10 个串行环节各以 95% 概率独立正确、每一环都必须通过且系统无法纠错，则整体成功率为 <code>0.95¹⁰ ≈ 59.9%</code>。Best-of-N 的收益来自「至少一份正确」这一验收结构。多智能体审阅能否改善结果，取决于它能否发现前序错误并触发有效重做。</p>
+      </section>
+      <section class="lesson-section" id="review">
+        <h2>综合练习</h2>
+        <details class="training-check"><summary>2024 年报链接失效、分析口径变化、草稿缺少出处，分别由谁处理？</summary><p>检索智能体用 ReAct 切换来源。口径变化影响后续任务，协调者用 Plan-Act 更新剩余计划。审阅智能体按验收条件退回缺少出处的候选，再由协调者分派需要补证的任务。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#generate-verifier"><small>上一节</small>Generate-Verifier</a><a href="04-systems.html#engineering-tools"><small>下一节</small>工程工具</a></nav>
+    </article>
   </main>
 </div>
 </body>

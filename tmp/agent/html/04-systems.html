@@ -3,56 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>支撑训练与推理的系统 · 兰台-agent</title>
-  <link rel="stylesheet" href="guanjie.css?v=a1db65cc">
-  <link rel="stylesheet" href="style.css?v=c0d80582">
-  <script src="script.js" defer></script>
+  <title>工程工具 · 工程化 · 兰台-AI智能体</title>
+  <!-- course-assets -->
+  <link rel="stylesheet" href="guanjie.css?v=shared-course-nav">
+  <link rel="stylesheet" href="style.css?v=lantai-brand">
+  <script src="script.js?v=lantai-brand" defer></script>
+  <!-- /course-assets -->
 </head>
 <body>
 <a class="skip" href="#content">跳到正文</a>
+<!-- course-header -->
 <header class="masthead">
   <div class="shell topbar">
-    <a class="brand" href="index.html">兰台-agent</a>
+    <a class="brand" href="index.html">
+      <img class="brand-icon" src="lantai-app-icon.png" alt="" width="32" height="32">
+      <span>兰台-AI智能体</span>
+    </a>
     <nav class="course-nav" aria-label="课程大分区">
       <a class="top-link" href="index.html">课程总览</a>
-      <a class="top-link" href="01-alignment.html">策略对齐</a>
+      <a class="top-link" href="01-alignment.html">LLM 训练</a>
       <a class="top-link" href="02-environment.html">推理与行动</a>
-      <a class="top-link" href="03-inference.html">推理编排</a>
-      <a class="top-link" href="04-systems.html" aria-current="page">训练与推理系统</a>
+      <a class="top-link" href="03-inference.html">智能体与智能体协作</a>
+      <a class="top-link" href="04-systems.html" aria-current="page">工程化</a>
     </nav>
   </div>
   <div class="shell">
-    <nav class="method-nav" aria-label="课程小分区">
-      <a href="04-systems.html" aria-current="page">系统基础</a>
+    <nav class="method-nav" aria-label="二级导航" data-topic-selector data-topic-current="page" data-topic-scroll="lesson">
+      <a href="#engineering-tools" aria-current="page">工程工具</a>
+      <a href="#engineering-problems">工程问题</a>
     </nav>
   </div>
 </header>
-<div class="shell workspace">
-  <aside class="sidebar">
-    <nav aria-label="章节树">
-      <p class="sidebar-title">系统基础</p>
-      <details class="tree" open>
-        <summary>系统组件</summary>
-        <div class="tree-children">
-          <a class="tree-link" href="#tools">训练与推理工具</a>
-          <a class="tree-link" href="#memory">上下文与显存</a>
-        </div>
-      </details>
-    </nav>
-  </aside>
-  <aside class="page-toc">
-    <nav aria-label="本页目录">
-      <p>本页目录</p>
-      <a href="#tools">三个系统工具</a>
-      <a href="#memory">上下文、并发与显存</a>
-      <a href="#review">总结与练习</a>
-    </nav>
-  </aside>
+<!-- /course-header -->
+<div class="shell workspace workspace--no-sidebar">
+  <!-- course-sidebar -->
+  <!-- /course-sidebar -->
   <main class="document" id="content">
-    <article data-lesson>
+    <!-- course-tabs -->
+    <!-- /course-tabs -->
+    <article id="engineering-tools" data-lesson aria-labelledby="engineering-tools-title">
       <header class="chapter">
-        <h1>支撑训练与推理的系统</h1>
-        <p>训练时要反复采样、评分和更新。推理时要调度不同长度的请求，并为不断变长的上下文管理显存。</p>
+        <p class="chapter-path">4.1 <span>工程化</span></p>
+        <h1 id="engineering-tools-title">工程工具</h1>
+        <p>微调实验、强化学习训练和推理服务各有不同的工作负载。选择工具前，先明确当前要解决的是模型微调、训练流程编排，还是部署后的请求处理。</p>
       </header>
       <figure class="flow"><figcaption>一种从训练到服务的组合</figcaption>
         <ol>
@@ -62,36 +55,68 @@
         </ol>
       </figure>
       <section class="lesson-section" id="tools">
-      <h2><span class="section-number">4.1</span> 三个工具各解决什么问题</h2>
-      <section class="method problem-card">
-        <h3>LLaMA-Factory</h3>
-        <p>用统一入口组织 SFT、LoRA、QLoRA 和对齐训练实验，减少配置与切换方法的成本。</p>
-        
+        <h2>三个工具各解决什么问题</h2>
+        <section class="method problem-card">
+          <h3>LLaMA-Factory</h3>
+          <p>用统一入口组织 SFT、LoRA、QLoRA 和对齐训练实验，减少配置与切换方法的成本。</p>
+        </section>
+        <section class="method problem-card">
+          <h3>verl</h3>
+          <p>编排 RL 训练里的策略采样、奖励评估、参考策略计算与参数更新。具体流程按算法选择是否使用 Critic。</p>
+        </section>
+        <section class="method problem-card">
+          <h3>vLLM</h3>
+          <p>用分页方式管理 KV Cache，并通过连续批处理让不同进度的请求共享推理批次。</p>
+        </section>
       </section>
-      <section class="method problem-card">
-        <h3>verl</h3>
-        <p>编排 RL 训练里的策略采样、奖励评估、参考策略计算与参数更新。具体流程按算法选择是否使用 Critic。</p>
-        
+      <section class="lesson-section" id="tool-selection">
+        <h2>按任务选择工具</h2>
+        <p>有一批高质量示范、希望验证微调效果时，可从 LLaMA-Factory 的 SFT 实验开始。需要让模型反复生成回答、评分并更新策略时，可用 verl 编排 RL 训练。模型部署后，可用 vLLM 处理并发请求，再结合实际负载检查延迟、吞吐和显存。</p>
       </section>
-      <section class="method problem-card">
-        <h3>vLLM</h3>
-        <p>用分页方式管理 KV Cache，并通过连续批处理让不同进度的请求共享推理批次。</p>
-        
-      </section>
-    </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="03-inference.html#multi-agent"><small>上一节</small>Multi-agent</a>
+        <a href="#engineering-problems"><small>下一节</small>工程问题</a>
+      </nav>
+    </article>
+    <article id="engineering-problems" data-lesson aria-labelledby="engineering-problems-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.2 <span>工程化</span></p>
+        <h1 id="engineering-problems-title">工程问题</h1>
+        <p>训练时，多条采样轨迹会提高并发。推理服务也要同时处理不同长度的请求。这里用 KV Cache 估算上下文和并发带来的显存开销，再用实际负载评估系统表现。</p>
+      </header>
       <section class="lesson-section" id="memory">
-      <h2><span class="section-number">4.2</span> 为什么上下文和并发会消耗显存</h2>
-      <p>每一层为历史 Token 保存 Key 和 Value。按 <i>B</i> 个等长序列、每个长度为 <i>T</i> 估算，且忽略分配开销和共享。</p><div class="formula"><div class="math-scroll"><math display="block"><mrow><msub><mi>M</mi><mtext>KV</mtext></msub><mo>≈</mo><mn>2</mn><mi>B</mi><mi>T</mi><mi>L</mi><msub><mi>H</mi><mtext>kv</mtext></msub><msub><mi>d</mi><mtext>head</mtext></msub><mi>b</mi></mrow></math></div><p><i>L</i> 是层数，<math><msub><mi>H</mi><mtext>kv</mtext></msub></math> 是 KV 头数，<math><msub><mi>d</mi><mtext>head</mtext></msub></math> 是每头维度，<i>b</i> 是每元素的字节数。</p></div><p>多轨迹采样增大并发，长上下文增加缓存需求。评估系统时，可以同时看任务完成吞吐、请求延迟和显存占用。</p>
-    </section>
+        <h2>为什么上下文和并发会消耗显存</h2>
+        <p>每一层为历史 Token 保存 Key 和 Value。按 <i>B</i> 个等长序列、每个长度为 <i>T</i> 估算，且忽略分配开销和共享。</p>
+        <div class="formula"><div class="math-scroll"><math display="block"><mrow><msub><mi>M</mi><mtext>KV</mtext></msub><mo>≈</mo><mn>2</mn><mi>B</mi><mi>T</mi><mi>L</mi><msub><mi>H</mi><mtext>kv</mtext></msub><msub><mi>d</mi><mtext>head</mtext></msub><mi>b</mi></mrow></math></div><p><i>L</i> 是层数，<math><msub><mi>H</mi><mtext>kv</mtext></msub></math> 是 KV 头数，<math><msub><mi>d</mi><mtext>head</mtext></msub></math> 是每头维度，<i>b</i> 是每元素的字节数。</p></div>
+      </section>
+      <section class="lesson-section" id="performance">
+        <h2>一起观察吞吐、延迟和显存</h2>
+        <p>在同一模型下，可以先保持请求长度相同，改变并发数，再保持并发不变，改变上下文长度。分别记录单位时间完成的请求数、单次请求耗时和峰值显存，判断当前负载下哪个指标先达到约束。</p>
+      </section>
       <section class="lesson-section review problem-card-review" id="review">
-        <h2><span class="section-number">4.3</span> 总结与练习</h2>
-        <p>微调框架、RL 编排与推理引擎分别支持策略生命周期的不同环节。</p>
-        <p><strong>练习</strong> 其他量固定时，并发数加倍会怎样影响 KV Cache？</p>
+        <h2>练习</h2>
+        <p>其他量固定时，并发数加倍会怎样影响 KV Cache？</p>
         <details><summary>查看答案</summary><p>按本章的近似式，所需容量也加倍。</p></details>
       </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#engineering-tools"><small>上一节</small>工程工具</a>
+        <a href="index.html"><small>课程结束</small>返回总览</a>
+      </nav>
     </article>
-    <nav class="pagination" aria-label="章节翻页"><a href="03-inference.html"><small>上一页</small>推理编排</a><a href="index.html"><small>课程结束</small>返回总览</a></nav>
   </main>
+  <aside class="page-toc">
+    <nav aria-label="本页目录" data-topic-toc="engineering-tools">
+      <p>本页目录</p>
+      <a href="#tools">三个工具各解决什么问题</a>
+      <a href="#tool-selection">按任务选择工具</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="engineering-problems" hidden>
+      <p>本页目录</p>
+      <a href="#memory">上下文、并发与显存</a>
+      <a href="#performance">吞吐、延迟和显存</a>
+      <a href="#review">练习</a>
+    </nav>
+  </aside>
 </div>
 </body>
 </html>

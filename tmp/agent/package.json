@@ -2,6 +2,7 @@
   "name": "lantai-agent-course",
   "private": true,
   "scripts": {
+    "render:course-nav": "node render-course-nav.cjs",
     "render:pg-math": "node render-pg-math.cjs"
   },
   "devDependencies": {

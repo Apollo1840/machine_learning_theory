@@ -1,0 +1,76 @@
+.collab-lab {
+  margin: 1rem 0;
+  padding: clamp(.85rem, 3%, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sidebar);
+}
+
+.collab-lab figcaption {
+  margin-bottom: .75rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.collab-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.collab-controls button:disabled { opacity: .55; cursor: default; }
+.collab-rounds { margin: .75rem 0 0; padding-inline-start: 1.5rem; }
+.collab-controls:not([hidden]) + .collab-rounds { padding-inline-start: 0; list-style: none; }
+.collab-rounds li + li { margin-block-start: .8rem; }
+.collab-rounds dl { margin-block-start: .25rem; }
+.collaboration-lesson pre {
+  padding: .8rem 1rem;
+  overflow: auto;
+  background: var(--sidebar);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.collaboration-lesson .flow { margin-block: 1rem; }
+.collaboration-lesson .collab-return {
+  margin: .85rem 0 0;
+  padding-block-start: .65rem;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: .94rem;
+}
+
+.collab-table table { width: 100%; border-collapse: collapse; }
+.collab-table :is(th, td) {
+  text-align: start;
+  vertical-align: top;
+  padding: .55rem .45rem;
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.collab-table a { color: var(--accent); }
+
+.collab-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.collab-node, .collab-nodes li {
+  background: var(--paper);
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.collab-node { max-width: 22rem; margin-inline: auto; text-align: center; }
+.collab-node span, .collab-nodes span { display: block; color: var(--muted); }
+.collab-topologies p { margin: .45rem 0 0; }
+.collaboration-lesson .collab-connector { margin-block: .35rem; text-align: center; color: var(--accent); }
+.collab-times { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; margin-bottom: 0; }
+.collab-times dt { font-weight: 700; }
+.collab-times dd { margin: 0; }
+
+.collab-sliders { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 2fr); gap: .5rem; margin: .65rem 0; }
+.collab-sliders output { color: var(--accent); font-weight: 700; }
+.collab-sliders input { width: 100%; min-width: 0; accent-color: var(--accent); }
+.collaboration-lesson .collab-meter { display: flex; gap: .75rem; align-items: center; margin: 0; }
+.collab-meter meter { flex: 1; height: 1.15rem; }
+.collab-meter output { min-width: 4.25rem; text-align: end; font-variant-numeric: tabular-nums; }

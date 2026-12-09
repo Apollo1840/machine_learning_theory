@@ -34,35 +34,46 @@ if (currentChapter) {
 }
 
 const topicSelector = document.querySelector('[data-topic-selector]');
-const topicLinks = document.querySelectorAll('[data-topic-selector] a');
-const topicTreeLinks = document.querySelectorAll('[data-topic-tree] a');
+const topicTabLists = [...document.querySelectorAll('[data-topic-tabs]')];
+const courseSidebar = document.querySelector('[data-course-sidebar]');
+const topicTrees = document.querySelectorAll('[data-topic-tree]');
 const lessons = document.querySelectorAll('.document > [data-lesson][id]');
 const topicOutlines = document.querySelectorAll('[data-topic-toc]');
 const outlineLinks = document.querySelectorAll('.page-toc a');
 const pageTitle = document.title;
 
+function selectCourseLink(nav, lessonId, currentValue) {
+  const active = nav.querySelector(`a[href="#${lessonId}"], a[data-topic-group~="${lessonId}"]`);
+  for (const link of nav.querySelectorAll('a')) {
+    if (link === active) link.setAttribute('aria-current', currentValue);
+    else link.removeAttribute('aria-current');
+    if (link.classList.contains('tree-link')) link.classList.toggle('tree-active', link === active);
+  }
+  return active;
+}
+
 function showLesson() {
   const hash = window.location.hash;
   const target = document.getElementById(hash.slice(1));
   const selected = target?.closest('[data-lesson][id]') ?? lessons[0];
-  if (topicSelector && selected) {
+  if (selected) {
     const visibilityChanged = selected.hidden;
     for (const lesson of lessons) lesson.hidden = lesson !== selected;
-    for (const link of topicLinks) {
-      const group = link.dataset.topicGroup?.split(' ');
-      if (link.hash === `#${selected.id}` || group?.includes(selected.id)) {
-        link.setAttribute('aria-current', topicSelector.dataset.topicCurrent ?? 'true');
-      }
-      else link.removeAttribute('aria-current');
+    if (topicSelector) {
+      selectCourseLink(topicSelector, selected.id, topicSelector.dataset.topicCurrent ?? 'true');
     }
-    for (const link of topicTreeLinks) {
-      const active = link.hash === `#${selected.id}`;
-      link.classList.toggle('tree-active', active);
-      if (active) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+    for (const tabs of topicTabLists) {
+      tabs.hidden = !selectCourseLink(tabs, selected.id, 'true');
+    }
+    for (const tree of topicTrees) {
+      tree.hidden = !selectCourseLink(tree, selected.id, 'location');
+    }
+    if (courseSidebar) {
+      courseSidebar.hidden = !courseSidebar.querySelector('[data-topic-tree]:not([hidden])');
+      courseSidebar.parentElement.classList.toggle('workspace--no-sidebar', courseSidebar.hidden);
     }
     for (const outline of topicOutlines) outline.hidden = outline.dataset.topicToc !== selected.id;
-    document.title = selected === lessons[0] ? pageTitle : `${selected.querySelector('h1').textContent} · 兰台-agent`;
+    document.title = selected === lessons[0] ? pageTitle : `${selected.querySelector('h1').textContent} · 兰台-AI智能体`;
     let detailsOpened = false;
     for (let section = target?.closest('details'); section; section = section.parentElement.closest('details')) {
       if (!section.open) {
@@ -80,17 +91,25 @@ function showLesson() {
 }
 
 function scrollToLesson(lesson) {
-  const destination = topicSelector.dataset.topicScroll === 'lesson' ? lesson : topicSelector;
+  if (courseSidebar && !courseSidebar.hidden && getComputedStyle(courseSidebar).position === 'static') {
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  const tabs = topicTabLists.find(nav => !nav.hidden);
+  const destination = tabs ?? (!topicSelector || topicSelector.dataset.topicScroll === 'lesson' ? lesson : topicSelector);
   destination.scrollIntoView();
 }
 
 showLesson();
 window.addEventListener('hashchange', showLesson);
 
-topicSelector?.addEventListener('click', (event) => {
-  const link = event.target.closest('a');
-  if (link?.hash !== window.location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  const lesson = document.querySelector('.document > [data-lesson]:not([hidden])');
-  scrollToLesson(lesson ?? topicSelector);
-});
+for (const nav of [topicSelector, ...topicTabLists]) {
+  nav?.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (link?.hash !== window.location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const lesson = document.querySelector('.document > [data-lesson]:not([hidden])');
+    scrollToLesson(lesson ?? nav);
+  });
+}

@@ -18,8 +18,9 @@
 
   const pagination = byId('training-pagination');
   const [previousLink, nextLink] = pagination.querySelectorAll('a');
-  const treeLinks = [...document.querySelectorAll('[data-lesson-tree] a')];
-  const chapters = treeLinks.filter(link => !link.classList.contains('rft-subtopic'));
+  const chapters = [...document.querySelectorAll(
+    '[data-topic-selector] a:not([data-topic-group]), [data-topic-tree] a'
+  )];
 
   function setPageLink(link, chapter, fallbackHref, fallbackLabel) {
     link.href = chapter?.getAttribute('href') ?? fallbackHref;
@@ -28,19 +29,9 @@
 
   function updateNavigation() {
     const selected = document.querySelector('.document > [data-lesson]:not([hidden])');
-    for (const link of treeLinks) {
-      const active = link.getAttribute('href') === '#' + selected.id;
-      link.classList.toggle('tree-active', active);
-      if (active) {
-        link.setAttribute('aria-current', 'location');
-        const branch = link.closest('details');
-        if (branch) branch.open = true;
-      } else link.removeAttribute('aria-current');
-    }
-
-    const section = selected.id === 'policy-update' ? 'rlhf' : selected.id;
-    const index = chapters.findIndex(link => link.getAttribute('href') === '#' + section);
-    const previous = chapters[selected.id === 'policy-update' ? index : index - 1];
+    const index = chapters.findIndex(link => link.hasAttribute('aria-current'));
+    const isRlhfSubtopic = chapters[index]?.hash === '#rlhf' && selected.id !== 'rlhf';
+    const previous = chapters[isRlhfSubtopic ? index : index - 1];
     setPageLink(previousLink, previous, 'index.html', '课程总览');
     setPageLink(nextLink, chapters[index + 1], '02-environment.html', '推理与行动');
     if (selected.id !== 'pretraining') stopTokenPlayback();
@@ -49,7 +40,7 @@
   const routes = {
     pretrain: ['大规模文本与代码', '预测语料里的下一个 Token', '基础模型', '#pretraining', '进入预训练'],
     sft: ['指令与示范回答', '提高示范回答的条件概率', '指令模型', '#supervised-training', '进入监督训练'],
-    rft: ['提示、模型生成的回答及反馈', '根据奖励提高更有价值的行为出现的概率', '强化微调后的模型', '#rft-overview', '进入 RFT 概览'],
+    rft: ['提示、模型生成的回答及反馈', '根据奖励提高更有价值的行为出现的概率', '强化微调后的模型', '#rft-overview', '进入 RFT 综述'],
     reasoning: ['推理示范或可验证的任务', '模仿解法，或提高通过验证的概率', '针对推理强化的模型', '02-environment.html#reasoning-training', '进入推理训练'],
   };
 

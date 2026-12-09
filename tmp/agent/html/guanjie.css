@@ -56,6 +56,7 @@ h1, h2, h3 { line-height: 1.25; }
 .tree-active { background: #eee7f8; color: var(--violet); font-weight: 700; }
 .tree-link:hover, .tree summary:hover { background: #f0ebf7; }
 .page-toc { grid-column: 3; grid-row: 1; padding-left: .85rem; border-left: 1px solid var(--line); }
+.masthead--single-nav + .workspace > .page-toc { top: 5rem; }
 .page-toc p { font-size: .92rem; font-weight: 700; }
 .page-toc a { display: block; margin-top: .4rem; font-size: .89rem; text-decoration: none; color: var(--muted); }
 .page-toc a:hover, .page-toc [aria-current="location"] { color: var(--violet); text-decoration: underline; }
@@ -172,4 +173,12 @@ pre { overflow-x: auto; margin: .85rem 0; padding: .85rem 1rem; border: 1px soli
   .sidebar { position: static; max-height: none; }
   .page-toc { grid-row: 2; }
   .chapter h1 { overflow-wrap: anywhere; }
+}
+
+.workspace--no-sidebar { grid-template-areas: "document toc"; grid-template-columns: minmax(0, 1fr) 10rem; }
+.workspace--no-sidebar > .document { grid-area: document; }
+.workspace--no-sidebar > .page-toc { grid-area: toc; }
+
+@media (max-width: 38rem) {
+  .workspace--no-sidebar { grid-template-areas: "document" "toc"; grid-template-columns: minmax(0, 1fr); }
 }
