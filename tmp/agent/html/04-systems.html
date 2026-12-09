@@ -3,12 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>工程工具 · 工程化 · 兰台-AI智能体</title>
+  <title>HF SFTTrainer · 工程化 · 兰台-AI智能体</title>
+  <!-- site-icon -->
+  <link rel="icon" type="image/png" sizes="128x128" href="lantai-app-icon.png?v=7edc046255e9">
+  <!-- /site-icon -->
   <!-- course-assets -->
   <link rel="stylesheet" href="guanjie.css?v=shared-course-nav">
   <link rel="stylesheet" href="style.css?v=lantai-brand">
-  <script src="script.js?v=lantai-brand" defer></script>
+  <script src="script.js?v=2852484cfd36" defer></script>
   <!-- /course-assets -->
+  <link rel="stylesheet" href="chat-tools.css">
+  <link rel="stylesheet" href="systems-lessons.css">
+  <script src="systems-lessons.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">跳到正文</a>
@@ -16,7 +22,7 @@
 <header class="masthead">
   <div class="shell topbar">
     <a class="brand" href="index.html">
-      <img class="brand-icon" src="lantai-app-icon.png" alt="" width="32" height="32">
+      <img class="brand-icon" src="lantai-app-icon.png?v=7edc046255e9" alt="" width="32" height="32">
       <span>兰台-AI智能体</span>
     </a>
     <nav class="course-nav" aria-label="课程大分区">
@@ -29,52 +35,760 @@
   </div>
   <div class="shell">
     <nav class="method-nav" aria-label="二级导航" data-topic-selector data-topic-current="page" data-topic-scroll="lesson">
-      <a href="#engineering-tools" aria-current="page">工程工具</a>
+      <a href="#hf-sfttrainer" data-topic-group="llama-factory unsloth openrlhf hf-trl verl megatron-lm deepspeed vllm sglang llama-cpp ollama open-webui opencode openclaw hermes-agent" aria-current="page">工程工具</a>
       <a href="#engineering-problems">工程问题</a>
     </nav>
   </div>
 </header>
 <!-- /course-header -->
-<div class="shell workspace workspace--no-sidebar">
+<div class="shell workspace">
   <!-- course-sidebar -->
+  <aside class="sidebar" data-course-sidebar>
+    <nav aria-label="工程工具章节" data-topic-tree>
+      <p class="sidebar-title">工程工具</p>
+      <details class="tree" data-topic-branch open>
+        <summary><span class="tree-index">4.1.1</span> 制造工具</summary>
+        <div class="tree-children">
+          <a class="tree-link tree-active" href="#hf-sfttrainer" data-topic-group="llama-factory unsloth" aria-current="location"><span class="tree-index">4.1.1.1</span> SFT 辅助</a>
+          <a class="tree-link" href="#openrlhf" data-topic-group="hf-trl verl"><span class="tree-index">4.1.1.2</span> RLHF 辅助</a>
+          <a class="tree-link" href="#megatron-lm" data-topic-group="deepspeed"><span class="tree-index">4.1.1.3</span> 训练工程</a>
+        </div>
+      </details>
+      <a class="tree-link" href="#vllm" data-topic-group="sglang"><span class="tree-index">4.1.2</span> 服务工具</a>
+      <details class="tree" data-topic-branch>
+        <summary><span class="tree-index">4.1.3</span> 下游工具</summary>
+        <div class="tree-children">
+          <a class="tree-link" href="#llama-cpp" data-topic-group="ollama open-webui"><span class="tree-index">4.1.3.1</span> 聊天层</a>
+          <a class="tree-link" href="#opencode" data-topic-group="openclaw hermes-agent"><span class="tree-index">4.1.3.2</span> 智能体</a>
+        </div>
+      </details>
+    </nav>
+  </aside>
   <!-- /course-sidebar -->
   <main class="document" id="content">
     <!-- course-tabs -->
+    <nav class="badges" aria-label="SFT 辅助专题" data-topic-tabs>
+      <a href="#hf-sfttrainer" aria-current="true">HF SFTTrainer</a>
+      <a href="#llama-factory">LLaMA Factory</a>
+      <a href="#unsloth">Unsloth</a>
+    </nav>
+    <nav class="badges" aria-label="RLHF 辅助专题" data-topic-tabs hidden>
+      <a href="#openrlhf">OpenRLHF</a>
+      <a href="#hf-trl">HF TRL</a>
+      <a href="#verl">verl</a>
+    </nav>
+    <nav class="badges" aria-label="训练工程专题" data-topic-tabs hidden>
+      <a href="#megatron-lm">Megatron-LM</a>
+      <a href="#deepspeed">DeepSpeed</a>
+    </nav>
+    <nav class="badges" aria-label="服务工具专题" data-topic-tabs hidden>
+      <a href="#vllm">vLLM</a>
+      <a href="#sglang">SGLang</a>
+    </nav>
+    <nav class="badges" aria-label="聊天层专题" data-topic-tabs hidden>
+      <a href="#llama-cpp">llama.cpp</a>
+      <a href="#ollama">Ollama</a>
+      <a href="#open-webui">Open WebUI</a>
+    </nav>
+    <nav class="badges" aria-label="智能体专题" data-topic-tabs hidden>
+      <a href="#opencode">OpenCode</a>
+      <a href="#openclaw">OpenClaw</a>
+      <a href="#hermes-agent">Hermes Agent</a>
+    </nav>
     <!-- /course-tabs -->
-    <article id="engineering-tools" data-lesson aria-labelledby="engineering-tools-title">
-      <header class="chapter">
-        <p class="chapter-path">4.1 <span>工程化</span></p>
-        <h1 id="engineering-tools-title">工程工具</h1>
-        <p>微调实验、强化学习训练和推理服务各有不同的工作负载。选择工具前，先明确当前要解决的是模型微调、训练流程编排，还是部署后的请求处理。</p>
+    <article id="hf-sfttrainer" data-lesson aria-labelledby="hf-sfttrainer-title">
+      <header class="chapter" id="engineering-tools">
+        <p class="chapter-path">4.1.1.1 <span>制造工具 / SFT 辅助</span></p>
+        <h1 id="hf-sfttrainer-title">HF SFTTrainer</h1>
+        <p><code>SFTTrainer</code> 是 Hugging Face TRL 的监督微调接口。它把模型、示范样本、训练配置和可选的 LoRA 适配器连接起来。数据和训练流程可以在 Python 中逐项检查，适合需要自定义数据处理或评估逻辑的实验。</p>
       </header>
-      <figure class="flow"><figcaption>一种从训练到服务的组合</figcaption>
-        <ol>
-          <li><strong>微调实验</strong><span>LLaMA-Factory</span></li>
-          <li><strong>强化学习训练</strong><span>verl</span></li>
-          <li><strong>高并发推理</strong><span>vLLM</span></li>
-        </ol>
-      </figure>
       <section class="lesson-section" id="tools">
-        <h2>三个工具各解决什么问题</h2>
-        <section class="method problem-card">
-          <h3>LLaMA-Factory</h3>
-          <p>用统一入口组织 SFT、LoRA、QLoRA 和对齐训练实验，减少配置与切换方法的成本。</p>
-        </section>
-        <section class="method problem-card">
-          <h3>verl</h3>
-          <p>编排 RL 训练里的策略采样、奖励评估、参考策略计算与参数更新。具体流程按算法选择是否使用 Critic。</p>
-        </section>
-        <section class="method problem-card">
-          <h3>vLLM</h3>
-          <p>用分页方式管理 KV Cache，并通过连续批处理让不同进度的请求共享推理批次。</p>
-        </section>
+        <h2>从训练到使用</h2>
+        <p>SFT 从示范回答学习，偏好优化从回答之间的比较学习，在线强化学习根据当前策略生成的回答和评分更新模型。训练工程工具再解决这些流程如何分配到多张 GPU 的问题。</p>
+        <p id="tool-selection">以课程问答为例，先用示范让模型习得「简答并指向章节」的格式，再用留出问题比较微调前后的回答。选定产物后，可按后端要求加载基座与适配器，或合并后导出给聊天应用。</p>
       </section>
-      <section class="lesson-section" id="tool-selection">
-        <h2>按任务选择工具</h2>
-        <p>有一批高质量示范、希望验证微调效果时，可从 LLaMA-Factory 的 SFT 实验开始。需要让模型反复生成回答、评分并更新策略时，可用 verl 编排 RL 训练。模型部署后，可用 vLLM 处理并发请求，再结合实际负载检查延迟、吞吐和显存。</p>
+      <section class="lesson-section" id="sft-tools">
+        <h2>从一条示范到训练目标</h2>
+        <p>假设希望模型回答「作业在哪里提交」，一条训练样本可以用 <code>messages</code> 保存用户问题和理想的助手回答。聊天模板将角色和消息拼成模型能识别的 Token 序列。训练在参与损失的位置上比较模型预测与示范中的下一个 Token。</p>
+        <pre tabindex="0"><code>{"messages": [
+  {"role": "user", "content": "作业在哪里提交？"},
+  {"role": "assistant", "content": "在课程平台的作业栏提交。"}
+]}</code></pre>
+        <p>对话样本可用 <code>assistant_only_loss</code> 只训练助手部分，所用模板需要能标出助手的生成区间。运行前检查渲染后的角色边界、答案是否被截断，以及损失掩码是否确实覆盖预期回答。</p>
+        <p class="lesson-source"><a href="https://huggingface.co/docs/trl/sft_trainer">SFTTrainer 官方文档</a></p>
+      </section>
+      <section class="lesson-section" id="sfttrainer-run">
+        <h2>跑一次小规模实验</h2>
+        <ol class="chat-points">
+          <li>先固定基座版本，准备训练集和独立验证集。数据中有同一问题的改写时，将近似样本放在同一侧。</li>
+          <li>把数据交给 <code>SFTTrainer</code>，在 <code>SFTConfig</code> 中设置输出目录和序列长度。启用 LoRA 时传入相应的 <code>peft_config</code>。</li>
+          <li>先训练少量步，检查损失和有效 Token，再保存产物。使用 PEFT 时，记录适配器与之配套的基座版本。</li>
+          <li>对比基座与微调后的回答。除验证损失外，还要检查事实准确性、输出格式和模型对未见问题的表现。</li>
+        </ol>
+        <p>希望在 Python 中控制各步骤时，从这个训练器开始。希望同事按同一份配置重复实验时，可进一步看 LLaMA Factory。硬件先碰到显存瓶颈时，可在同样的配方上评估 Unsloth。</p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="03-inference.html#multi-agent"><small>上一节</small>Multi-agent</a>
+        <a href="#llama-factory"><small>下一节</small>LLaMA Factory</a>
+      </nav>
+    </article>
+    <article id="llama-factory" data-lesson aria-labelledby="llama-factory-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.1.1 <span>制造工具 / SFT 辅助</span></p>
+        <h1 id="llama-factory-title">LLaMA Factory</h1>
+        <p>LLaMA Factory 把模型选择、数据注册、模板和微调参数整理到同一套配置中。可以用 LlamaBoard 在网页里选择参数，也可用 YAML 和命令行重复运行。</p>
+      </header>
+      <section class="lesson-section" id="llama-factory-workflow">
+        <h2>从 LlamaBoard 跑通一次 LoRA</h2>
+        <p>安装好依赖后，运行 <code>llamafactory-cli webui</code>。在 LlamaBoard 中选择受支持的指令模型、与其匹配的模板和 SFT 阶段，再指定数据集、LoRA 和输出目录。自有数据一般先在 <code>dataset_info.json</code> 注册，说明文件位置和字段如何对应。可以在小样本上检查一轮，确认标签与数据格式都正确。</p>
+        <p class="lesson-source"><a href="https://github.com/hiyouga/LlamaFactory#fine-tuning-with-llama-board-gui-powered-by-gradio">LlamaBoard 官方入口</a> · <a href="https://github.com/hiyouga/LlamaFactory/tree/main/data">数据格式与示例</a></p>
+      </section>
+      <section class="lesson-section" id="llama-factory-reproduce">
+        <h2>让同一份配方可以重跑</h2>
+        <p>参考仓库的 LoRA 示例 YAML，写清楚基座、模板、训练数据和输出路径。以两种 LoRA 秩为例，可以让两份配置只改变 <code>lora_rank</code>，固定种子、学习率、训练数据和更新步数。分别设置输出目录，保留日志，最后用同一份留出数据评价两组输出。</p>
+        <pre tabindex="0"><code>llamafactory-cli train course-sft.yaml</code></pre>
+        <p>把配置与数据版本、基座版本和软件版本一起记录。若要把模型交给下游团队，说明交付的是 LoRA 适配器还是已经合并的权重，并用下游的聊天模板复验一遍典型问答。</p>
+        <p class="lesson-source"><a href="https://github.com/hiyouga/LlamaFactory/tree/main/examples/train_lora">官方 LoRA 配置示例</a></p>
+      </section>
+      <section class="lesson-section" id="llama-factory-selection">
+        <h2>适合哪类团队</h2>
+        <p>当团队的主要工作是用统一方式切换模型、数据和微调方法时，配置文件能直接用于复跑和审查。若实验要改造损失函数、批处理或回调，Python 中的 SFTTrainer 提供更直接的控制入口。两种方式都需要检查实际输入和最终产物。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#hf-sfttrainer"><small>上一节</small>HF SFTTrainer</a>
+        <a href="#unsloth"><small>下一节</small>Unsloth</a>
+      </nav>
+    </article>
+    <article id="unsloth" data-lesson aria-labelledby="unsloth-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.1.1 <span>制造工具 / SFT 辅助</span></p>
+        <h1 id="unsloth-title">Unsloth</h1>
+        <p>Unsloth 提供面向训练速度和显存的优化，可以用 Python 库和笔记本，也提供 Studio 图形入口。适合在有限的设备上完成一轮微调，再判断模型、序列长度和精度需要怎样取舍。</p>
+      </header>
+      <section class="lesson-section" id="unsloth-workflow">
+        <h2>在显存约束下做 SFT</h2>
+        <p>从一份与你的模型架构和硬件匹配的官方笔记本开始。加载基座和分词器后，添加 LoRA 适配器，将数据按原有聊天模板整理，再通过 SFT 训练器运行。LoRA 训练额外的低秩参数，QLoRA 还将冻结的基座以低比特形式加载。</p>
+        <p>例如，一组短问答已经在 SFTTrainer 中跑通，可以沿用同样的数据划分和目标输出，在 Unsloth 里试用低比特基座。先做短跑，记录稳定阶段的训练 Token 每秒、峰值显存和验证表现。要比较时，保证模型、序列长度、有效批大小与实际参与损失的样本尽量一致。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/training-tools/unsloth-training.png"><img src="assets/training-tools/unsloth-training.png" width="1760" height="1256" loading="lazy" alt="Unsloth Studio 训练面板，显示训练步数、损失、梯度范数和 GPU 显存用量"></a>
+          <figcaption>Unsloth Studio 训练监控。短跑时可在此查看训练进度、损失和显存用量。 <a href="https://unsloth.ai/docs/new/studio#observability">截图来源</a></figcaption>
+        </figure>
+        <p class="lesson-source"><a href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide">微调指南</a> · <a href="https://unsloth.ai/docs/get-started/unsloth-notebooks">官方笔记本</a></p>
+      </section>
+      <section class="lesson-section" id="unsloth-memory">
+        <h2>先定位显存花在哪里</h2>
+        <p>模型刚加载就超出显存时，先看权重精度和模型大小。长样本进入训练后才溢出时，重点看序列长度、批内长度差异和激活开销。梯度检查点用额外计算换激活内存，梯度累积则让较小的单步批量达到目标有效批大小。每次只改一个变量，就能辨认哪项改变带来了收益。</p>
+      </section>
+      <section class="lesson-section" id="unsloth-export">
+        <h2>选定产物并验证部署</h2>
+        <p>后端支持加载适配器时，可以保存 LoRA 并注明基座及版本。需要部署到其他运行时，可以按其支持的方式合并或导出。若目标是本地 GGUF 推理，在训练环境和运行时分别测同一组典型问题，检查转格式或量化是否影响输出。</p>
+        <p class="lesson-source"><a href="https://unsloth.ai/docs/basics/inference-and-deployment/saving-to-gguf">GGUF 导出</a> · <a href="#llama-cpp">课程中的本地推理</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#llama-factory"><small>上一节</small>LLaMA Factory</a>
+        <a href="#openrlhf"><small>下一节</small>OpenRLHF</a>
+      </nav>
+    </article>
+    <article id="openrlhf" data-lesson aria-labelledby="openrlhf-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.1.2 <span>制造工具 / RLHF 辅助</span></p>
+        <h1 id="openrlhf-title">OpenRLHF</h1>
+        <p>OpenRLHF 用 Ray 调度分布式后训练组件，用 vLLM 生成训练所需的回答。它适合观察和运行完整的在线强化学习流程，尤其是需要为采样、评分和策略更新安排 GPU 的实验。</p>
+      </header>
+      <section class="lesson-section" id="rlhf-tools">
+        <h2>看清采样与训练的分工</h2>
+        <ol class="chat-points">
+          <li><strong>采样。</strong> vLLM 根据当前策略生成回答，采样结果成为当前一轮训练数据。</li>
+          <li><strong>评分。</strong> 使用经典 PPO-RLHF 时，奖励模型给回答评分，参考策略提供约束策略变化所需的对数概率，Critic 给出价值估计。</li>
+          <li><strong>更新。</strong> 训练端根据奖励与优势更新策略，新的策略权重再同步到采样端。具体用到的角色随算法变化。</li>
+        </ol>
+        <p class="lesson-source"><a href="https://github.com/OpenRLHF/OpenRLHF">官方架构与训练示例</a></p>
+      </section>
+      <section class="lesson-section" id="openrlhf-run">
+        <h2>先跑通一轮 PPO</h2>
+        <p>以课程回答的偏好对为例，先有一个可用的 SFT 起点，再用「较好／较差」回答训练奖励模型。在线阶段另取一批提示，让策略针对这些提示生成新回答。按官方示例检查 Ray 能发现的 GPU、各角色实例数和模型路径，然后用很小的采样批次验证生成、打分与更新都能完成。</p>
+        <p>有时多个组件可以共用 GPU，有时适合分开部署。前者节省资源，后者方便在有容量时独立调整采样和训练的配额。可记录每轮生成、评分、更新和权重同步时间。若奖励上升而人工检查结果变差，回到留出的偏好与任务样本检查奖励定义。</p>
+      </section>
+      <section class="lesson-section" id="openrlhf-selection">
+        <h2>什么时候选 OpenRLHF</h2>
+        <p>希望沿一套现成示例复现 Ray、vLLM 和多角色 PPO 的端到端流程时，可以从 OpenRLHF 开始。只需要在 Python 中验证一种偏好损失或奖励函数时，TRL 更直接。主要目标是重组数据流和替换不同的训练后端时，可以对照 verl 的抽象。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#unsloth"><small>上一节</small>Unsloth</a>
+        <a href="#hf-trl"><small>下一节</small>HF TRL</a>
+      </nav>
+    </article>
+    <article id="hf-trl" data-lesson aria-labelledby="hf-trl-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.1.2 <span>制造工具 / RLHF 辅助</span></p>
+        <h1 id="hf-trl-title">HF TRL</h1>
+        <p>TRL 是 Hugging Face 的后训练库。前面的 SFTTrainer 就属于它。这里重点看 TRL 怎样把不同训练信号接进各自的 Python 训练器。</p>
+      </header>
+      <section class="lesson-section" id="trl-workflow">
+        <h2>从数据判断该用哪个训练器</h2>
+        <ul class="chat-points">
+          <li><strong>示范回答。</strong> 给定用户问题和一个理想回答，实现 SFT 时用 <code>SFTTrainer</code>。</li>
+          <li><strong>回答偏好对。</strong> 数据包含同一问题的较好回答和较差回答。用 <code>RewardTrainer</code> 学习评分器，或用 <code>DPOTrainer</code> 直接优化策略对这组回答的相对偏好。</li>
+          <li><strong>在线采样与打分。</strong> 数据可从提示开始，由当前策略生成候选，再用奖励模型或可验证函数评分。例如 <code>GRPOTrainer</code> 用每条提示下的一组候选构造组内相对优势。</li>
+        </ul>
+        <p class="lesson-source"><a href="https://huggingface.co/docs/trl/index">训练器总览</a> · <a href="https://huggingface.co/docs/trl/dataset_formats">数据格式</a></p>
+      </section>
+      <section class="lesson-section" id="trl-preference-example">
+        <h2>把偏好对和评分规则用于实验</h2>
+        <p>假设同一个课程问题有两份回答，其中一份引用正确而另一份引用了不存在的章节。可以先准备 <code>prompt</code>、<code>chosen</code>、<code>rejected</code> 三列，用 DPO 跑小规模偏好优化。若你已整理好可机械判定的答案，可改做在线实验，让模型生成多个候选，再用函数判分。两次实验都保留同一组未参与训练的问题。</p>
+        <p>做 DPO 时可检查策略偏好是否提高，同时看正确答案的绝对概率和人工样例。做在线训练时，可同时看奖励分布、组内得分差异和验证集正确率。若一组候选总是同分，先检查评分规则能否区分候选，再考虑加大训练规模。</p>
+        <p class="lesson-source"><a href="https://huggingface.co/docs/trl/dpo_trainer">DPO 文档</a> · <a href="https://huggingface.co/docs/trl/grpo_trainer">GRPO 文档</a></p>
+      </section>
+      <section class="lesson-section" id="trl-selection">
+        <h2>从算法验证到分布式训练</h2>
+        <p>用 TRL 可以在一份脚本里对照数据、训练器和奖励函数。确认算法和指标后，再根据采样吞吐、通信或显存瓶颈选择并行配置。若主要工作变成组合多个异构后端或调度不同角色的 GPU，便可参考 OpenRLHF 或 verl 的做法。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#openrlhf"><small>上一节</small>OpenRLHF</a>
+        <a href="#verl"><small>下一节</small>verl</a>
+      </nav>
+    </article>
+    <article id="verl" data-lesson aria-labelledby="verl-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.1.2 <span>制造工具 / RLHF 辅助</span></p>
+        <h1 id="verl-title">verl</h1>
+        <p>verl 是基于 HybridFlow 思路的强化后训练框架。它把算法中的数据流和执行这些步骤的后端分开，使采样、奖励和更新可以映射到不同的并行实现与 GPU 资源。</p>
+      </header>
+      <section class="lesson-section" id="verl-workflow">
+        <h2>把训练步骤映射到硬件</h2>
+        <p>在一次迭代中，提示先送到 rollout 生成回答，再计算奖励和优势，最终形成训练更新所需的批次。像 FSDP 或 Megatron 这样的训练后端负责参数更新，vLLM 或 SGLang 可用于生成。选定方案后，还要决定角色是在同一组卡上分时运行，还是使用各自的资源池。</p>
+        <p class="lesson-source"><a href="https://verl.readthedocs.io/en/latest/">verl 文档与 HybridFlow 入口</a></p>
+      </section>
+      <section class="lesson-section" id="verl-reward-example">
+        <h2>跑通一个可验证奖励的任务</h2>
+        <ol class="chat-points">
+          <li>从官方数学任务示例起步，准备题目和标准答案，先在训练外测试判分函数。用正确答案、等价写法、空回答和格式错误分别测一次。</li>
+          <li>选定训练和采样后端，以小批量确认每个提示能生成多条候选，且奖励确实对应各自的答案。</li>
+          <li>检查训练步是否完成、权重是否更新，再用留出题目检查准确率。看起来更像标准格式的答案也要核对其实际正确性。</li>
+        </ol>
+        <p class="lesson-source"><a href="https://verl.readthedocs.io/en/latest/">奖励函数、数据准备和示例</a></p>
+      </section>
+      <section class="lesson-section" id="verl-bottlenecks">
+        <h2>怎样辨认慢的是哪一步</h2>
+        <p>分开记录每轮生成、评分、更新和同步用时。若长回答拉慢采样，可先看生成长度分布和采样端的批处理。若训练端等待或卡间通信时间过长，再看角色放置、并行度和权重同步。固定模型与奖励逻辑后逐项改配置，这样吞吐差异才有可解释的原因。</p>
+        <p>与 OpenRLHF 相比，两者都能完成采样和更新闭环。OpenRLHF 的现成 Ray 与 vLLM 多角色示例便于先复现实验，verl 的模块化后端与资源映射更适合对照不同的编排方案。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#hf-trl"><small>上一节</small>HF TRL</a>
+        <a href="#megatron-lm"><small>下一节</small>Megatron-LM</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="megatron-lm" data-lesson aria-labelledby="megatron-lm-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.1.3 <span>制造工具 / 训练工程</span></p>
+        <h1 id="megatron-lm-title">Megatron-LM</h1>
+        <p>把大模型的一次训练迭代分给多张 GPU。NVIDIA 的 Megatron-LM 项目提供训练实现，Megatron Core 提供 Transformer 组件、并行计算和分布式优化器等底层能力。</p>
+      </header>
+      <figure class="flow systems-flow">
+        <figcaption>从更新权重到提供回答</figcaption>
+        <ol>
+          <li><strong>训练与更新</strong><span>Megatron-LM 或 DeepSpeed 运行训练，产出检查点。</span></li>
+          <li><strong>整理模型权重</strong><span>按推理引擎支持的格式整理权重、配置与分词器。</span></li>
+          <li><strong>上线与生成</strong><span>vLLM 或 SGLang 加载模型，向客户端提供推理 API。</span></li>
+        </ol>
+      </figure>
+      <section class="lesson-section" id="megatron-memory">
+        <h2>70B 模型训练时，显存花在哪</h2>
+        <p>70B 表示 700 亿个参数。只存 BF16 权重时，每个参数 2 字节，合计约 <strong>140 GB</strong>。若做全参数训练，假设还保存 BF16 梯度、FP32 主权重，以及 Adam 的两组 FP32 矩估计，同样的模型需要约 <strong>1,120 GB</strong> 的训练状态。</p>
+        <figure class="systems-figure">
+          <figcaption>70B 模型的训练状态显存账本</figcaption>
+          <div class="systems-stack" aria-hidden="true">
+            <span class="sys-violet">140</span><span class="sys-teal">140</span><span class="sys-amber">280</span><span class="sys-blue">560 GB</span>
+          </div>
+          <dl class="systems-key">
+            <div class="sys-violet"><dt>BF16 权重</dt><dd>2 B/参数 · 140 GB</dd></div>
+            <div class="sys-teal"><dt>BF16 梯度</dt><dd>2 B/参数 · 140 GB</dd></div>
+            <div class="sys-amber"><dt>FP32 主权重</dt><dd>4 B/参数 · 280 GB</dd></div>
+            <div class="sys-blue"><dt>Adam 两组矩估计</dt><dd>8 B/参数 · 560 GB</dd></div>
+          </dl>
+          <p class="systems-note">按十进制 GB 估算。实际峰值还取决于激活值、通信缓冲与临时空间，以及框架使用的精度和优化器实现。</p>
+        </figure>
+        <p>一次训练迭代还要保留反向传播所需的中间结果。序列变长时，即使参数量固定，激活值也可能成为显存瓶颈。并行方案取决于占满显存的是层内计算、模型深度、长序列还是重复的训练状态。</p>
+      </section>
+      <section class="lesson-section" id="megatron-parallelism">
+        <h2>五种并行分别切在哪里</h2>
+        <dl class="systems-grid systems-terms">
+          <div><dt>TP <span>张量并行</span></dt><dd>切同一层的矩阵。两张 GPU 可以各算一部分投影，在需要的位置汇合结果。层内通信频繁，通常安排在高速互联的 GPU 组内。</dd></div>
+          <div><dt>PP <span>流水线并行</span></dt><dd>按层划分阶段，例如前 16 层和后 16 层。微批依次流过各阶段，前向传激活、反向传梯度，调度决定流水线有多少空闲时间。</dd></div>
+          <div><dt>DP <span>数据并行</span></dt><dd>不同副本处理不同样本，在对应参数分片之间同步梯度。增加 DP 提高可处理的数据量，也会影响全局批大小。</dd></div>
+          <div><dt>CP <span>上下文并行</span></dt><dd>沿序列维度分配 Token，缓解长上下文的激活压力。注意力仍须取得其他分片所需的 K、V 信息。</dd></div>
+          <div><dt>EP <span>专家并行</span></dt><dd>把 MoE 的不同专家放到不同 GPU。路由器选择专家，运行时把 Token 发往对应设备，再收回输出。</dd></div>
+        </dl>
+        <figure class="systems-figure">
+          <figcaption>8 张 GPU 怎样装下两个模型副本</figcaption>
+          <div class="systems-replicas">
+            <div><strong>副本 A · 微批 A</strong><div class="systems-stages"><div class="sys-violet">第 1–16 层<br><b>GPU 0 + 1</b></div><span aria-hidden="true">→</span><div class="sys-teal">第 17–32 层<br><b>GPU 2 + 3</b></div></div></div>
+            <div><strong>副本 B · 微批 B</strong><div class="systems-stages"><div class="sys-violet">第 1–16 层<br><b>GPU 4 + 5</b></div><span aria-hidden="true">→</span><div class="sys-teal">第 17–32 层<br><b>GPU 6 + 7</b></div></div></div>
+          </div>
+          <p class="systems-note">每框是一个流水线阶段（PP），框内两卡合算一层（TP）。两个副本（DP）处理不同数据，例如 GPU 0 与 GPU 4 在对应分片之间同步梯度。</p>
+        </figure>
+        <p class="lesson-source"><a href="https://docs.nvidia.com/megatron/parallelism-guide">Megatron Core 并行策略</a> · <a href="https://github.com/NVIDIA/Megatron-LM">Megatron-LM 官方仓库</a></p>
+      </section>
+      <section class="lesson-section" id="megatron-workflow">
+        <h2>试着配一组 GPU</h2>
+        <div class="systems-figure" data-gpu-calculator>
+          <div class="systems-controls">
+            <label for="systems-tp">TP · 张量<select id="systems-tp"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+            <label for="systems-pp">PP · 流水线<select id="systems-pp"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+            <label for="systems-cp">CP · 上下文<select id="systems-cp"><option selected>1</option><option>2</option><option>4</option><option>8</option></select></label>
+            <label for="systems-dp">DP · 数据<select id="systems-dp"><option>1</option><option selected>2</option><option>4</option><option>8</option><option>16</option></select></label>
+          </div>
+          <output class="systems-result" for="systems-tp systems-pp systems-cp systems-dp">2 × 2 × 1 × 2 = 8 张 GPU，每个副本占 4 张。</output>
+          <p class="systems-note">适用于这里的 Dense 模型布局。部署时还要核对模型维度、流水线分层、批大小和 GPU 互联。</p>
+        </div>
+        <p>把 TP=2 改成 TP=4，同时把 DP=2 改成 DP=1，总数仍是 8 张卡。现在八张卡组成一个副本，单层由更多 GPU 合算。做同条件对照时，固定模型、序列长度和全局批大小，比较每秒训练 Token 数、峰值显存和单步耗时，再试一次从检查点恢复。</p>
+        <p class="lesson-source"><a href="https://chatgpt.com/share/6b198764-998c-83ed-82a3-fc13137b0377">延伸阅读：vLLM 与 Megatron-LM</a> · <a href="https://chatgpt.com/share/6b19867c-d898-83ea-b902-c89a7de694c7">从微调到模型使用</a></p>
+      </section>
+      <section class="lesson-section" id="megatron-run">
+        <h2>把并行布局写进训练配方</h2>
+        <p>从仓库中匹配模型架构的官方训练示例起步。使用 PyTorch 分布式启动器时，按节点配置进程数、节点编号与 rendezvous 地址，再把已经验证的 TP、PP、CP 数值填到训练配方。数据并行度随总进程数和其他并行维度确定。启动之前，也要明确模型配置、分词器、训练数据和检查点位置。</p>
+        <p>先让短作业完成一次前向、反向和保存。若单层张量放不下，优先检查 TP。若某个流水线阶段明显更慢，查它承担的层数、算子和微批调度。若通信成为瓶颈，查 TP 组是否跨过低带宽连接。确定瓶颈后，再决定是否增加卡数。</p>
+        <p class="lesson-source"><a href="https://github.com/NVIDIA/Megatron-LM/tree/main/examples">官方训练示例</a> · <a href="https://docs.nvidia.com/megatron/parallelism-guide">训练启动及并行参数</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#verl"><small>上一节</small>verl</a>
+        <a href="#deepspeed"><small>下一节</small>DeepSpeed</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="deepspeed" data-lesson aria-labelledby="deepspeed-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.1.3 <span>制造工具 / 训练工程</span></p>
+        <h1 id="deepspeed-title">DeepSpeed</h1>
+        <p>把重复的训练状态分摊给数据并行组中的 GPU。DeepSpeed 可接入 PyTorch 训练循环，ZeRO 按阶段分片优化器状态、梯度和参数。</p>
+      </header>
+      <section class="lesson-section" id="deepspeed-zero">
+        <h2>四张卡上，ZeRO 让哪些数据只存一份</h2>
+        <p>普通数据并行会让每张卡保存完整的模型训练状态。设数据并行组有 4 张 GPU，ZeRO 把选定的状态切成四份，各卡长期持有自己的分片。</p>
+        <figure class="systems-figure">
+          <figcaption>分片阶段与每卡的理想化显存</figcaption>
+          <table class="systems-table systems-zero-table">
+            <thead><tr><th scope="col">方案</th><th scope="col">Adam<br>状态*</th><th scope="col">梯度</th><th scope="col">参数</th><th scope="col">GB/卡</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">DDP</th><td>完整</td><td>完整</td><td>完整</td><td>112</td></tr>
+              <tr><th scope="row">ZeRO-1</th><td class="sys-teal">¼</td><td>完整</td><td>完整</td><td>49</td></tr>
+              <tr><th scope="row">ZeRO-2</th><td class="sys-teal">¼</td><td class="sys-teal">¼</td><td>完整</td><td>38.5</td></tr>
+              <tr><th scope="row">ZeRO-3</th><td class="sys-teal">¼</td><td class="sys-teal">¼</td><td class="sys-teal">¼</td><td>28</td></tr>
+            </tbody>
+          </table>
+          <p class="systems-note">以 7B 模型计算。每份完整训练状态含 14 GB BF16 参数、14 GB BF16 梯度、84 GB 优化器相关状态。* 最后一项含 FP32 主权重和 Adam 的两组矩估计。上表只算理想化持有量，运行峰值还要计入激活值、临时参数聚合和各类缓冲。</p>
+        </figure>
+        <p>例如 ZeRO-2 每卡长期持有 84 ÷ 4 = 21 GB 优化器相关状态、14 ÷ 4 = 3.5 GB 梯度和 14 GB 参数。再升到 ZeRO-3 可以继续分片参数。前向和反向需要某组参数时，各卡先通过 All-Gather 拼出计算所需的参数，再按调度释放或保留临时副本。</p>
+        <p class="lesson-source"><a href="https://deepspeed.readthedocs.io/en/latest/zero3.html">DeepSpeed ZeRO 文档</a> · <a href="https://arxiv.org/abs/1910.02054">ZeRO 论文</a></p>
+      </section>
+      <section class="lesson-section" id="deepspeed-megatron">
+        <h2>先定位显存瓶颈，再决定怎么分</h2>
+        <dl class="systems-grid systems-terms">
+          <div><dt>参数放得下，训练状态放不下</dt><dd>测 ZeRO-2 的峰值显存和单步时间。如果优化器状态已经是主要开销，也可先对比 ZeRO-1。</dd></div>
+          <div><dt>参数副本也放不下</dt><dd>测 ZeRO-3 的参数聚合与通信，按需评估 CPU 或 NVMe 卸载。卸载可以腾出显存，也可能将瓶颈移到传输或存储。</dd></div>
+          <div><dt>单层或激活值成为瓶颈</dt><dd>单层太大可考察 TP，长序列激活压力可考察 CP 或激活重计算。激活重计算用额外计算换取更少的激活存储。</dd></div>
+        </dl>
+        <p>模型并行和状态分片可以配合。以 Megatron 图里的副本 A、B 为例，TP 和 PP 决定各卡负责的层和矩阵分片，ZeRO 再沿对应副本的数据并行组切训练状态。实际组合取决于训练栈的集成支持。Megatron-Turing NLG 530B 是两套软件协作的实例，论文记录了 Megatron 张量切分与 DeepSpeed 的流水线、数据并行的组合。</p>
+        <p class="lesson-source"><a href="https://www.deepspeed.ai/training/">DeepSpeed 训练概览</a> · <a href="https://arxiv.org/abs/2201.11990">MT-NLG 530B 论文</a></p>
+      </section>
+      <section class="lesson-section" id="deepspeed-run">
+        <h2>在现有训练器里试一次 ZeRO</h2>
+        <p>在支持 DeepSpeed 的训练器中填写配置路径。例如，Hugging Face Trainer 可以在训练参数中指定 <code>deepspeed</code> 配置文件。下例展示其中选择 ZeRO 阶段的字段，批量、精度和优化器仍按训练配方配置。</p>
+        <pre tabindex="0"><code>{
+  "zero_optimization": {
+    "stage": 2
+  }
+}</code></pre>
+        <p>用同一小份数据和固定的全局批大小，测量当前配置的峰值显存与每步时间。若仍需要释放参数副本的空间，再测 ZeRO-3。开始长作业前，验证训练检查点能够恢复，并确认可单独导出下游推理需要的权重。</p>
+        <p class="lesson-source"><a href="https://deepspeed.readthedocs.io/en/latest/zero3.html">ZeRO 配置与检查点参考</a> · <a href="https://huggingface.co/docs/transformers/deepspeed">Transformers 集成</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#megatron-lm"><small>上一节</small>Megatron-LM</a>
+        <a href="#vllm"><small>下一节</small>vLLM</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="vllm" data-lesson aria-labelledby="vllm-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.2 <span>服务工具</span></p>
+        <h1 id="vllm-title">vLLM</h1>
+        <p>让长短不同的请求共享 GPU。vLLM 源于 UC Berkeley 的研究项目，可以把受支持的模型部署为兼容 OpenAI 的 API，供聊天界面或智能体调用。</p>
+      </header>
+      <section class="lesson-section" id="vllm-scheduling">
+        <h2>PagedAttention 如何给变长的请求分显存</h2>
+        <p>在 <strong>预填充（prefill）</strong>阶段，引擎处理输入提示词并计算 KV Cache。在 <strong>解码（decode）</strong>阶段，模型逐步生成输出，新 Token 只需计算自身的 K、V，然后在注意力计算时读取老 Token 留下的 K、V。并发越高，同时驻留的缓存越多。</p>
+        <figure class="systems-figure">
+          <figcaption>同样使用四个块，两种分配方式</figcaption>
+          <div class="systems-block-example">
+            <div><strong>按最大长度连续预留</strong><div class="systems-blocks">
+              <span class="sys-violet">A₀</span><span class="sys-violet">A₁</span><span class="sys-free">预留</span><span class="sys-free">预留</span>
+              <span class="sys-teal">B₀</span><span class="sys-teal">B₁</span><span class="sys-free">预留</span><span class="sys-free">预留</span>
+            </div></div>
+            <div><strong>按需从共享块池分配</strong><div class="systems-blocks">
+              <span class="sys-violet">A₀</span><span class="sys-teal">B₀</span><span class="sys-free">空闲</span><span class="sys-violet">A₁</span>
+              <span class="sys-free">空闲</span><span class="sys-teal">B₁</span><span class="sys-free">空闲</span><span class="sys-free">空闲</span>
+            </div></div>
+          </div>
+          <p class="systems-note">每格代表一个固定大小的物理块。下排从左到右编号为 0–7，A 的块表是 [0, 3]，B 是 [1, 5]。空闲块可以给后续请求使用。</p>
+        </figure>
+        <p>块表把每个请求的逻辑顺序映射到显存中的物理块。A 新增一个块时，只要找到可用的物理块并把编号记入块表。最后一个块可能未填满，但引擎无需为每个请求提前占用完整的最大上下文空间。vLLM 的自动前缀缓存还可以按块复用重复输入的 KV。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/2309.06180">vLLM 与 PagedAttention 论文</a> · <a href="https://docs.vllm.ai/en/latest/design/prefix_caching/">vLLM 自动前缀缓存</a></p>
+      </section>
+      <section class="lesson-section" id="vllm-batching">
+        <h2>连续批处理让新请求提早加入</h2>
+        <p>假设 GPU 同时处理两个请求。A 用两步结束，B 需要四步，C 在第 3 步之前到达。固定批次要等 B 完成再接 C。连续批处理允许调度器在下一轮利用 A 腾出的容量接入 C。</p>
+        <figure class="systems-figure">
+          <figcaption>请求 A、B、C 的调度时间轴</figcaption>
+          <table class="systems-table systems-timeline">
+            <thead><tr><th scope="col">调度方式</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">固定批次</th><td>A+B</td><td>A+B</td><td class="sys-amber">B</td><td class="sys-amber">B</td><td class="sys-teal">C</td><td class="sys-teal">C</td></tr>
+              <tr><th scope="row">连续批处理</th><td>A+B</td><td>A+B</td><td class="sys-teal">B+C</td><td class="sys-teal">B+C</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+          <p class="systems-note">每列是一轮调度的示意。实际轮次的耗时随预填充、解码、批大小与硬件变化。</p>
+        </figure>
+        <p>长提示词可能占用大量计算，让正在解码的请求等得更久。分块预填充（chunked prefill）把长提示词分成几段，调度器可以把一部分预填充计算与解码放进同一轮。评估时同时看首 Token 延迟和生成期间的速度。</p>
+        <p class="lesson-source"><a href="https://docs.vllm.ai/en/latest/configuration/optimization/">vLLM 调度与优化文档</a></p>
+      </section>
+      <section class="lesson-section" id="vllm-serving">
+        <h2>启动模型并发出第一条请求</h2>
+        <p>在已安装 vLLM、有兼容 GPU 的环境里，先用一个小模型测试 API。生产流量的并发与长度要在单独的压测中复现。</p>
+        <pre><code>vllm serve Qwen/Qwen2.5-1.5B-Instruct --host 127.0.0.1 --port 8000</code></pre>
+        <p>服务就绪后，在另一个终端发送一条聊天请求。换成微调模型时，先核对权重格式、分词器和聊天模板。</p>
+        <pre><code>curl http://127.0.0.1:8000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"Qwen/Qwen2.5-1.5B-Instruct","messages":[{"role":"user","content":"用一句话解释 KV Cache"}],"max_tokens":64}'</code></pre>
+        <p class="lesson-source"><a href="https://docs.vllm.ai/en/latest/getting_started/quickstart/">vLLM 快速开始</a> · <a href="#memory">本课程的 KV Cache 显存估算</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#deepspeed"><small>上一节</small>DeepSpeed</a>
+        <a href="#sglang"><small>下一节</small>SGLang</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="sglang" data-lesson aria-labelledby="sglang-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.2 <span>服务工具</span></p>
+        <h1 id="sglang-title">SGLang</h1>
+        <p>让多轮对话和工具调用复用已算过的提示词。SGLang 为语言模型和多模态模型提供推理服务，RadixAttention 复用共享前缀，结构化解码约束模型输出。</p>
+      </header>
+      <section class="lesson-section" id="sglang-prefix">
+        <h2>沿前缀树查找可复用的 KV Cache</h2>
+        <p>想象客服助手的许多请求都带有相同的系统提示与工具定义，其中一部分还共享同一段订单对话。RadixAttention 用基数树索引已缓存的 Token 序列，把公共前缀合并成同一条路径。树的边可以表示一段连续的 Token，分支表示输入从此处分开。</p>
+        <figure class="systems-figure" data-prefix-demo>
+          <figcaption>切换请求，观察前缀命中在哪处分叉</figcaption>
+          <div class="systems-prefix-controls">
+            <label><input type="radio" name="systems-prefix" value="order" checked> 续问订单</label>
+            <label><input type="radio" name="systems-prefix" value="policy"> 查询退货</label>
+            <label><input type="radio" name="systems-prefix" value="fresh"> 更换系统提示</label>
+          </div>
+          <ul class="systems-trie">
+            <li><span class="systems-node is-hit" data-prefix-node="root">系统提示 + 工具定义 <small>命中</small></span>
+              <ul>
+                <li><span class="systems-node is-hit" data-prefix-node="order">订单对话 <small>命中</small></span></li>
+                <li><span class="systems-node" data-prefix-node="policy">退货政策 <small></small></span></li>
+              </ul>
+            </li>
+          </ul>
+          <p class="systems-result" role="status">复用系统提示、工具定义和订单对话的 KV，只需预填充新增的订单追问。</p>
+          <p class="systems-note">节点代表简化后的 Token 片段。实际复用取决于从开头匹配的 Token、缓存状态与运行配置。</p>
+        </figure>
+        <p>共享前缀命中后，只需对后续输入执行新的预填充。位置也很重要：如果在系统提示开头插入不同的时间戳，后面即便出现一样的工具定义，仍不能直跳到该位置复用 KV。收益取决于真实请求有多少完全相同的前缀，以及这些前缀是否还留在缓存里。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/2312.07104">SGLang 论文</a> · <a href="https://docs.sglang.io/">SGLang 官方文档</a></p>
+      </section>
+      <section class="lesson-section" id="sglang-structured">
+        <h2>用 JSON Schema 约束输出形状</h2>
+        <p>如果下游程序需要把客服请求分流，可让模型输出一个包含 <code>route</code> 的 JSON 对象，并把这个字段限制为 <code>order</code> 或 <code>return</code>。约束解码在生成时限制可选 Token，让结果满足配置支持的结构约束。分类是否正确仍需拿标注样本验证。</p>
+        <figure class="flow">
+          <figcaption>从结构约束到业务分流</figcaption>
+          <ol>
+            <li><strong>给出 Schema</strong><span>要求有 route 字段，值为 order 或 return。</span></li>
+            <li><strong>约束生成过程</strong><span>按 JSON 结构和枚举筛选可生成的 Token。</span></li>
+            <li><strong>解析并执行业务逻辑</strong><span>读取 {"route":"return"}，分派到退货流程。</span></li>
+          </ol>
+        </figure>
+        <p class="lesson-source"><a href="https://docs.sglang.io/docs/advanced_features/structured_outputs">SGLang 结构化输出文档</a></p>
+      </section>
+      <section class="lesson-section" id="sglang-serving">
+        <h2>用同一个模型比较两种引擎</h2>
+        <p>在已安装 SGLang 的兼容 GPU 环境里，用另一个端口启动与 vLLM 示例相同的模型。上一节的请求可把端口改为 <code>30000</code> 后重用。</p>
+        <pre><code>python -m sglang.launch_server \
+  --model-path Qwen/Qwen2.5-1.5B-Instruct --host 127.0.0.1 --port 30000</code></pre>
+        <p>单独压测每个引擎，固定模型权重、精度、GPU、采样设置和请求到达速率。分别使用前缀高度重复和前缀各异的请求集，保持输入、输出长度分布相近。比较前先约定用于报告的数据。</p>
+        <dl class="systems-grid systems-terms">
+          <div><dt>TTFT <span>首 Token 延迟</span></dt><dd>从提交请求到收到首个 Token。固定并发后比较冷、热缓存下的 P50 与 P95。</dd></div>
+          <div><dt>TPOT <span>输出 Token 平均耗时</span></dt><dd>可用首个到最后一个 Token 之间的耗时除以后续输出 Token 数量，观察流式回复是否顺畅。</dd></div>
+          <div><dt>吞吐与尾延迟</dt><dd>同时看总输出 Token/s 和请求完成时间的 P95。高吞吐负载可能伴随较长的排队时间。</dd></div>
+        </dl>
+        <p>在线强化后训练也会用到这个分工。以 <a href="#verl">verl</a> 的配置为例，vLLM 或 SGLang 负责生成 rollout，训练后端负责参数更新。训练系统在需要时将更新后的权重同步给采样引擎，再用新策略生成下一批回答。</p>
+        <p class="lesson-source"><a href="https://docs.sglang.io/">SGLang 快速开始与部署文档</a> · <a href="https://verl.readthedocs.io/en/latest/">verl 文档</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#vllm"><small>上一节</small>vLLM</a>
+        <a href="#llama-cpp"><small>下一节</small>llama.cpp</a>
+      </nav>
+    </article>
+    <article id="llama-cpp" data-lesson aria-labelledby="llama-cpp-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.3.1 <span>下游工具 / 聊天层</span></p>
+        <h1 id="llama-cpp-title">llama.cpp</h1>
+        <p>llama.cpp 是用 C/C++ 实现的推理引擎。给它一个兼容的 GGUF 模型文件，它可以在本机生成回答，也可以同时提供浏览器聊天和供其他应用调用的 HTTP API。</p>
+      </header>
+      <section class="lesson-section" id="chat-tools">
+        <h2>从模型文件到聊天接口</h2>
+        <p id="downstream-tools">聊天层可以拆成三个职责：存放模型权重、执行推理、呈现对话。一套应用可以同时承担后两项，几个软件也可以通过 API 分工。</p>
+        <ul class="chat-points">
+          <li><strong>Llama</strong> 可以指 Meta 的模型家族，例如 Llama 3.2。模型决定生成能力，并随对应的模型许可证发布。</li>
+          <li><strong>llama.cpp</strong> 执行模型推理，支持 Llama、Qwen 等受支持的模型架构。</li>
+          <li><strong>Llama Chat</strong> 是 llama.cpp 自带的网页界面。项目团队和 Hugging Face 还提供 <strong>Llama 桌面应用</strong>，从系统菜单打开聊天、管理模型并使用本地 API。</li>
+        </ul>
+        <p class="lesson-source"><a href="https://ai.meta.com/resources/models-and-libraries/llama-downloads/">Meta 模型资料</a> · <a href="https://github.com/ggml-org/llama.cpp">llama.cpp 官方仓库</a> · <a href="https://llama.app/">Llama 桌面应用</a></p>
+      </section>
+      <section class="lesson-section" id="llama-cpp-gguf">
+        <h2>GGUF、量化与上下文</h2>
+        <p>GGUF 是推理用的文件格式，通常一起存放模型张量和架构、分词等元数据。文件名中的 <code>Q4_K_M</code> 是量化方案标记。对同一个模型，低比特版本通常占用更少的磁盘和权重内存，回答质量和运行速度还取决于量化方案与硬件。</p>
+        <p>运行时还要为 KV Cache 和计算缓冲区留出空间。即使模型文件能装进内存，较长的上下文或较高的并发也会推高开销。新手可以先用小模型和短上下文跑通对话，再按实际任务逐项增加长度和并发。</p>
+        <p class="lesson-source"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md">量化文档</a> · <a href="#memory">本课程的 KV Cache 估算</a></p>
+      </section>
+      <section class="lesson-section" id="llama-cpp-local">
+        <h2>在终端和浏览器里试跑</h2>
+        <p>安装提供 <code>llama</code> 命令的版本后，把下例中的 <code>./model.gguf</code> 换成实际文件路径。先在终端试聊，退出后再启动服务。示例显式指定了本机端口 <code>8080</code>。</p>
+        <pre tabindex="0"><code>llama cli -m ./model.gguf
+
+llama serve -m ./model.gguf -c 4096 \
+  --host 127.0.0.1 --port 8080</code></pre>
+        <p>在同一台机器的浏览器打开 <code>http://127.0.0.1:8080</code> 即可进入 Llama Chat。试着输入「用一句话解释模型量化」。程序接入时可先请求 <code>/v1/models</code> 确认模型 ID，再将同一条问题发送到 <code>/v1/chat/completions</code>。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/chat-tools/llama-chat.png"><img src="assets/chat-tools/llama-chat.png" width="2784" height="1916" loading="lazy" alt="Llama Chat 新建对话界面，左侧是历史会话，输入框旁选中了 Qwen 模型"></a>
+          <figcaption>在 Llama Chat 的输入框旁可以确认当前模型，左侧可以切回历史会话。 <a href="https://github.com/ggml-org/llama.cpp#quick-start">截图来源</a></figcaption>
+        </figure>
+        <p class="lesson-source"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">服务器参数与 API</a></p>
+      </section>
+      <section class="lesson-section" id="llama-cpp-debug">
+        <h2>微调模型接入时先核对什么</h2>
+        <p>把训练结果导出后，先用 CLI 确认文件能加载。若能生成，但输出不断重复角色标记或像续写原文，优先核对基座版本、分词器和聊天模板。若终端结果正常，接入网页后才出现差异，再对照两边实际发送的消息、系统提示和采样参数。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#sglang"><small>上一节</small>SGLang</a>
+        <a href="#ollama"><small>下一节</small>Ollama</a>
+      </nav>
+    </article>
+    <article id="ollama" data-lesson aria-labelledby="ollama-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.3.1 <span>下游工具 / 聊天层</span></p>
+        <h1 id="ollama-title">Ollama</h1>
+        <p>Ollama 将模型下载、运行和本地 API 放在同一套工具中。可以在官方桌面 App 里聊天，在终端管理模型，也可以让 Open WebUI 或自己的程序调用同一个本地服务。</p>
+      </header>
+      <section class="lesson-section" id="ollama-desktop">
+        <h2>桌面 App 怎么用</h2>
+        <p>打开 Ollama 桌面 App 后，先选定模型，等待所选本地模型下载完成，再从底部输入框发消息。也可以拖入文本或 PDF 做摘要。图片问答需要选用支持图像输入的模型。处理较长文件时，上下文长度设置会影响一次能提供多少内容，也会改变运行时内存用量。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/chat-tools/ollama-desktop.png"><img src="assets/chat-tools/ollama-desktop.png" width="1616" height="1175" loading="lazy" alt="Ollama 桌面应用的消息输入框，右下角的模型选择器显示 Gemma 3"></a>
+          <figcaption>Ollama 官方桌面 App。发消息前先确认模型选择，尤其是同时使用本地和云端模型时。 <a href="https://ollama.com/blog/new-app">截图来源</a></figcaption>
+        </figure>
+        <p>以本地运行的模型为例，下载完成后，纯文本推理可以离线进行。选择云端模型时，推理会在远程服务执行。判断数据会发往哪里，要看具体选中的模型和启用的功能。</p>
+        <p class="lesson-source"><a href="https://ollama.com/blog/new-app">桌面 App 功能</a> · <a href="https://docs.ollama.com/">本地和云端模型</a></p>
+      </section>
+      <section class="lesson-section" id="ollama-workflow">
+        <h2>同一个模型如何供终端和 API 使用</h2>
+        <p>模型用名称和标签标识。下例固定使用 <code>llama3.2:1b</code>。<code>pull</code> 提前下载，<code>run</code> 打开交互式对话。结束对话后，<code>list</code> 查看已经下载到本机的模型，<code>ps</code> 查看还加载在内存中的模型。首次运行时也可以直接用 <code>run</code> 触发下载。</p>
+        <pre tabindex="0"><code>ollama pull llama3.2:1b
+ollama run llama3.2:1b
+ollama list
+ollama ps</code></pre>
+        <p>在 Ollama 服务运行时，另开一个终端，将同样的问题发给本地 API。这里关闭流式输出以便查看完整 JSON，回答位于 <code>message.content</code>。多轮对话可把先前的用户消息和模型回答一并放入 <code>messages</code>。</p>
+        <pre tabindex="0"><code>curl http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "llama3.2:1b",
+    "messages": [
+      {"role": "user", "content": "用一句话解释模型量化"}
+    ],
+    "stream": false
+  }'</code></pre>
+        <p class="lesson-source"><a href="https://docs.ollama.com/cli">CLI 参考</a> · <a href="https://docs.ollama.com/api/chat">聊天 API</a> · <a href="https://ollama.com/library/llama3.2:1b">示例模型</a></p>
+      </section>
+      <section class="lesson-section" id="ollama-modelfile">
+        <h2>用 Modelfile 固定助手配置</h2>
+        <p>可以基于已下载的模型保存一套常用设置。例如，把下列内容写入 <code>Modelfile</code>，再在同一目录运行 <code>ollama create course-helper -f Modelfile</code>。选择 <code>course-helper</code> 时，Ollama 使用定义好的基座、系统提示和温度。</p>
+        <pre tabindex="0"><code>FROM llama3.2:1b
+PARAMETER temperature 0.2
+SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
+        <p>这条流程可以复用同一份模型权重来配置不同的助手。已有兼容的 GGUF 文件时，也可以让 <code>FROM</code> 指向该文件并导入。若需要把文件转换成另一种量化规格，要在导入前完成量化。</p>
+        <p class="lesson-source"><a href="https://docs.ollama.com/modelfile">Modelfile 参考</a> · <a href="https://docs.ollama.com/import">导入模型文档</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#llama-cpp"><small>上一节</small>llama.cpp</a>
+        <a href="#open-webui"><small>下一节</small>Open WebUI</a>
+      </nav>
+    </article>
+    <article id="open-webui" data-lesson aria-labelledby="open-webui-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.3.1 <span>下游工具 / 聊天层</span></p>
+        <h1 id="open-webui-title">Open WebUI</h1>
+        <p>Open WebUI 是可自托管的聊天与工作区应用。浏览器负责交互，Open WebUI 把对话请求转发给选定的模型后端，后端生成回答，再将结果送回网页。</p>
+      </header>
+      <section class="lesson-section" id="open-webui-workflow">
+        <h2>把 Ollama 模型接到网页</h2>
+        <p>这个练习需要一个运行中的 Open WebUI 实例和上一节启动的 Ollama 服务。初次安装可按官方快速开始选择桌面、Python 或 Docker。 <a href="https://docs.openwebui.com/#quick-start">安装入口</a></p>
+        <ol class="chat-points">
+          <li>先在 Ollama 运行 <code>ollama list</code>，确认上一节下载的 <code>llama3.2:1b</code> 已就绪。</li>
+          <li>打开 Open WebUI 的管理员设置，进入 <strong>Connections</strong>，添加 <strong>Ollama</strong> 连接。两个进程直接运行在同一台机器上时，可以填 <code>http://127.0.0.1:11434</code>。如果 Open WebUI 在容器中、Ollama 在宿主机上，需填容器可访问的宿主机地址。</li>
+          <li>新建对话，在模型选择器中选中 <code>llama3.2:1b</code>，发送「用一句话解释模型量化」。下载过的模型由该 Ollama 服务复用。</li>
+        </ol>
+        <figure class="chat-screenshot">
+          <a href="assets/chat-tools/open-webui-connections.png"><img src="assets/chat-tools/open-webui-connections.png" width="3000" height="2000" loading="lazy" alt="Open WebUI 管理员设置的 Connections 页面，列出已配置的模型后端"></a>
+          <figcaption>管理员在 Connections 中管理模型来源。 <a href="https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/">截图来源</a></figcaption>
+        </figure>
+        <p>也可以添加 <strong>OpenAI-Compatible</strong> 连接，接入 llama.cpp 的 <code>/v1</code> 服务或支持该协议的远程服务。以 llama.cpp 为例，若两个进程在同一台机器直接运行，可以使用 <code>http://127.0.0.1:8080/v1</code>。模型列表为空时，先从 Open WebUI 所在进程或容器检查连接地址、协议和后端模型列表。</p>
+        <p class="lesson-source"><a href="https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-ollama/">连接 Ollama</a> · <a href="https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp/">连接 llama.cpp</a></p>
+      </section>
+      <section class="lesson-section" id="open-webui-compare">
+        <h2>在同一个问题上对比模型</h2>
+        <p>模型选择器可以搜索已接入且有权限访问的模型。选两个模型并发送同一条问题，可以同时比较两边的回答。比如用一份公开的课程笔记，要求两个模型都以三条要点总结，再检查事实覆盖、格式和是否有编造。做更严格的比较时，用新会话，固定系统提示、附件和生成参数。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/chat-tools/open-webui-model-selector.png"><img src="assets/chat-tools/open-webui-model-selector.png" width="3000" height="2200" loading="lazy" alt="Open WebUI 新建对话时展开的模型选择器，含搜索框、后端模型和工作区预设"></a>
+          <figcaption>模型选择器是日常聊天的入口。服务接通后，用户可以在这里搜索和切换模型。 <a href="https://docs.openwebui.com/features/workspace/models/#model-switching-in-chat">截图来源</a></figcaption>
+        </figure>
+      </section>
+      <section class="lesson-section" id="open-webui-knowledge">
+        <h2>从单次附件到可复用知识库</h2>
+        <p>需要跨多次会话查询课程材料时，可在工作区创建知识库，上传并索引文档，再把知识库附到聊天或模型预设。以按相关片段检索的模式为例，应用会先找出与问题有关的文本片段，再把它们交给模型作答。更新文档或调整检索配置就能改变模型可读到的材料。</p>
+        <p>试用时可以问「课程何时提交作业，请标出依据」，然后打开引用核对原文。若引用指向错误材料，优先检查解析和检索。若引用正确而答案仍错，则检查提示和模型生成。使用云端后端时，请求中包含的文档片段也会按连接设置发送到后端。</p>
+        <p class="lesson-source"><a href="https://docs.openwebui.com/features/workspace/knowledge/">知识库文档</a> · <a href="https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/">模型请求的流向</a></p>
+      </section>
+      <section class="lesson-section" id="chat-layer-selection">
+        <h2>Ollama 桌面端和 Open WebUI 怎么选</h2>
+        <p>两者都能选模型、保留对话历史、用图形界面聊天。职责的差异在部署时更明显：Ollama 可以在本机运行模型，Open WebUI 负责组合后端、共享浏览器入口，并组织工作区内容。</p>
+        <ul class="chat-points">
+          <li><strong>个人本地对话。</strong> Ollama 桌面 App 可以直接下载模型和聊天。用 llama.cpp 的读者也可以直接使用其自带的 Llama Chat。</li>
+          <li><strong>多个后端或共享知识库。</strong> 用 Open WebUI 提供统一入口，把现有的 Ollama、llama.cpp 或兼容的云端服务接进来。</li>
+          <li><strong>验证某份权重。</strong> 用 llama.cpp 直接加载 GGUF，确认模型文件、聊天模板与推理参数，再接到上层应用。</li>
+        </ul>
+        <p class="lesson-source"><a href="https://chatgpt.com/share/6b19867c-d898-83ea-b902-c89a7de694c7">延伸阅读：Llama、Ollama 与 Open WebUI 的问答</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#ollama"><small>上一节</small>Ollama</a>
+        <a href="#opencode"><small>下一节</small>OpenCode</a>
+      </nav>
+    </article>
+    <article id="opencode" data-lesson aria-labelledby="opencode-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.3.2 <span>下游工具 / 智能体</span></p>
+        <h1 id="opencode-title">OpenCode</h1>
+        <p>OpenCode 是面向代码工作区的编程智能体。它可以根据任务读取源码、编辑文件、运行项目命令，并把工具结果交回模型继续处理。开发者最终可检查差异和测试记录。</p>
+      </header>
+      <section class="lesson-section" id="agent-tools">
+        <h2>从回复转向执行与验证</h2>
+        <p>聊天应用可以根据贴进对话的代码给出建议。把 OpenCode 打开在项目根目录后，智能体可以自己找入口、读调用方、再对照测试验证改动。这里的关键上下文来自当前工作区，也包括项目说明和工具执行的实际输出。</p>
+      </section>
+      <section class="lesson-section" id="opencode-first-run">
+        <h2>第一次怎么用</h2>
+        <ol class="chat-points">
+          <li>按官方文档安装。在终端进入仓库根目录运行 <code>opencode</code>，或用 OpenCode Desktop 打开该项目文件夹。</li>
+          <li>首次使用终端界面时，可通过 <code>/connect</code> 配置模型提供方，再选一个模型。项目有 <code>AGENTS.md</code> 时，让它记录构建命令、测试入口和编辑规则。</li>
+          <li>先给一个只读任务，例如「找到主题切换的入口，列出相关文件和测试命令」。核对它读到的是当前仓库，再进入修改阶段。</li>
+        </ol>
+        <figure class="chat-screenshot">
+          <a href="assets/agent-tools/opencode-desktop.webp"><img src="assets/agent-tools/opencode-desktop.webp" width="1920" height="1080" loading="lazy" alt="OpenCode 桌面端，左侧显示主题切换任务和测试记录，右侧显示新增代码差异"></a>
+          <figcaption>OpenCode Desktop 官方示例。左侧可以核对操作和测试输出，右侧 Changes 显示改动。 <a href="https://github.com/anomalyco/opencode/blob/dev/services/site/public/brand/screenshots/opencode-desktop.webp">截图来源</a></figcaption>
+        </figure>
+        <p class="lesson-source"><a href="https://opencode.ai/docs/">安装与连接模型</a> · <a href="https://opencode.ai/docs/instructions/">项目说明文件</a></p>
+      </section>
+      <section class="lesson-section" id="opencode-build-review">
+        <h2>典型工作流：计划、实现、审查</h2>
+        <p>以「新增深色模式，并在刷新后保留用户选项」为例，交付标准应同时包含界面行为、持久化行为和测试结果。</p>
+        <ol class="chat-points">
+          <li><strong>Plan。</strong> 让智能体定位现有主题状态与设置页，列出改动文件和回归用例。Plan 默认限制文件编辑，适合先审查方案。</li>
+          <li><strong>Build。</strong> 确认范围后交给 Build 修改代码。要求先跑针对性的测试，再视改动范围运行项目的相关检查。</li>
+          <li><strong>审查。</strong> 看 diff 是否只覆盖预期文件，核对测试命令、执行结果和遗漏的场景。发现偏差就用当前会话反馈，让下一轮基于真实输出修正。</li>
+        </ol>
+        <p>项目规则告诉智能体怎样工作，权限设置决定工具是否允许、需要询问或应拒绝。以只读排查为例，可以限制写入和命令执行，直到确实需要修改。</p>
+        <p class="lesson-source"><a href="https://opencode.ai/docs/agents/">Plan 与 Build</a> · <a href="https://opencode.ai/docs/permissions/">权限配置</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#open-webui"><small>上一节</small>Open WebUI</a>
+        <a href="#openclaw"><small>下一节</small>OpenClaw</a>
+      </nav>
+    </article>
+    <article id="openclaw" data-lesson aria-labelledby="openclaw-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.3.2 <span>下游工具 / 智能体</span></p>
+        <h1 id="openclaw-title">OpenClaw</h1>
+        <p>OpenClaw 的核心是可自托管的 Gateway。它接收聊天渠道的消息，把请求路由到对应的智能体与会话，管理相关的工具权限，再将结果送回渠道。</p>
+      </header>
+      <section class="lesson-section" id="openclaw-workflow">
+        <h2>让消息入口对接智能体会话</h2>
+        <p>例如，从 WhatsApp 发一条消息后，消息由渠道连接传到 Gateway。Gateway 根据渠道和会话确定由哪个智能体处理，智能体可以调用获准使用的工具，结果再送回发起请求的会话。浏览器中的 Control UI 另外提供聊天、会话和配置入口，便于管理同一个 Gateway。</p>
+        <figure class="chat-screenshot chat-screenshot--portrait">
+          <a href="assets/agent-tools/openclaw-whatsapp.jpg"><img src="assets/agent-tools/openclaw-whatsapp.jpg" width="471" height="1024" loading="lazy" alt="OpenClaw 官方演示中的 WhatsApp 手机对话，用户和助手 Clawd 往返发送消息"></a>
+          <figcaption>OpenClaw 官方文档展示的 WhatsApp 对话入口。 <a href="https://docs.openclaw.ai/#dashboard">截图来源</a></figcaption>
+        </figure>
+      </section>
+      <section class="lesson-section" id="openclaw-first-run">
+        <h2>先在 Control UI 对话，再连接渠道</h2>
+        <p>完成安装后运行 <code>openclaw onboard</code>，按向导选择模型提供方并配置 Gateway。在 Gateway 主机上，用 <code>openclaw status</code> 检查状态，再用 <code>openclaw dashboard</code> 打开浏览器。先发一条短消息确认模型可以回答，然后再按渠道指南连接 WhatsApp、Telegram 或其他服务。</p>
+        <p>逐层排查可以节省时间。网页和消息渠道都无法回复时，先看 Gateway 和模型配置。网页能回复而手机收不到时，再检查渠道是否连通、发件人是否已配对，以及消息是否进入预期会话。</p>
+        <p class="lesson-source"><a href="https://docs.openclaw.ai/start/getting-started">官方入门</a> · <a href="https://docs.openclaw.ai/dashboard">Dashboard</a> · <a href="https://docs.openclaw.ai/channels/whatsapp">WhatsApp 配置</a></p>
+      </section>
+      <section class="lesson-section" id="openclaw-channel-example">
+        <h2>典型工作流：手机查项目进度</h2>
+        <ol class="chat-points">
+          <li>在一台可持续运行的机器上启动 Gateway，把测试渠道限制为自己的账号，并给智能体一份只读的项目进度文件。</li>
+          <li>从手机发送「根据进度文件列出这周的三个待办并标出来源」。核对回复的条目和来源，确认它出现在发送请求的会话。</li>
+          <li>增加团队渠道前，分别验证私聊和群聊的入口、绑定的智能体及可用工具。工作区访问、写入和命令执行可以按实际任务单独配置。</li>
+        </ol>
+        <p>OpenClaw 适合把「从哪里联系助手、由谁接手、把结果发回哪里」做成一套长期运行的服务。Control UI 的管理访问与日常消息频道是不同入口，按各自的用途配置权限。</p>
+        <p class="lesson-source"><a href="https://docs.openclaw.ai/channels">消息渠道文档</a> · <a href="https://docs.openclaw.ai/concepts/multi-agent">多智能体路由</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#opencode"><small>上一节</small>OpenCode</a>
+        <a href="#hermes-agent"><small>下一节</small>Hermes Agent</a>
+      </nav>
+    </article>
+    <article id="hermes-agent" data-lesson aria-labelledby="hermes-agent-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.3.2 <span>下游工具 / 智能体</span></p>
+        <h1 id="hermes-agent-title">Hermes Agent</h1>
+        <p>Hermes Agent 是 Nous Research 的通用智能体。它提供终端、桌面和消息网关等入口，可以用工具完成任务，并把值得长期保留的事实或做法保存到后续会话能使用的记忆与技能中。</p>
+      </header>
+      <section class="lesson-section" id="hermes-first-run">
+        <h2>先跑通一个终端会话</h2>
+        <p>安装后，运行 <code>hermes model</code> 选择提供方和模型，再用 <code>hermes --tui</code> 打开终端界面。先给一个容易核实的任务，例如「读这个目录的课程说明，用三点概括并注明文件」。确认模型可用、工具读到的是预期目录，再按需要用 <code>hermes tools</code> 配置工具，或通过 <code>hermes gateway setup</code> 添加消息入口。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/agent-tools/hermes-web.webp"><img src="assets/agent-tools/hermes-web.webp" width="2378" height="1717" loading="lazy" alt="Hermes Web 官方演示，左侧是智能体和会话，右侧是一份周报样例与周期运行选项"></a>
+          <figcaption>Nous Research 官网展示的 Hermes Web 周报流程。图中可见会话、工具活动和生成的报告。 <a href="https://hermesagent.com/#hermes-agent-in-any-surface">界面来源</a></figcaption>
+        </figure>
+        <p class="lesson-source"><a href="https://hermes-agent.nousresearch.com/docs/getting-started/quickstart">快速开始</a> · <a href="https://hermes-agent.nousresearch.com/docs/user-guide/desktop">Hermes Desktop 文档</a></p>
+      </section>
+      <section class="lesson-section" id="hermes-agent-workflow">
+        <h2>区分偏好与可复用步骤</h2>
+        <ul class="chat-points">
+          <li><strong>会话记录</strong>保存某次任务中的提问、工具结果和决定，适合回查本周生成了什么。</li>
+          <li><strong>持久记忆</strong>保存之后还用得上的简短事实或偏好，例如「周报按已完成、风险、下一步分节」。</li>
+          <li><strong>技能</strong>保存操作步骤。例如在 <code>SKILL.md</code> 中写清输入路径、筛选日期、合并重复事项以及如何核对来源，让在新会话中调用时仍能沿用同一流程。</li>
+        </ul>
+        <p>这种跨会话的积累来自保存的上下文和操作文档，所选模型的权重可以保持原样。</p>
+        <p class="lesson-source"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/memory">持久记忆</a> · <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills">技能系统</a></p>
+      </section>
+      <section class="lesson-section" id="hermes-repeat">
+        <h2>典型工作流：把一次周报变成可重复任务</h2>
+        <ol class="chat-points">
+          <li>把一期项目更新放在指定目录，让智能体先整理草稿，并逐条注明源文件。人工核对事实和栏目格式。</li>
+          <li>将稳定的筛选与核查步骤写成技能，将称呼和版式偏好写入记忆。在新会话里给第二期材料，确认流程能复用，同时确实读取了新材料。</li>
+          <li>需要周期运行时，再配置调度。先试一次手动运行，明确时间、输入范围、输出位置和材料缺失时的处理方式。</li>
+        </ol>
+        <p class="lesson-source"><a href="https://hermesagent.com/docs/user-guide/features/cron">调度文档</a></p>
+      </section>
+      <section class="lesson-section" id="agent-tool-selection">
+        <h2>三个工具怎么选</h2>
+        <ul class="chat-points">
+          <li><strong>OpenCode。</strong> 目标在代码库内，完成标准是可审查的差异和测试结果，例如实现一项改动。</li>
+          <li><strong>OpenClaw。</strong> 目标是把长期运行的助手接到多个日常渠道，并明确消息路由、身份、会话和工具权限。</li>
+          <li><strong>Hermes Agent。</strong> 目标是反复完成类似工作，希望把偏好、材料来源和操作步骤沉淀到跨会话的记忆与技能。</li>
+        </ul>
+        <p>三者都能用工具，OpenClaw 和 Hermes 也都可以接消息渠道。选型时可先确认主要要管理的是代码工作区、消息路由，还是一套持续复用的任务流程。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#openclaw"><small>上一节</small>OpenClaw</a>
         <a href="#engineering-problems"><small>下一节</small>工程问题</a>
       </nav>
     </article>
@@ -99,16 +813,111 @@
         <details><summary>查看答案</summary><p>按本章的近似式，所需容量也加倍。</p></details>
       </section>
       <nav class="pagination" aria-label="章节翻页">
-        <a href="#engineering-tools"><small>上一节</small>工程工具</a>
+        <a href="#hermes-agent"><small>上一节</small>Hermes Agent</a>
         <a href="index.html"><small>课程结束</small>返回总览</a>
       </nav>
     </article>
   </main>
   <aside class="page-toc">
-    <nav aria-label="本页目录" data-topic-toc="engineering-tools">
+    <nav aria-label="本页目录" data-topic-toc="hf-sfttrainer">
       <p>本页目录</p>
-      <a href="#tools">三个工具各解决什么问题</a>
-      <a href="#tool-selection">按任务选择工具</a>
+      <a href="#tools">从训练到使用</a>
+      <a href="#sft-tools">从一条示范到训练目标</a>
+      <a href="#sfttrainer-run">跑一次小规模实验</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="llama-factory" hidden>
+      <p>本页目录</p>
+      <a href="#llama-factory-workflow">从 LlamaBoard 跑通一次 LoRA</a>
+      <a href="#llama-factory-reproduce">让同一份配方可以重跑</a>
+      <a href="#llama-factory-selection">适合哪类团队</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="unsloth" hidden>
+      <p>本页目录</p>
+      <a href="#unsloth-workflow">在显存约束下做 SFT</a>
+      <a href="#unsloth-memory">先定位显存花在哪里</a>
+      <a href="#unsloth-export">选定产物并验证部署</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="openrlhf" hidden>
+      <p>本页目录</p>
+      <a href="#rlhf-tools">看清采样与训练的分工</a>
+      <a href="#openrlhf-run">先跑通一轮 PPO</a>
+      <a href="#openrlhf-selection">什么时候选 OpenRLHF</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="hf-trl" hidden>
+      <p>本页目录</p>
+      <a href="#trl-workflow">从数据判断该用哪个训练器</a>
+      <a href="#trl-preference-example">把偏好对和评分规则用于实验</a>
+      <a href="#trl-selection">从算法验证到分布式训练</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="verl" hidden>
+      <p>本页目录</p>
+      <a href="#verl-workflow">把训练步骤映射到硬件</a>
+      <a href="#verl-reward-example">跑通一个可验证奖励的任务</a>
+      <a href="#verl-bottlenecks">怎样辨认慢的是哪一步</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="megatron-lm" hidden>
+      <p>本页目录</p>
+      <a href="#megatron-memory">70B 模型训练时，显存花在哪</a>
+      <a href="#megatron-parallelism">五种并行分别切在哪里</a>
+      <a href="#megatron-workflow">试着配一组 GPU</a>
+      <a href="#megatron-run">把并行布局写进训练配方</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="deepspeed" hidden>
+      <p>本页目录</p>
+      <a href="#deepspeed-zero">四张卡上，ZeRO 让哪些数据只存一份</a>
+      <a href="#deepspeed-megatron">先定位显存瓶颈，再决定怎么分</a>
+      <a href="#deepspeed-run">在现有训练器里试一次 ZeRO</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="vllm" hidden>
+      <p>本页目录</p>
+      <a href="#vllm-scheduling">PagedAttention 如何给变长的请求分显存</a>
+      <a href="#vllm-batching">连续批处理让新请求提早加入</a>
+      <a href="#vllm-serving">启动模型并发出第一条请求</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="sglang" hidden>
+      <p>本页目录</p>
+      <a href="#sglang-prefix">沿前缀树查找可复用的 KV Cache</a>
+      <a href="#sglang-structured">用 JSON Schema 约束输出形状</a>
+      <a href="#sglang-serving">用同一个模型比较两种引擎</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="llama-cpp" hidden>
+      <p>本页目录</p>
+      <a href="#chat-tools">从模型文件到聊天接口</a>
+      <a href="#llama-cpp-gguf">GGUF、量化与上下文</a>
+      <a href="#llama-cpp-local">在终端和浏览器里试跑</a>
+      <a href="#llama-cpp-debug">微调模型接入时先核对什么</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="ollama" hidden>
+      <p>本页目录</p>
+      <a href="#ollama-desktop">桌面 App 怎么用</a>
+      <a href="#ollama-workflow">同一个模型如何供终端和 API 使用</a>
+      <a href="#ollama-modelfile">用 Modelfile 固定助手配置</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="open-webui" hidden>
+      <p>本页目录</p>
+      <a href="#open-webui-workflow">把 Ollama 模型接到网页</a>
+      <a href="#open-webui-compare">在同一个问题上对比模型</a>
+      <a href="#open-webui-knowledge">从单次附件到可复用知识库</a>
+      <a href="#chat-layer-selection">Ollama 桌面端和 Open WebUI 怎么选</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="opencode" hidden>
+      <p>本页目录</p>
+      <a href="#agent-tools">从回复转向执行与验证</a>
+      <a href="#opencode-first-run">第一次怎么用</a>
+      <a href="#opencode-build-review">典型工作流：计划、实现、审查</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="openclaw" hidden>
+      <p>本页目录</p>
+      <a href="#openclaw-workflow">让消息入口对接智能体会话</a>
+      <a href="#openclaw-first-run">先在 Control UI 对话，再连接渠道</a>
+      <a href="#openclaw-channel-example">典型工作流：手机查项目进度</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="hermes-agent" hidden>
+      <p>本页目录</p>
+      <a href="#hermes-first-run">先跑通一个终端会话</a>
+      <a href="#hermes-agent-workflow">区分偏好与可复用步骤</a>
+      <a href="#hermes-repeat">典型工作流：把一次周报变成可重复任务</a>
+      <a href="#agent-tool-selection">三个工具怎么选</a>
     </nav>
     <nav aria-label="本页目录" data-topic-toc="engineering-problems" hidden>
       <p>本页目录</p>

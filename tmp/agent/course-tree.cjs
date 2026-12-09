@@ -73,10 +73,8 @@ module.exports = [
     page: '03-inference.html',
     description: '从 ReAct 的观察与行动闭环，到规划、验证和多智能体分工。',
     children: [
-      {
-        label: '单智能体',
-        children: [lesson('综述', 'agent-overview', '3.1.0'), lesson('ReAct', 'react', '3.1.1')],
-      },
+      lesson('综述', 'agent-overview'),
+      lesson('单智能体', 'react'),
       {
         label: '多智能体',
         children: [
@@ -92,7 +90,77 @@ module.exports = [
     page: '04-systems.html',
     description: '按训练和部署环节选择工具，分析上下文、并发与显存之间的关系。',
     children: [
-      lesson('工程工具', 'engineering-tools'),
+      {
+        label: '工程工具',
+        children: [
+          {
+            label: '制造工具',
+            number: '4.1.1',
+            sidebarGroup: true,
+            children: [
+              {
+                label: 'SFT 辅助',
+                number: '4.1.1.1',
+                children: [
+                  lesson('HF SFTTrainer', 'hf-sfttrainer'),
+                  lesson('LLaMA Factory', 'llama-factory'),
+                  lesson('Unsloth', 'unsloth'),
+                ],
+              },
+              {
+                label: 'RLHF 辅助',
+                number: '4.1.1.2',
+                children: [
+                  lesson('OpenRLHF', 'openrlhf'),
+                  lesson('HF TRL', 'hf-trl'),
+                  lesson('verl', 'verl'),
+                ],
+              },
+              {
+                label: '训练工程',
+                number: '4.1.1.3',
+                children: [
+                  lesson('Megatron-LM', 'megatron-lm'),
+                  lesson('DeepSpeed', 'deepspeed'),
+                ],
+              },
+            ],
+          },
+          {
+            label: '服务工具',
+            number: '4.1.2',
+            children: [
+              lesson('vLLM', 'vllm'),
+              lesson('SGLang', 'sglang'),
+            ],
+          },
+          {
+            label: '下游工具',
+            number: '4.1.3',
+            sidebarGroup: true,
+            children: [
+              {
+                label: '聊天层',
+                number: '4.1.3.1',
+                children: [
+                  lesson('llama.cpp', 'llama-cpp'),
+                  lesson('Ollama', 'ollama'),
+                  lesson('Open WebUI', 'open-webui'),
+                ],
+              },
+              {
+                label: '智能体',
+                number: '4.1.3.2',
+                children: [
+                  lesson('OpenCode', 'opencode'),
+                  lesson('OpenClaw', 'openclaw'),
+                  lesson('Hermes Agent', 'hermes-agent'),
+                ],
+              },
+            ],
+          },
+        ],
+      },
       lesson('工程问题', 'engineering-problems'),
     ],
   },

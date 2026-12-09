@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>课程总览 · 兰台-AI智能体</title>
+  <!-- site-icon -->
+  <link rel="icon" type="image/png" sizes="128x128" href="lantai-app-icon.png?v=7edc046255e9">
+  <!-- /site-icon -->
   <!-- course-assets -->
   <link rel="stylesheet" href="guanjie.css?v=shared-course-nav">
   <link rel="stylesheet" href="style.css?v=lantai-brand">
-  <script src="script.js?v=lantai-brand" defer></script>
+  <script src="script.js?v=2852484cfd36" defer></script>
   <!-- /course-assets -->
 </head>
 <body>
@@ -16,7 +19,7 @@
 <header class="masthead masthead--single-nav">
   <div class="shell topbar">
     <a class="brand" href="index.html">
-      <img class="brand-icon" src="lantai-app-icon.png" alt="" width="32" height="32">
+      <img class="brand-icon" src="lantai-app-icon.png?v=7edc046255e9" alt="" width="32" height="32">
       <span>兰台-AI智能体</span>
     </a>
     <nav class="course-nav" aria-label="课程大分区">
@@ -113,13 +116,8 @@
               <a href="03-inference.html">智能体与智能体协作</a>
               <p>从 ReAct 的观察与行动闭环，到规划、验证和多智能体分工。</p>
               <ul role="list">
-                <li>
-                  <a href="03-inference.html#agent-overview">单智能体</a>
-                  <ul role="list">
-                    <li><a href="03-inference.html#agent-overview" aria-label="单智能体综述">综述</a></li>
-                    <li><a href="03-inference.html#react">ReAct</a></li>
-                  </ul>
-                </li>
+                <li><a href="03-inference.html#agent-overview" aria-label="智能体与智能体协作综述">综述</a></li>
+                <li><a href="03-inference.html#react">单智能体</a></li>
                 <li>
                   <a href="03-inference.html#plan-act">多智能体</a>
                   <ul role="list">
@@ -134,7 +132,67 @@
               <a href="04-systems.html">工程化</a>
               <p>按训练和部署环节选择工具，分析上下文、并发与显存之间的关系。</p>
               <ul role="list">
-                <li><a href="04-systems.html#engineering-tools">工程工具</a></li>
+                <li>
+                  <a href="04-systems.html#hf-sfttrainer">工程工具</a>
+                  <ul role="list">
+                    <li>
+                      <a href="04-systems.html#hf-sfttrainer">制造工具</a>
+                      <ul role="list">
+                        <li>
+                          <a href="04-systems.html#hf-sfttrainer">SFT 辅助</a>
+                          <ul role="list">
+                            <li><a href="04-systems.html#hf-sfttrainer">HF SFTTrainer</a></li>
+                            <li><a href="04-systems.html#llama-factory">LLaMA Factory</a></li>
+                            <li><a href="04-systems.html#unsloth">Unsloth</a></li>
+                          </ul>
+                        </li>
+                        <li>
+                          <a href="04-systems.html#openrlhf">RLHF 辅助</a>
+                          <ul role="list">
+                            <li><a href="04-systems.html#openrlhf">OpenRLHF</a></li>
+                            <li><a href="04-systems.html#hf-trl">HF TRL</a></li>
+                            <li><a href="04-systems.html#verl">verl</a></li>
+                          </ul>
+                        </li>
+                        <li>
+                          <a href="04-systems.html#megatron-lm">训练工程</a>
+                          <ul role="list">
+                            <li><a href="04-systems.html#megatron-lm">Megatron-LM</a></li>
+                            <li><a href="04-systems.html#deepspeed">DeepSpeed</a></li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                    <li>
+                      <a href="04-systems.html#vllm">服务工具</a>
+                      <ul role="list">
+                        <li><a href="04-systems.html#vllm">vLLM</a></li>
+                        <li><a href="04-systems.html#sglang">SGLang</a></li>
+                      </ul>
+                    </li>
+                    <li>
+                      <a href="04-systems.html#llama-cpp">下游工具</a>
+                      <ul role="list">
+                        <li>
+                          <a href="04-systems.html#llama-cpp">聊天层</a>
+                          <ul role="list">
+                            <li><a href="04-systems.html#llama-cpp">llama.cpp</a></li>
+                            <li><a href="04-systems.html#ollama">Ollama</a></li>
+                            <li><a href="04-systems.html#open-webui">Open WebUI</a></li>
+                          </ul>
+                        </li>
+                        <li>
+                          <a href="04-systems.html#opencode">智能体</a>
+                          <ul role="list">
+                            <li><a href="04-systems.html#opencode">OpenCode</a></li>
+                            <li><a href="04-systems.html#openclaw">OpenClaw</a></li>
+                            <li><a href="04-systems.html#hermes-agent">Hermes Agent</a></li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
                 <li><a href="04-systems.html#engineering-problems">工程问题</a></li>
               </ul>
             </li>

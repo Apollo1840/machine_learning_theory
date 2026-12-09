@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>智能体与智能体协作 · 兰台-AI智能体</title>
+  <!-- site-icon -->
+  <link rel="icon" type="image/png" sizes="128x128" href="lantai-app-icon.png?v=7edc046255e9">
+  <!-- /site-icon -->
   <!-- course-assets -->
   <link rel="stylesheet" href="guanjie.css?v=shared-course-nav">
   <link rel="stylesheet" href="style.css?v=lantai-brand">
-  <script src="script.js?v=lantai-brand" defer></script>
+  <script src="script.js?v=2852484cfd36" defer></script>
   <!-- /course-assets -->
   <link rel="stylesheet" href="llm-training.css">
   <link rel="stylesheet" href="agent-collaboration.css">
@@ -19,7 +22,7 @@
 <header class="masthead">
   <div class="shell topbar">
     <a class="brand" href="index.html">
-      <img class="brand-icon" src="lantai-app-icon.png" alt="" width="32" height="32">
+      <img class="brand-icon" src="lantai-app-icon.png?v=7edc046255e9" alt="" width="32" height="32">
       <span>兰台-AI智能体</span>
     </a>
     <nav class="course-nav" aria-label="课程大分区">
@@ -32,20 +35,16 @@
   </div>
   <div class="shell">
     <nav class="method-nav" aria-label="二级导航" data-topic-selector data-topic-current="page" data-topic-scroll="lesson">
-      <a href="#agent-overview" data-topic-group="react" aria-current="page">单智能体</a>
+      <a href="#agent-overview" aria-current="page">综述</a>
+      <a href="#react">单智能体</a>
       <a href="#plan-act" data-topic-group="generate-verifier multi-agent">多智能体</a>
     </nav>
   </div>
 </header>
 <!-- /course-header -->
-<div class="shell workspace">
+<div class="shell workspace workspace--no-sidebar">
   <!-- course-sidebar -->
-  <aside class="sidebar" data-course-sidebar>
-    <nav aria-label="单智能体章节" data-topic-tree>
-      <p class="sidebar-title">单智能体</p>
-      <a class="tree-link tree-active" href="#agent-overview" aria-current="location"><span class="tree-index">3.1.0</span> 综述</a>
-      <a class="tree-link" href="#react"><span class="tree-index">3.1.1</span> ReAct</a>
-    </nav>
+  <aside class="sidebar" data-course-sidebar hidden>
     <nav aria-label="多智能体章节" data-topic-tree hidden>
       <p class="sidebar-title">多智能体</p>
       <a class="tree-link" href="#plan-act"><span class="tree-index">3.2.1</span> Plan-Act</a>
@@ -91,7 +90,7 @@
     <!-- /course-tabs -->
     <article class="training-lesson collaboration-lesson" id="agent-overview" data-lesson aria-labelledby="agent-overview-title">
       <header class="chapter">
-        <p class="chapter-path">3.1.0 <span>单智能体</span></p>
+        <p class="chapter-path">3.0 <span>智能体与智能体协作</span></p>
         <h1 id="agent-overview-title">综述</h1>
         <p>一次模型调用可以直接生成答案。智能体还可以围绕目标保留任务状态，选择行动，从工具取得观察，再决定如何继续。</p>
       </header>
@@ -129,7 +128,7 @@
     </article>
     <article class="training-lesson collaboration-lesson" id="react" data-lesson aria-labelledby="react-title" hidden>
       <header class="chapter">
-        <p class="chapter-path">3.1.1 <span>单智能体</span></p>
+        <p class="chapter-path">3.1 <span>单智能体</span></p>
         <h1 id="react-title">ReAct</h1>
         <p>ReAct 将推理和行动交织在同一个循环。工具带回的信息会改变下一轮决策。</p>
       </header>
@@ -332,7 +331,7 @@ return incomplete(history)</code></pre>
         <h2>综合练习</h2>
         <details class="training-check"><summary>2024 年报链接失效、分析口径变化、草稿缺少出处，分别由谁处理？</summary><p>检索智能体用 ReAct 切换来源。口径变化影响后续任务，协调者用 Plan-Act 更新剩余计划。审阅智能体按验收条件退回缺少出处的候选，再由协调者分派需要补证的任务。</p></details>
       </section>
-      <nav class="pagination" aria-label="章节翻页"><a href="#generate-verifier"><small>上一节</small>Generate-Verifier</a><a href="04-systems.html#engineering-tools"><small>下一节</small>工程工具</a></nav>
+      <nav class="pagination" aria-label="章节翻页"><a href="#generate-verifier"><small>上一节</small>Generate-Verifier</a><a href="04-systems.html#hf-sfttrainer"><small>下一节</small>工程工具</a></nav>
     </article>
   </main>
 </div>

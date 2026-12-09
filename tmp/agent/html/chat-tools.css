@@ -1,0 +1,26 @@
+.chat-points {
+  margin-block: .7rem;
+  padding-inline-start: 1.5rem;
+}
+
+.chat-points li + li { margin-block-start: .45rem; }
+
+.chat-screenshot { margin: 1rem 0; }
+
+.chat-screenshot > a { display: block; }
+
+.chat-screenshot--portrait { max-inline-size: 18rem; }
+
+.chat-screenshot img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+}
+
+.chat-screenshot figcaption { margin-block-start: .4rem; color: var(--muted); font-size: .9rem; }
+
+.chat-points + .lesson-source, .chat-screenshot + .lesson-source, pre + .lesson-source {
+  margin-block-start: .75rem;
+}

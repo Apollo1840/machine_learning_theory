@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'tmp/agent/html/**'
+      - 'tmp/agent/course-tree.cjs'
+      - 'tmp/agent/render-course-nav.cjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -30,6 +32,8 @@ jobs:
           persist-credentials: false
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Render shared course navigation and branding
+        run: node tmp/agent/render-course-nav.cjs
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:

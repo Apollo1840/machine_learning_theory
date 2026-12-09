@@ -41,6 +41,7 @@ const lessons = document.querySelectorAll('.document > [data-lesson][id]');
 const topicOutlines = document.querySelectorAll('[data-topic-toc]');
 const outlineLinks = document.querySelectorAll('.page-toc a');
 const pageTitle = document.title;
+const siteName = document.querySelector('.brand').textContent.trim();
 
 function selectCourseLink(nav, lessonId, currentValue) {
   const active = nav.querySelector(`a[href="#${lessonId}"], a[data-topic-group~="${lessonId}"]`);
@@ -66,14 +67,18 @@ function showLesson() {
       tabs.hidden = !selectCourseLink(tabs, selected.id, 'true');
     }
     for (const tree of topicTrees) {
-      tree.hidden = !selectCourseLink(tree, selected.id, 'location');
+      const activeLink = selectCourseLink(tree, selected.id, 'location');
+      tree.hidden = !activeLink;
+      for (const branch of tree.querySelectorAll('[data-topic-branch]')) {
+        if (branch.contains(activeLink)) branch.open = true;
+      }
     }
     if (courseSidebar) {
       courseSidebar.hidden = !courseSidebar.querySelector('[data-topic-tree]:not([hidden])');
       courseSidebar.parentElement.classList.toggle('workspace--no-sidebar', courseSidebar.hidden);
     }
     for (const outline of topicOutlines) outline.hidden = outline.dataset.topicToc !== selected.id;
-    document.title = selected === lessons[0] ? pageTitle : `${selected.querySelector('h1').textContent} · 兰台-AI智能体`;
+    document.title = selected === lessons[0] ? pageTitle : `${selected.querySelector('h1').textContent} · ${siteName}`;
     let detailsOpened = false;
     for (let section = target?.closest('details'); section; section = section.parentElement.closest('details')) {
       if (!section.open) {
@@ -104,7 +109,7 @@ function scrollToLesson(lesson) {
 showLesson();
 window.addEventListener('hashchange', showLesson);
 
-for (const nav of [topicSelector, ...topicTabLists]) {
+for (const nav of [topicSelector, courseSidebar, ...topicTabLists]) {
   nav?.addEventListener('click', (event) => {
     const link = event.target.closest('a');
     if (link?.hash !== window.location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
