@@ -31,7 +31,6 @@ module.exports = [
           {
             label: '基于奖励模型：RLHF',
             number: '1.3.3',
-            tabsLabel: 'RLHF 专题',
             children: [
               lesson('综述', 'rlhf'),
               lesson('PG for LLM', 'pg-for-llm'),
@@ -96,7 +95,6 @@ module.exports = [
           {
             label: '制造工具',
             number: '4.1.1',
-            sidebarGroup: true,
             children: [
               {
                 label: 'SFT 辅助',
@@ -137,7 +135,6 @@ module.exports = [
           {
             label: '下游工具',
             number: '4.1.3',
-            sidebarGroup: true,
             children: [
               {
                 label: '聊天层',

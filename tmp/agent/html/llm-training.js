@@ -18,18 +18,20 @@
 
   const pagination = byId('training-pagination');
   const [previousLink, nextLink] = pagination.querySelectorAll('a');
-  const chapters = [...document.querySelectorAll(
-    '[data-topic-selector] a:not([data-topic-group]), [data-topic-tree] a'
-  )];
+  const chapterLink = link => link?.closest('[data-topic-branch]')?.querySelector('.tree-link') ?? link;
+  const chapterLinks = [...document.querySelectorAll('[data-topic-selector] a:not([data-topic-group]), [data-topic-tree] a')];
+  const chapters = [...new Set(chapterLinks.map(chapterLink))];
 
   function setPageLink(link, chapter, fallbackHref, fallbackLabel) {
     link.href = chapter?.getAttribute('href') ?? fallbackHref;
-    link.lastChild.textContent = chapter?.lastChild.textContent.trim() ?? fallbackLabel;
+    const label = chapter?.closest('[data-topic-branch]')?.querySelector('summary') ?? chapter;
+    link.lastChild.textContent = label?.lastChild.textContent.trim() ?? fallbackLabel;
   }
 
   function updateNavigation() {
     const selected = document.querySelector('.document > [data-lesson]:not([hidden])');
-    const index = chapters.findIndex(link => link.hasAttribute('aria-current'));
+    const activeLink = chapterLinks.find(link => link.hasAttribute('aria-current'));
+    const index = chapters.indexOf(chapterLink(activeLink));
     const isRlhfSubtopic = chapters[index]?.hash === '#rlhf' && selected.id !== 'rlhf';
     const previous = chapters[isRlhfSubtopic ? index : index - 1];
     setPageLink(previousLink, previous, 'index.html', '课程总览');

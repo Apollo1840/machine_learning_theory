@@ -53,7 +53,7 @@ h1, h2, h3 { line-height: 1.25; }
 .tree summary::marker { color: #755c98; }
 .tree-index { color: var(--muted); font-weight: 500; }
 .tree-children { margin-left: .76rem; padding-left: .28rem; border-left: 1px solid var(--line); }
-.tree-active { background: #eee7f8; color: var(--violet); font-weight: 700; }
+.tree-active, .tree summary.tree-active { background: #eee7f8; color: var(--violet); font-weight: 700; }
 .tree-link:hover, .tree summary:hover { background: #f0ebf7; }
 .page-toc { grid-column: 3; grid-row: 1; padding-left: .85rem; border-left: 1px solid var(--line); }
 .masthead--single-nav + .workspace > .page-toc { top: 5rem; }

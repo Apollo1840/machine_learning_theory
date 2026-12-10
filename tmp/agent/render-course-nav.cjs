@@ -10,7 +10,7 @@ const iconFile = 'lantai-app-icon.png';
 const assetVersion = file => createHash('sha256').update(readFileSync(join(htmlDirectory, file))).digest('hex').slice(0, 12);
 const iconUrl = `${iconFile}?v=${assetVersion(iconFile)}`;
 const courseAssets = [
-  '  <link rel="stylesheet" href="guanjie.css?v=shared-course-nav">',
+  `  <link rel="stylesheet" href="guanjie.css?v=${assetVersion('guanjie.css')}">`,
   '  <link rel="stylesheet" href="style.css?v=lantai-brand">',
   `  <script src="script.js?v=${assetVersion('script.js')}" defer></script>`,
 ].join('\n');
@@ -79,13 +79,14 @@ function renderHeader(course, firstId) {
 }
 
 function renderSidebarNode(node, firstId, indent) {
-  if (!node.sidebarGroup) return [`${indent}${topicLink(node, firstId, 'location', true)}`];
-  const open = lessonIds(node).includes(firstId) ? ' open' : '';
+  const children = childrenOf(node);
+  if (!children.length) return [`${indent}${topicLink(node, firstId, 'location', true)}`];
+  const active = lessonIds(node).includes(firstId);
   return [
-    `${indent}<details class="tree" data-topic-branch${open}>`,
-    `${indent}  <summary>${numberedLabel(node)}</summary>`,
+    `${indent}<details class="tree" data-topic-branch${active ? ' open' : ''}>`,
+    `${indent}  <summary${active ? ' class="tree-active"' : ''}>${numberedLabel(node)}</summary>`,
     `${indent}  <div class="tree-children">`,
-    ...childrenOf(node).flatMap(child => renderSidebarNode(child, firstId, `${indent}    `)),
+    ...children.map(child => `${indent}    ${topicLink(child, firstId, 'location', true)}`),
     `${indent}  </div>`,
     `${indent}</details>`,
   ];
@@ -106,12 +107,11 @@ function renderSidebar(sections, firstId) {
 function renderTabs(node, firstId) {
   const children = childrenOf(node);
   if (!children.length) return [];
-  if (node.sidebarGroup) return children.flatMap(child => renderTabs(child, firstId));
+  if (children.some(child => childrenOf(child).length)) throw new Error(`${node.label}: the course tree supports up to five levels.`);
   return [
-    `    <nav class="badges" aria-label="${escapeHtml(node.tabsLabel ?? `${node.label}专题`)}" data-topic-tabs${lessonIds(node)[0] === firstId ? '' : ' hidden'}>`,
+    `    <nav class="badges" aria-label="${escapeHtml(`${node.label}专题`)}" data-topic-tabs${lessonIds(node)[0] === firstId ? '' : ' hidden'}>`,
     ...children.map(child => `      ${topicLink(child, firstId, 'true')}`),
     '    </nav>',
-    ...children.flatMap(child => renderTabs(child, firstId)),
   ];
 }
 
@@ -204,7 +204,8 @@ for (const course of courses) {
 
   const firstId = ids[0];
   const sections = childrenOf(course).filter(node => childrenOf(node).length);
-  const tabs = sections.flatMap(node => node.children.flatMap(child => renderTabs(child, firstId)));
+  const fourthLevel = sections.flatMap(section => section.children.flatMap(childrenOf));
+  const tabs = fourthLevel.flatMap(node => renderTabs(node, firstId));
   let html = renderSiteHead(source, course.page);
   html = replaceRegion(html, 'course-assets', courseAssets);
   html = replaceRegion(html, 'course-header', renderHeader(course, firstId));

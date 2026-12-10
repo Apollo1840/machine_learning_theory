@@ -70,7 +70,9 @@ function showLesson() {
       const activeLink = selectCourseLink(tree, selected.id, 'location');
       tree.hidden = !activeLink;
       for (const branch of tree.querySelectorAll('[data-topic-branch]')) {
-        if (branch.contains(activeLink)) branch.open = true;
+        const active = branch.contains(activeLink);
+        branch.querySelector('summary').classList.toggle('tree-active', active);
+        if (active) branch.open = true;
       }
     }
     if (courseSidebar) {
