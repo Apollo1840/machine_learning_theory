@@ -151,6 +151,7 @@ module.exports = [
                 label: '智能体',
                 number: '4.1.3.2',
                 children: [
+                  lesson('综述', 'agent-tools-overview'),
                   lesson('OpenCode', 'opencode'),
                   lesson('OpenClaw', 'openclaw'),
                   lesson('Hermes Agent', 'hermes-agent'),
@@ -164,7 +165,22 @@ module.exports = [
         label: '工程问题',
         children: [
           lesson('综述', 'engineering-problems'),
-          lesson('量化基础知识', 'quantization-basics'),
+          {
+            label: '高效训练',
+            children: [
+              {
+                label: '并行化',
+                children: [
+                  lesson('综述', 'training-parallelism'),
+                  lesson('数据并行（DP）', 'parallelism-dp'),
+                  lesson('张量并行（TP）', 'parallelism-tp'),
+                  lesson('流水线并行（PP）', 'parallelism-pp'),
+                  lesson('上下文并行（CP）', 'parallelism-cp'),
+                  lesson('专家并行（EP）', 'parallelism-ep'),
+                ],
+              },
+            ],
+          },
           {
             label: '高效微调',
             children: [
@@ -181,6 +197,7 @@ module.exports = [
               },
             ],
           },
+          lesson('高效储存', 'quantization-basics'),
         ],
       },
     ],

@@ -36,8 +36,8 @@
   </div>
   <div class="shell">
     <nav class="method-nav" aria-label="二级导航" data-topic-selector data-topic-current="page" data-topic-scroll="lesson">
-      <a href="#hf-sfttrainer" data-topic-group="llama-factory unsloth rlhf-tools-overview hf-trl openrlhf verl megatron-lm deepspeed vllm sglang chat-layer-overview llama-cpp ollama open-webui opencode openclaw hermes-agent" aria-current="page">工程工具</a>
-      <a href="#engineering-problems" data-topic-group="quantization-basics efficient-finetuning lora qlora rslora loftq dora">工程问题</a>
+      <a href="#hf-sfttrainer" data-topic-group="llama-factory unsloth rlhf-tools-overview hf-trl openrlhf verl megatron-lm deepspeed vllm sglang chat-layer-overview llama-cpp ollama open-webui agent-tools-overview opencode openclaw hermes-agent" aria-current="page">工程工具</a>
+      <a href="#engineering-problems" data-topic-group="training-parallelism parallelism-dp parallelism-tp parallelism-pp parallelism-cp parallelism-ep efficient-finetuning lora qlora rslora loftq dora quantization-basics">工程问题</a>
     </nav>
   </div>
 </header>
@@ -66,20 +66,26 @@
         <summary><span class="tree-index">4.1.3</span> 下游工具</summary>
         <div class="tree-children">
           <a class="tree-link" href="#chat-layer-overview" data-topic-group="llama-cpp ollama open-webui"><span class="tree-index">4.1.3.1</span> 聊天层</a>
-          <a class="tree-link" href="#opencode" data-topic-group="openclaw hermes-agent"><span class="tree-index">4.1.3.2</span> 智能体</a>
+          <a class="tree-link" href="#agent-tools-overview" data-topic-group="opencode openclaw hermes-agent"><span class="tree-index">4.1.3.2</span> 智能体</a>
         </div>
       </details>
     </nav>
     <nav aria-label="工程问题章节" data-topic-tree hidden>
       <p class="sidebar-title">工程问题</p>
       <a class="tree-link" href="#engineering-problems">综述</a>
-      <a class="tree-link" href="#quantization-basics">量化基础知识</a>
+      <details class="tree" data-topic-branch>
+        <summary>高效训练</summary>
+        <div class="tree-children">
+          <a class="tree-link" href="#training-parallelism" data-topic-group="parallelism-dp parallelism-tp parallelism-pp parallelism-cp parallelism-ep">并行化</a>
+        </div>
+      </details>
       <details class="tree" data-topic-branch>
         <summary>高效微调</summary>
         <div class="tree-children">
           <a class="tree-link" href="#efficient-finetuning" data-topic-group="lora qlora rslora loftq dora">Delta Finetuning</a>
         </div>
       </details>
+      <a class="tree-link" href="#quantization-basics">高效储存</a>
     </nav>
   </aside>
   <!-- /course-sidebar -->
@@ -107,9 +113,18 @@
       <a href="#open-webui">Open WebUI</a>
     </nav>
     <nav class="badges" aria-label="智能体专题" data-topic-tabs hidden>
+      <a href="#agent-tools-overview">综述</a>
       <a href="#opencode">OpenCode</a>
       <a href="#openclaw">OpenClaw</a>
       <a href="#hermes-agent">Hermes Agent</a>
+    </nav>
+    <nav class="badges" aria-label="并行化专题" data-topic-tabs hidden>
+      <a href="#training-parallelism">综述</a>
+      <a href="#parallelism-dp">数据并行（DP）</a>
+      <a href="#parallelism-tp">张量并行（TP）</a>
+      <a href="#parallelism-pp">流水线并行（PP）</a>
+      <a href="#parallelism-cp">上下文并行（CP）</a>
+      <a href="#parallelism-ep">专家并行（EP）</a>
     </nav>
     <nav class="badges" aria-label="Delta Finetuning专题" data-topic-tabs hidden>
       <a href="#efficient-finetuning">综述</a>
@@ -183,7 +198,7 @@
         <a href="#unsloth"><small>下一节</small>Unsloth</a>
       </nav>
     </article>
-    <article id="unsloth" data-lesson aria-labelledby="unsloth-title" hidden>
+    <article class="systems-lesson" id="unsloth" data-lesson aria-labelledby="unsloth-title" hidden>
       <header class="chapter">
         <p class="chapter-path">4.1.1.1 <span>制造工具 / SFT 辅助</span></p>
         <h1 id="unsloth-title">Unsloth</h1>
@@ -198,6 +213,44 @@
           <figcaption>Unsloth Studio 训练监控。短跑时可在此查看训练进度、损失和显存用量。 <a href="https://unsloth.ai/docs/new/studio#observability">截图来源</a></figcaption>
         </figure>
         <p class="lesson-source"><a href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide">微调指南</a> · <a href="https://unsloth.ai/docs/get-started/unsloth-notebooks">官方笔记本</a></p>
+      </section>
+      <section class="lesson-section" id="unsloth-dataset-tokens">
+        <h2>SFT、DPO、PPO 的样本怎样变成 Token ID</h2>
+        <figure class="flow">
+          <figcaption>对话样本的编码流程</figcaption>
+          <ol>
+            <li><strong>读取消息</strong><span><code>role</code> 和 <code>content</code></span></li>
+            <li><strong>应用聊天模板</strong><span>插入角色和轮次标记</span></li>
+            <li><strong>分词与查词表</strong><span>输出 <code>input_ids</code></span></li>
+          </ol>
+        </figure>
+        <pre tabindex="0"><code>tokenizer.apply_chat_template(
+    messages, tokenize=True
+)</code></pre>
+        <table class="systems-table unsloth-token-table">
+          <caption>同一道题 <code>prompt: "23 × 17 ="</code></caption>
+          <thead><tr><th scope="col">方法</th><th scope="col">样本字段</th><th scope="col">Token 数组与训练信号</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">SFT</th>
+              <td><code>prompt</code><br><code>completion: " 391"</code></td>
+              <td><code>[<span class="sys-violet">11, 24, 32</span>, <span class="sys-teal">67, 2</span>]</code><br><code>labels = [-100, -100, -100, 67, 2]</code><br>此例只对回答计算预测损失。</td>
+            </tr>
+            <tr>
+              <th scope="row">DPO</th>
+              <td><code>prompt</code><br><code>chosen: " 391"</code><br><code>rejected: " 381"</code></td>
+              <td><code>[<span class="sys-violet">11, 24, 32</span>, <span class="sys-teal">67, 2</span>]</code><br><code>[<span class="sys-violet">11, 24, 32</span>, <span class="sys-teal">89, 2</span>]</code><br>比较两答的对数概率差，以参考策略为基准。</td>
+            </tr>
+            <tr>
+              <th scope="row">PPO</th>
+              <td><code>prompt</code></td>
+              <td><code>[<span class="sys-violet">11, 24, 32</span>] → [<span class="sys-teal">67, 2</span>]</code><br>策略采样回答 → 评分 → 用优势更新生成位置。</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note"><span class="sys-violet">紫色是提示</span>，<span class="sys-teal">绿色是回答</span>。Token ID 为示意。SFT 的 <code>-100</code> 跳过该位置的损失，提示仍作为上下文。</p>
+        <p class="note">经典 RLHF 的两步：偏好对 → 训练奖励模型，然后提示 → 在线采样 → 奖励模型评分 → PPO 更新。</p>
+        <p class="lesson-source"><a href="https://chatgpt.com/share/6b1d362a-1fc4-83ed-a049-ed20685799f1">参考对话</a> · <a href="https://huggingface.co/docs/transformers/chat_templating">聊天模板</a> · <a href="https://huggingface.co/docs/trl/dataset_formats">TRL 数据格式</a> · <a href="https://huggingface.co/docs/trl/sft_trainer#train-on-completion-only">SFT 回答掩码</a> · <a href="https://huggingface.co/docs/trl/dpo_trainer">DPO 训练器</a> · <a href="https://github.com/huggingface/trl/blob/v0.24.0/examples/scripts/ppo/ppo.py">TRL PPO 提示预处理示例</a></p>
       </section>
       <section class="lesson-section" id="unsloth-memory">
         <h2>先定位显存花在哪里</h2>
@@ -822,7 +875,7 @@ for text in read_user_turns():
         <h2>GGUF、量化与上下文</h2>
         <p>GGUF 是推理用的文件格式，通常一起存放模型张量和架构、分词等元数据。文件名中的 <code>Q4_K_M</code> 是量化方案标记。对同一个模型，低比特版本通常占用更少的磁盘和权重内存，回答质量和运行速度还取决于量化方案与硬件。</p>
         <p>运行时还要为 KV Cache 和计算缓冲区留出空间。即使模型文件能装进内存，较长的上下文或较高的并发也会推高开销。新手可以先用小模型和短上下文跑通对话，再按实际任务逐项增加长度和并发。</p>
-        <p class="lesson-source"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md">量化文档</a> · <a href="#quantization-basics">量化基础知识</a> · <a href="#memory">本课程的 KV Cache 估算</a></p>
+        <p class="lesson-source"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md">量化文档</a> · <a href="#quantization-basics">高效储存</a> · <a href="#memory">本课程的 KV Cache 估算</a></p>
       </section>
       <section class="lesson-section" id="llama-cpp-local">
         <h2>在终端和浏览器里试跑</h2>
@@ -943,6 +996,108 @@ SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#ollama"><small>上一节</small>Ollama</a>
+        <a href="#agent-tools-overview"><small>下一节</small>智能体综述</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="agent-tools-overview" data-lesson aria-labelledby="agent-tools-overview-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.1.3.2 <span>下游工具 / 智能体</span></p>
+        <h1 id="agent-tools-overview-title">LLM 如何变成编程助手</h1>
+        <p>示例任务：把批处理程序的默认批大小从 32 改成 64，并运行测试。</p>
+      </header>
+      <section class="lesson-section" id="coding-agent-harness">
+        <h2>模型提出动作，运行时执行</h2>
+        <figure class="flow">
+          <figcaption>模型、运行时与工作区</figcaption>
+          <ol>
+            <li><strong>LLM</strong><span>根据任务、历史和工具定义，提出 <code>read(config.py)</code>。</span></li>
+            <li><strong>智能体运行时</strong><span>解析调用 → 校验参数和权限 → 调用工具。</span></li>
+            <li><strong>工作区</strong><span>读取 <code>config.py</code>，返回 <code>BATCH_SIZE = 32</code>。</span></li>
+          </ol>
+          <p class="agent-feedback"><span aria-hidden="true">↺</span> 运行时把结果写回历史，模型据此决定下一步。</p>
+        </figure>
+        <p class="lesson-source"><a href="https://opencode.ai/docs/tools/">OpenCode 工具文档</a> · <a href="02-environment.html#agent-runtime">从 Token 到行动</a></p>
+      </section>
+      <section class="lesson-section" id="coding-agent-learning">
+        <h2>工具协议的三段式学习</h2>
+        <table class="systems-table quant-methods">
+          <thead><tr><th scope="col">模型要解决什么</th><th scope="col">怎么学会</th><th scope="col">本次任务</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">① 何时调用</th><td><strong>SFT</strong> 示范直接答或调用。<strong>RL</strong> 可用执行结果优化选择。</td><td>改配置先读文件。解释批大小可直接答。</td></tr>
+            <tr><th scope="row">② 调用什么</th><td>后训练学用法。<strong>上下文学习（ICL）</strong>按当前工具定义选工具、填参数。</td><td>选 <code>read</code>，传入 <code>config.py</code>。</td></tr>
+            <tr><th scope="row">③ 怎样输出</th><td>SFT 示范格式。推理时可用模板、示例和约束解码。</td><td>生成带边界标记的 JSON 调用。</td></tr>
+          </tbody>
+        </table>
+        <figure class="flow">
+          <figcaption>从训练到推理</figcaption>
+          <ol>
+            <li><strong>预训练</strong><span>熟悉代码、函数和 JSON。</span></li>
+            <li><strong>后训练</strong><span>SFT 模仿调用轨迹。可选 RL 根据测试等执行结果优化策略。</span></li>
+            <li><strong>推理</strong><span>读取本次工具定义和示例，按当前协议调用。ICL 不更新权重。</span></li>
+          </ol>
+        </figure>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/2302.04761">Toolformer</a> · <a href="https://arxiv.org/html/2505.09388#S4.SS4">Qwen3 多轮工具 RL</a> · <a href="02-environment.html#agent-credit">工具反馈与 Action Mask</a></p>
+      </section>
+      <section class="lesson-section" id="coding-agent-protocol">
+        <h2>同一次调用的三种表示</h2>
+        <figure class="systems-figure agent-protocol">
+          <figcaption>Chat Template 编码输入，Tool Call Parser 解析输出</figcaption>
+          <ol>
+            <li><strong>工具定义 → 聊天模板 → 模型输入</strong>
+              <pre tabindex="0"><code>read(path: string) → 文件内容</code></pre>
+            </li>
+            <li><strong>模型输出 → 调用解析器</strong>
+              <pre tabindex="0"><code>&lt;tool_call&gt;
+{"name":"read","arguments":{"path":"config.py"}}
+&lt;/tool_call&gt;</code></pre>
+            </li>
+            <li><strong>解析器 → 应用收到的 API 字段</strong>
+              <pre tabindex="0"><code>{"tool_calls":[{
+  "id":"call_1", "type":"function",
+  "function":{
+    "name":"read",
+    "arguments":"{\"path\":\"config.py\"}"
+  }
+}]}</code></pre>
+            </li>
+          </ol>
+          <p class="systems-note">模型侧以 Qwen3 的 Hermes 风格为例。边界标签是否对应专用 Token 取决于分词器。应用用 <code>tool_call_id</code> 把工具结果与 <code>call_1</code> 对上。</p>
+        </figure>
+        <details>
+          <summary>更换协议时，哪里容易出错？</summary>
+          <table class="systems-table quant-methods">
+            <thead><tr><th scope="col">变化</th><th scope="col">要检查什么</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">工具改名</th><td><code>read(path)</code> → <code>read_text(file)</code>。模型是否用了本次定义？</td></tr>
+              <tr><th scope="row">编码改了</th><td>模型仍输出 <code>&lt;tool_call&gt;</code>。只读裸 JSON 的解析器会在哪一步失败？</td></tr>
+              <tr><th scope="row">格式合法</th><td>路径仍可能写错。参数、权限和任务结果分别校验。</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <p class="lesson-source"><a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html">Qwen3 函数调用</a> · <a href="https://docs.vllm.ai/en/latest/features/tool_calling/">vLLM 调用解析器</a></p>
+      </section>
+      <section class="lesson-section" id="coding-agent-loop">
+        <h2>把一次调用接成 ReAct 循环</h2>
+        <table class="systems-table quant-methods">
+          <thead><tr><th scope="col">模型提出动作</th><th scope="col">工具返回观察</th><th scope="col">下一步</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">读取配置</th><td>当前值为 32。</td><td>把 32 改成 64。</td></tr>
+            <tr><th scope="row">编辑文件</th><td>修改已写入。</td><td>运行相关测试。</td></tr>
+            <tr><th scope="row">运行测试</th><td>期望 64，实际 32。</td><td>沿测试入口查配置来源。</td></tr>
+            <tr><th scope="row">修正后重跑</th><td>相关测试通过。</td><td>报告改动与验证结果。</td></tr>
+          </tbody>
+        </table>
+        <pre tabindex="0"><code>循环：
+    消息 = 模型(历史, 工具定义)
+    若消息没有工具调用：返回回复
+    历史加入(消息)
+    对每个调用：
+        结果 = 校验并执行(调用)  # 拒绝或失败也返回结果
+        历史加入(工具消息, 调用 ID, 结果)</code></pre>
+        <p class="lesson-source"><a href="03-inference.html#react">本课程的 ReAct 章节</a> · <a href="https://arxiv.org/abs/2210.03629">ReAct 论文</a> · <a href="https://chatgpt.com/share/6b1d3516-58ec-83ed-b0af-9cd42d3eeefc">参考对话</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#open-webui"><small>上一节</small>Open WebUI</a>
         <a href="#opencode"><small>下一节</small>OpenCode</a>
       </nav>
     </article>
@@ -981,7 +1136,7 @@ SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
         <p class="lesson-source"><a href="https://opencode.ai/docs/agents/">Plan 与 Build</a> · <a href="https://opencode.ai/docs/permissions/">权限配置</a></p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
-        <a href="#open-webui"><small>上一节</small>Open WebUI</a>
+        <a href="#agent-tools-overview"><small>上一节</small>智能体综述</a>
         <a href="#openclaw"><small>下一节</small>OpenClaw</a>
       </nav>
     </article>
@@ -1090,102 +1245,237 @@ SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#hermes-agent"><small>上一节</small>Hermes Agent</a>
-        <a href="#quantization-basics"><small>下一节</small>量化基础知识</a>
+        <a href="#training-parallelism"><small>下一节</small>并行化综述</a>
       </nav>
     </article>
-    <article class="systems-lesson" id="quantization-basics" data-lesson aria-labelledby="quantization-title" hidden>
+    <article class="systems-lesson" id="training-parallelism" data-lesson aria-labelledby="training-parallelism-title" hidden>
       <header class="chapter">
-        <p class="chapter-path">4.2.1 <span>工程化 / 工程问题</span></p>
-        <h1 id="quantization-title">量化基础知识</h1>
-        <p>为什么一个 7B 模型的 FP16 权重约为 14 GB，换成 4 位后理论上只要 3.5 GB？先看一个数怎样存，再看量化怎样用整数编码近似原来的小数。</p>
+        <p class="chapter-path">4.2.1.1 <span>工程化 / 工程问题 / 高效训练 / 并行化</span></p>
+        <h1 id="training-parallelism-title">并行化综述</h1>
+        <p>模型权重能存下，训练时仍可能显存不足。一次训练还要保存反向传播需要的中间结果和梯度，并维护跨步更新参数的优化器状态。理解这些开销之后，就能判断并行化该切批次、矩阵、网络层、序列，还是专家。</p>
       </header>
-
-      <section class="lesson-section" id="quantization-bits">
-        <h2>bit、Byte 与模型参数</h2>
-        <p>模型参数是训练学到的数。比如用 <code>0.6 × 面积 + 0.4 × 楼层</code> 做一个简化的预测，0.6 和 0.4 就是模型的权重。7B 模型大约有 70 亿个参数，这里的 B 指 <strong>billion（十亿）</strong>。</p>
-        <p>一个 <strong>bit（比特）</strong>只能取 0 或 1。4 个 bit 有 2<sup>4</sup> = 16 种编码。一个 <strong>Byte（字节，B）</strong>等于 8 bit，因此 16 bit 等于 2 字节。在容量单位里，1 GB = 10<sup>9</sup> 字节，1 GiB = 2<sup>30</sup> 字节。</p>
+      <section class="lesson-section" id="parallelism-training-memory">
+        <h2>存一个模型和训练它，分别要留什么</h2>
+        <p>一份只含模型权重的文件，回答的是「训练好的参数值是多少」。训练的每一步则需要先用当前权重做前向，保存部分<strong>激活值</strong>供反向使用，再计算损失对参数的<strong>梯度</strong>，最后用优化器更新权重。激活来自这批输入，梯度描述这一步的局部斜率，优化器状态会跨训练步保留。</p>
+        <p>参数、梯度和 AdamW 的逐参数状态主要随可训练参数量增长。激活值还依赖微批大小、序列长度、网络宽度和层数。即使模型和优化器配置相同，只把输入序列变长，也可能因激活值和算子临时缓冲区而耗尽显存。训练峰值还可能包含通信缓冲，能否装进显存需要按运行配置测量。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/html/1910.02054">ZeRO 论文的训练内存拆解</a> · <a href="#quantization-basics">高效储存中的纯权重估算</a></p>
       </section>
-
-      <section class="lesson-section" id="quantization-fp16">
-        <h2>FP16 怎样存一个小数？</h2>
-        <p>浮点数类似二进制的科学计数法。比如 0.75 可以写成 1.5 × 2<sup>−1</sup>。指数决定数量级，有效数字决定这个数量级内能区分多细的数。FP16（半精度浮点数）用 16 bit 存一个数，并把这 16 位分成三个字段。</p>
-        <figure class="systems-figure">
-          <figcaption>0.75 的 FP16 编码</figcaption>
-          <div role="img" aria-label="符号 0，指数 01110，尾数的小数部分 1000000000">
-            <div class="quant-fp16" aria-hidden="true">
-              <span class="sys-amber">0</span>
-              <span class="sys-violet">0</span><span class="sys-violet">1</span><span class="sys-violet">1</span><span class="sys-violet">1</span><span class="sys-violet">0</span>
-              <span class="sys-teal">1</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span>
-              <span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span>
-            </div>
-          </div>
-          <div class="quant-fp16-key">
-            <span class="sys-amber">符号 · 1 位</span>
-            <span class="sys-violet">指数 · 5 位</span>
-            <span class="sys-teal">尾数的小数部分 · 10 位</span>
-          </div>
-          <p class="systems-note">符号位决定正负。FP16 无法精确存下所有小数，例如 0.1 需要舍入，而 0.75 可以精确表示。</p>
-        </figure>
+      <section class="lesson-section" id="parallelism-optimizer-state">
+        <h2>优化器状态记录了什么</h2>
+        <p>以 AdamW 的单个参数为例，每一步反向得到梯度 <var>g</var><sub>t</sub>。优化器还维护两个随步数更新的值。<var>m</var> 是梯度的指数移动平均，给出较平滑的方向。<var>v</var> 是梯度平方的指数移动平均，反映近期梯度的尺度。两者按参数逐元素维护。</p>
+        <div class="formula"><div class="math-scroll"><div class="pg-typeset">
+          <!-- pg-tex
+          \begin{aligned}
+          m_t &= \beta_1 m_{t-1} + (1-\beta_1)g_t\\
+          v_t &= \beta_2 v_{t-1} + (1-\beta_2)g_t^2
+          \end{aligned}
+          -->
+          <!-- pg-math-output -->
+          <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>m</mi><mi>t</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>β</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>g</mi><mi>t</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>v</mi><mi>t</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>β</mi><mn>2</mn></msub><msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>β</mi><mn>2</mn></msub><mo stretchy="false">)</mo><msubsup><mi>g</mi><mi>t</mi><mn>2</mn></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+m_t &amp;= \beta_1 m_{t-1} + (1-\beta_1)g_t\\
+v_t &amp;= \beta_2 v_{t-1} + (1-\beta_2)g_t^2
+\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7241em;vertical-align:-1.1121em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6121em;"><span style="top:-3.7721em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.2479em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1121em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6121em;"><span style="top:-3.7721em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-2.2479em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1121em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+          <!-- /pg-math-output -->
+        </div></div></div>
+        <p>AdamW 先对两个矩估计做偏差修正，再用修正后的 <var>m</var> 除以「修正后的 <var>v</var> 的平方根 + 一个小常数」，确定自适应更新。权重衰减单独应用。即使两次训练此刻权重和当前梯度相同，只要历史梯度不同，下一步也可能不同。保存可恢复训练的检查点时，需要同时保存优化器状态和相关步数。</p>
+        <p class="lesson-source"><a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html">PyTorch AdamW 更新规则</a></p>
+      </section>
+      <section class="lesson-section" id="parallelism-sixteen-bytes">
+        <h2>16 字节怎么来，换算成多少倍</h2>
+        <p>以<strong>全参数混合精度 AdamW</strong>的一种常见布局为例。计算使用 16 位权重和梯度，另外保留一份 FP32 主权重来累积小幅更新，两组 AdamW 矩估计也使用 FP32。先按未分片的一份模型状态计算。</p>
         <table class="systems-table">
-          <thead><tr><th scope="col">格式</th><th scope="col">位宽</th><th scope="col">每参数字节数</th><th scope="col">编码方式</th></tr></thead>
+          <thead><tr><th scope="col">每个参数对应的数据</th><th scope="col">精度</th><th scope="col">字节</th></tr></thead>
           <tbody>
-            <tr><th scope="row">FP32</th><td>32 bit</td><td>4</td><td>1 / 8 / 23</td></tr>
-            <tr><th scope="row">FP16</th><td>16 bit</td><td>2</td><td>1 / 5 / 10</td></tr>
-            <tr><th scope="row">BF16</th><td>16 bit</td><td>2</td><td>1 / 8 / 7</td></tr>
-            <tr><th scope="row">INT8</th><td>8 bit</td><td>1</td><td>有符号整数 −128 至 127</td></tr>
-            <tr><th scope="row">INT4</th><td>4 bit</td><td>0.5（打包后）</td><td>有符号整数 −8 至 7</td></tr>
+            <tr><th scope="row">计算用权重</th><td>FP16 / BF16</td><td>2</td></tr>
+            <tr><th scope="row">梯度</th><td>FP16 / BF16</td><td>2</td></tr>
+            <tr><th scope="row">主权重</th><td>FP32</td><td>4</td></tr>
+            <tr><th scope="row">梯度一阶矩 <var>m</var></th><td>FP32</td><td>4</td></tr>
+            <tr><th scope="row">梯度二阶原点矩 <var>v</var></th><td>FP32</td><td>4</td></tr>
           </tbody>
+          <tfoot><tr><th scope="row" colspan="2">模型状态合计</th><td><strong>16</strong></td></tr></tfoot>
         </table>
-        <p>浮点三项依次为符号、指数、尾数的小数位。BF16 和 FP16 同样占 2 字节。BF16 指数位更多，能表示的数量级更广，FP16 的小数位更多，在相同的正常数数量级下分得更细。</p>
-        <figure class="systems-figure" data-weight-size>
-          <figcaption>估算一份模型权重占多少空间</figcaption>
-          <div class="systems-controls quant-controls">
-            <label>参数量<select data-weight-count><option value="1">1B</option><option value="7" selected>7B</option><option value="14">14B</option><option value="32">32B</option><option value="70">70B</option></select></label>
-            <label>存储格式<select data-weight-bits><option value="32">FP32</option><option value="16" selected>FP16</option><option value="16">BF16</option><option value="8">INT8</option><option value="4">INT4</option></select></label>
-          </div>
-          <output class="systems-result">70 亿 × 2 字节 = 14 GB（约 13.04 GiB）</output>
-          <p class="systems-note">假设所有参数都用同一种格式。实际文件还可能包含缩放因子、零点、元数据和高精度张量。运行显存还要加上 <a href="#memory">KV Cache</a> 和计算缓冲区。</p>
-        </figure>
+        <p>7B 模型按这套布局需要约 7 × 16 = <strong>112 GB</strong> 的模型状态，激活和临时缓冲另算。同一模型若只存 16 位权重，约为 14 GB，因此状态容量是纯权重的 <strong>8 倍</strong>。若以理想的 8 位纯权重为基准，约为 7 GB，才得到 <strong>16 倍</strong>。实际量化文件还可能存缩放因子和元数据。</p>
+        <p>采用 FP32 梯度、低精度优化器状态、冻结部分参数或跨卡分片时，每卡开销会随之变化。仅两组 FP32 矩估计在本例中占每参数 8 字节，主权重的 4 字节单列计算。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/1710.03740">混合精度训练与 FP32 主权重</a> · <a href="#deepspeed-zero">用 ZeRO 分摊 7B 模型状态</a></p>
       </section>
-
-      <section class="lesson-section" id="quantization-int4">
-        <h2>INT4 怎样近似原来的浮点权重？</h2>
-        <p>4 位只有 16 种编码。采用二进制补码时，有符号 INT4 的范围是 −8 至 7，无符号 UINT4 则是 0 至 15。例如同一组位 <code>1111</code>，按补码读是 −1，按无符号整数读是 15。理想打包时，一个字节可以存两个 4 位编码。</p>
-        <p>用缩放因子 <code>s</code> 指定相邻两个编码代表的实数相差多少。下面用零点为 0 的线性量化演示。先算 <code>w / s</code>，舍入到最近整数，再限制到 [−8, 7] 得到编码 <code>q</code>。近似权重等于 <code>s × q</code>。恰好在中点时取偶数。</p>
-        <figure class="systems-figure" data-int4-demo>
-          <figcaption>一个小数，怎样落到 16 个等级上？</figcaption>
-          <div class="systems-controls quant-controls">
-            <label>原始权重 <span data-int4-weight-label>0.523</span><input type="range" min="-1600" max="1600" value="523" data-int4-weight></label>
-            <label>缩放因子 <select data-int4-scale><option value="50">0.05</option><option value="100" selected>0.10</option><option value="200">0.20</option></select></label>
-          </div>
-          <output class="systems-result">舍入为 5，存入 0101，近似值 0.500，绝对误差 0.023。</output>
-          <p class="systems-note">先保留 0.523，把缩放从 0.10 改成 0.05，看编码是否触及上限。更小的缩放带来更密的等级，也会缩窄可覆盖的区间。</p>
-        </figure>
-        <p>非对称量化还可以给实数 0 指定整数编码 <code>z</code>（零点），用 <code>s × (q − z)</code> 近似原值。把一整层分成若干组、每组单独估计缩放，也能降低少数大权重对其他权重的影响，代价是多存一些缩放因子。<a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/work-with-quantized-types.html">TensorRT 量化文档</a></p>
+      <section class="lesson-section" id="parallelism-dimensions">
+        <h2>在训练流程的哪里切开</h2>
+        <dl class="systems-grid systems-terms">
+          <div><dt><a href="#parallelism-dp">DP · 切批次</a></dt><dd>同一组权重同时处理不同样本，最后归约梯度。标准 DDP 复制模型状态，主要收益是提高样本吞吐。</dd></div>
+          <div><dt><a href="#parallelism-tp">TP · 切层内矩阵</a></dt><dd>多张卡合算同一层，拼接输出块或相加部分结果。适合单个权重矩阵或算子已经给单卡造成压力的情况。</dd></div>
+          <div><dt><a href="#parallelism-pp">PP · 切网络深度</a></dt><dd>各卡负责不同的层，微批按顺序通过各阶段，相邻阶段传递激活与梯度。适合把深模型分段装入显存。</dd></div>
+          <div><dt><a href="#parallelism-cp">CP · 切单条序列</a></dt><dd>各卡负责不同的 Query 位置，并交换所需的 K/V 或合并归一化结果。适合分摊长序列的激活和注意力计算。</dd></div>
+          <div><dt><a href="#parallelism-ep">EP · 切 MoE 专家</a></dt><dd>各卡承载不同专家，按路由收发 Token，再按原权重合并专家输出。适合分摊专家参数与计算。</dd></div>
+        </dl>
+        <p><strong>数学等效性</strong>指按相同样本、初始参数、全局损失定义和优化器更新规则计算，在精确算术下可恢复相同的前向、梯度及更新。含 Dropout 的实验还需对齐随机因素。浮点求和顺序或计算内核改变时，实际结果允许有舍入差异。</p>
+        <p class="lesson-source"><a href="https://chatgpt.com/share/6b1d32f4-c804-83eb-a3a6-459c181aa6de">参考对话</a> · <a href="https://docs.nvidia.com/megatron/parallelism-guide">Megatron Core 并行策略</a></p>
       </section>
-
-      <section class="lesson-section" id="quantization-methods">
-        <h2>常见技术分别量化什么？</h2>
-        <table class="systems-table quant-methods">
-          <thead><tr><th scope="col">技术</th><th scope="col">怎么做</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">权重量化<br>GPTQ / AWQ</th><td>常见做法是用 4 位存权重，激活仍用 16 位浮点（W4A16）。GPTQ 逐层量化权重并补偿误差。AWQ 利用校准输入的激活统计，缩放对输出影响较大的通道。<a href="https://arxiv.org/abs/2210.17323">GPTQ</a> · <a href="https://arxiv.org/abs/2306.00978">AWQ</a></td></tr>
-            <tr><th scope="row">权重和激活量化<br>SmoothQuant</th><td>将权重和中间激活都量化到 8 位（W8A8）。SmoothQuant 先对权重、激活做配对缩放，把激活中的离群值影响转移到较易量化的权重上。<a href="https://arxiv.org/abs/2211.10438">SmoothQuant</a></td></tr>
-            <tr><th scope="row">量化模型微调<br>QLoRA</th><td>用 4 位 NF4 保存冻结的基础模型，并训练 LoRA 适配器。NF4 的 16 个等级按分布设计，间距可以不同。训练时的计算精度还能单独设置。<a href="https://arxiv.org/abs/2305.14314">QLoRA</a></td></tr>
-          </tbody>
-        </table>
-        <p>GPTQ、AWQ 和 SmoothQuant 属于训练后量化（PTQ），在已有模型上做转换，常用代表性输入做校准。量化感知训练（QAT）则在训练或微调的前向过程中模拟量化误差，让参与训练的参数适应部署精度。</p>
-        <p>选方案时，分别看模型质量、峰值显存和实际推理速度。权重位宽决定理论存储量，速度还取决于硬件、推理引擎的低精度算子以及实际请求长度和并发。看见 <code>Q4_K_M</code> 这样的文件标签，可以到 <a href="#llama-cpp-gguf">llama.cpp 的 GGUF 小节</a>继续看怎样识别量化方案。</p>
+      <section class="lesson-section" id="parallelism-example">
+        <h2>八张 GPU 怎样组合</h2>
+        <p>在稠密 Transformer 中用 TP=2、PP=2、DP=2、CP=1。四张卡组成一个模型副本，每个副本分为两段，每段由两张卡计算层内张量。一共两个副本，各自读取不同样本。每个副本每个微批 2 条样本、累积 8 个微批后更新，全局批量是 2 × 8 × 2 = 32 条。</p>
+        <p>若改为 TP=4、PP=2、DP=1，八张卡共同执行一个副本。保留同一全局批量时，每微批依然为 2 条，可累积 16 个微批。两种布局可以计算同一个更新，但层内通信量、流水线等待和显存峰值可能不同。</p>
+        <p class="lesson-source"><a href="#megatron-workflow">Megatron-LM 并行布局计算器</a></p>
       </section>
-
-      <section class="lesson-section review problem-card-review" id="quantization-review">
-        <h2>练习</h2>
-        <p>14B 模型用 FP16 存纯权重需要多少 GB？若改用打包 INT4，又是多少 GB？</p>
-        <details><summary>查看答案</summary><p>FP16 为 14 × 2 = 28 GB。INT4 为 14 × 0.5 = 7 GB，未计入缩放因子和其他开销。</p></details>
-        <p class="lesson-source">入门示例参考<a href="https://chatgpt.com/share/6b1ab12b-9de8-83ed-9129-7f0aaa48601a">分享对话「科普 FP16 权重概念」</a>。</p>
+      <section class="lesson-section" id="parallelism-diagnosis">
+        <h2>从具体瓶颈选第一组配置</h2>
+        <p>先用显存峰值和计算时间线判断瓶颈。单层超出容量时试 TP，太多层堆在同一卡时试 PP，拉长序列才出现激活压力时试 CP，MoE 专家参数太大时试 EP。模型和训练状态能放下、目标是加快批量处理时，先试 DP。</p>
+        <p>如果主要压力来自副本重复保存的参数、梯度或优化器状态，可在数据并行组里评估 FSDP 或 ZeRO。比较布局时固定模型、序列长度和每次更新的样本或有效 Token，再看峰值显存、训练 Token 吞吐和通信等待时间。</p>
+        <p class="lesson-source"><a href="#deepspeed-zero">DeepSpeed 训练状态分片算例</a></p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#engineering-problems"><small>上一节</small>工程问题</a>
+        <a href="#parallelism-dp"><small>下一节</small>数据并行（DP）</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="parallelism-dp" data-lesson aria-labelledby="parallelism-dp-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.2.1.1.1 <span>高效训练 / 并行化</span></p>
+        <h1 id="parallelism-dp-title">数据并行（DP）</h1>
+        <p>把一个全局批次分给多个模型副本。每个副本用相同权重算自己的样本，随后一起计算全局梯度。</p>
+      </header>
+      <section class="lesson-section" id="parallelism-dp-equivalence">
+        <h2>数学等效性 · 梯度可以按样本相加</h2>
+        <p>设第 <var>i</var> 张卡用同一组参数，对 <var>n</var><sub>i</sub> 个有效项求局部平均梯度 <var>g</var><sub>i</sub>。损失由各项相加时，全局平均梯度是各局部梯度按有效项数量加权后的平均。</p>
+        <div class="formula"><div class="math-scroll"><div class="pg-typeset">
+            <!-- pg-tex
+            g=\frac{\sum_i n_i g_i}{\sum_i n_i}
+            -->
+            <!-- pg-math-output -->
+            <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub><msub><mi>g</mi><mi>i</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>n</mi><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">g=\frac{\sum_i n_i g_i}{\sum_i n_i}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4254em;vertical-align:-0.9857em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4397em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.6897em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9857em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+            <!-- /pg-math-output -->
+        </div></div></div>
+        <p>两卡有效项一样多时，局部梯度 2 和 6 平均得 4。如果两边分别有 1 和 3 个有效项，全局平均是 (1 × 2 + 3 × 6) ÷ 4 = 5。做语言模型训练时，有效项可指参与损失的 Token。若各卡有效 Token 数不同，要对齐全局分母，才能恢复整批损失的梯度。</p>
+        <p>在标准 DDP 中，All-Reduce 让副本得到归约后的梯度。副本从相同的参数和优化器状态出发，按相同的全局梯度更新。梯度裁剪等全局操作也应作用于正确归约后的梯度。</p>
+        <p class="lesson-source"><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">PyTorch DDP 文档</a></p>
+      </section>
+      <section class="lesson-section" id="parallelism-dp-use">
+        <h2>解决的问题 · 用多卡提高样本吞吐</h2>
+        <p>适合模型副本能放进单卡、训练时间主要花在处理大量样本的场景。各卡能独立做多数前向和反向计算，通信主要是梯度同步，部分可与反向传播重叠。标准 DDP 会复制模型与训练状态，遇到副本显存瓶颈时可考虑分片。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#training-parallelism"><small>上一节</small>并行化综述</a>
+        <a href="#parallelism-tp"><small>下一节</small>张量并行（TP）</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="parallelism-tp" data-lesson aria-labelledby="parallelism-tp-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.2.1.1.2 <span>高效训练 / 并行化</span></p>
+        <h1 id="parallelism-tp-title">张量并行（TP）</h1>
+        <p>让多张 GPU 共同完成同一层的矩阵运算，每张卡持有它负责的权重块。</p>
+      </header>
+      <section class="lesson-section" id="parallelism-tp-equivalence">
+        <h2>数学等效性 · 分块乘积拼接或求和</h2>
+        <p>对线性层 <var>Y</var> = <var>XW</var>，沿输出维切权重时，各卡拿到同样的输入，分别产出不同输出列。沿输入维切时，各卡取对应的输入块，计算同一批输出的部分贡献。</p>
+        <div class="formula"><div class="math-scroll"><div class="pg-typeset">
+            <!-- pg-tex
+            \begin{aligned}X[\,W_0\;W_1\,]&=[\,XW_0\;XW_1\,]\\XW&=X_0W_0+X_1W_1\end{aligned}
+            -->
+            <!-- pg-math-output -->
+            <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>X</mi><mo stretchy="false">[</mo><mtext> </mtext><msub><mi>W</mi><mn>0</mn></msub><mtext>  </mtext><msub><mi>W</mi><mn>1</mn></msub><mtext> </mtext><mo stretchy="false">]</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">[</mo><mtext> </mtext><mi>X</mi><msub><mi>W</mi><mn>0</mn></msub><mtext>  </mtext><mi>X</mi><msub><mi>W</mi><mn>1</mn></msub><mtext> </mtext><mo stretchy="false">]</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>X</mi><mi>W</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>X</mi><mn>0</mn></msub><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><msub><mi>X</mi><mn>1</mn></msub><msub><mi>W</mi><mn>1</mn></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}X[\,W_0\;W_1\,]&amp;=[\,XW_0\;XW_1\,]\\XW&amp;=X_0W_0+X_1W_1\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mopen">[</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mclose">]</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">[</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mclose">]</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+            <!-- /pg-math-output -->
+        </div></div></div>
+        <p>例如算 3 × 2 + 5 × 4，两卡先分别得到 6 和 20，归约后仍是 26。偏置应在归约后加一次。若下一层可以消费分片输出，拼接关系可保留在分布式布局里。反向也按矩阵求导拆分，跨分片贡献在相应位置累加。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/1909.08053">Megatron-LM 论文</a></p>
+      </section>
+      <section class="lesson-section" id="parallelism-tp-use">
+        <h2>解决的问题 · 单层太宽或太大</h2>
+        <p>单个权重矩阵或算子已经给单卡造成容量压力时，TP 能分摊这一层。许多 Transformer 层都需要层内归约，TP 组通常放在高速互联内。跨卡传输与等待能否抵消节省的计算时间，需要实测。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#parallelism-dp"><small>上一节</small>数据并行（DP）</a>
+        <a href="#parallelism-pp"><small>下一节</small>流水线并行（PP）</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="parallelism-pp" data-lesson aria-labelledby="parallelism-pp-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.2.1.1.3 <span>高效训练 / 并行化</span></p>
+        <h1 id="parallelism-pp-title">流水线并行（PP）</h1>
+        <p>沿网络深度切分模型。每个微批仍按原顺序走过各阶段，不同微批可以同时占用不同阶段。</p>
+      </header>
+      <section class="lesson-section" id="parallelism-pp-equivalence">
+        <h2>数学等效性 · 保留复合顺序和链式法则</h2>
+        <p>把网络切成前半段 <var>f</var><sub>0</sub> 和后半段 <var>f</var><sub>1</sub>。第一段发送中间激活 <var>h</var>，第二段得到同一个输出 <var>y</var>，再把损失对 <var>h</var> 的梯度传回第一段。</p>
+        <div class="formula"><div class="math-scroll"><div class="pg-typeset">
+            <!-- pg-tex
+            \begin{aligned}h&=f_0(x),\quad y=f_1(h)\\\nabla_{\theta_0}L&=\left(\frac{\partial h}{\partial\theta_0}\right)^{\!T}\nabla_hL\end{aligned}
+            -->
+            <!-- pg-math-output -->
+            <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>h</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>f</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><mi>y</mi><mo>=</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi mathvariant="normal">∇</mi><msub><mi>θ</mi><mn>0</mn></msub></msub><mi>L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msup><mrow><mo fence="true">(</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>h</mi></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>θ</mi><mn>0</mn></msub></mrow></mfrac><mo fence="true">)</mo></mrow><mrow><mtext> ⁣</mtext><mi>T</mi></mrow></msup><msub><mi mathvariant="normal">∇</mi><mi>h</mi></msub><mi>L</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}h&amp;=f_0(x),\quad y=f_1(h)\\\nabla_{\theta_0}L&amp;=\left(\frac{\partial h}{\partial\theta_0}\right)^{\!T}\nabla_hL\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:4.1313em;vertical-align:-1.8156em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.3156em;"><span style="top:-5.1569em;"><span class="pstrut" style="height:3.6812em;"></span><span class="mord"><span class="mord mathnormal">h</span></span></span><span style="top:-2.8156em;"><span class="pstrut" style="height:3.6812em;"></span><span class="mord"><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0278em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.8156em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.3156em;"><span style="top:-5.1569em;"><span class="pstrut" style="height:3.6812em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span></span></span><span style="top:-2.8156em;"><span class="pstrut" style="height:3.6812em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="minner"><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.6812em;"><span style="top:-3.9029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mspace mtight" style="margin-right:-0.1952em;"></span><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.8156em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+            <!-- /pg-math-output -->
+        </div></div></div>
+        <p>用同步流水线时，同一次更新的所有微批都使用该步对应的参数，按全局损失权重积累各微批的梯度，最后统一更新。这样可恢复整批更新。若微批间使用了不同版本的权重，等效条件便发生变化。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/1811.06965">GPipe 论文</a></p>
+      </section>
+      <section class="lesson-section" id="parallelism-pp-use">
+        <h2>解决的问题 · 不同阶段分担深模型</h2>
+        <p>两阶段、两个微批 A 和 B 的前向示意如下。第 2 拍同时执行 A 的后半段和 B 的前半段。首尾空格是流水线填充和排空形成的等待，完整的训练还要调度反向。</p>
+        <table class="systems-table">
+          <thead><tr><th scope="col">阶段</th><th scope="col">第 1 拍</th><th scope="col">第 2 拍</th><th scope="col">第 3 拍</th></tr></thead>
+          <tbody><tr><th scope="row">前半段</th><td class="sys-violet">A</td><td class="sys-teal">B</td><td>等待</td></tr>
+          <tr><th scope="row">后半段</th><td>等待</td><td class="sys-violet">A</td><td class="sys-teal">B</td></tr></tbody>
+        </table>
+        <p>较多微批通常有助于摊薄首尾空闲。还要检查各阶段耗时是否均衡，以及阶段边界的激活和梯度在互联上传输需要多久。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#parallelism-tp"><small>上一节</small>张量并行（TP）</a>
+        <a href="#parallelism-cp"><small>下一节</small>上下文并行（CP）</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="parallelism-cp" data-lesson aria-labelledby="parallelism-cp-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.2.1.1.4 <span>高效训练 / 并行化</span></p>
+        <h1 id="parallelism-cp-title">上下文并行（CP）</h1>
+        <p>把同一条长序列的不同 Token 位置分给多卡。每张卡负责一部分 Query，同时获取这些 Query 能看到的 K/V。</p>
+      </header>
+      <section class="lesson-section" id="parallelism-cp-equivalence">
+        <h2>数学等效性 · 每个 Query 仍在完整可见范围归一化</h2>
+        <p>对 Query <var>q</var>，将原有掩码允许的位置记为 <var>J</var>。令 <var>s</var><sub>j</sub> 是它与第 <var>j</var> 个 Key 的缩放点积。如果把 <var>J</var> 划成不相交的块 <var>J</var><sub>b</sub>，分子和分母都可按块累加。下面是精确算术下的写法。</p>
+        <div class="formula"><div class="math-scroll"><div class="pg-typeset">
+            <!-- pg-tex
+            o(q)=\frac{\sum_b\sum_{j\in J_b}e^{s_j}v_j}{\sum_b\sum_{j\in J_b}e^{s_j}}
+            -->
+            <!-- pg-math-output -->
+            <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>o</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mi>b</mi></munder><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>J</mi><mi>b</mi></msub></mrow></munder><msup><mi>e</mi><msub><mi>s</mi><mi>j</mi></msub></msup><msub><mi>v</mi><mi>j</mi></msub></mrow><mrow><munder><mo>∑</mo><mi>b</mi></munder><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><msub><mi>J</mi><mi>b</mi></msub></mrow></munder><msup><mi>e</mi><msub><mi>s</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">o(q)=\frac{\sum_b\sum_{j\in J_b}e^{s_j}v_j}{\sum_b\sum_{j\in J_b}e^{s_j}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">o</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.6976em;vertical-align:-1.1218em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5758em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1864em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1786em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">∈</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0962em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6065em;"><span style="top:-3.0051em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.8258em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1864em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1786em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">∈</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.3488em;margin-left:-0.0962em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1512em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4358em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2819em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1218em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+            <!-- /pg-math-output -->
+        </div></div></div>
+        <p>各卡可交换远端 K/V，或流式读取分块并合并 softmax 的分子和归一化量。数值稳定的实现会统一处理每块的指数缩放。只在本块做 softmax 会改变分母。反向中，来自各 Query 分片的 K/V 梯度也要正确累加到对应位置。</p>
+        <p class="lesson-source"><a href="https://docs.nvidia.com/megatron/parallelism-guide#context-parallelism-cp">Megatron Core 上下文并行</a> · <a href="https://arxiv.org/abs/2310.01889">Ring Attention 论文</a></p>
+      </section>
+      <section class="lesson-section" id="parallelism-cp-use">
+        <h2>解决的问题 · 长序列挤占激活显存</h2>
+        <p>例如四张卡处理 128K Token，每卡负责约四分之一的 Query 位置。对于因果语言模型，靠后位置仍可读取更早的可见 Token。CP 分摊激活和注意力工作，代价是跨卡传输；在保持稠密注意力语义时，总计算量仍随序列长度近似二次增长。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#parallelism-pp"><small>上一节</small>流水线并行（PP）</a>
+        <a href="#parallelism-ep"><small>下一节</small>专家并行（EP）</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="parallelism-ep" data-lesson aria-labelledby="parallelism-ep-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.2.1.1.5 <span>高效训练 / 并行化</span></p>
+        <h1 id="parallelism-ep-title">专家并行（EP）</h1>
+        <p>把 MoE 层的专家分散到多张卡。路由器为每个 Token 选专家，运行时把 Token 的激活送往承载对应专家的卡。</p>
+      </header>
+      <section class="lesson-section" id="parallelism-ep-equivalence">
+        <h2>数学等效性 · 路由和加权汇合保持一致</h2>
+        <p>设路由器为 Token 表示 <var>x</var> 选中专家集合 <var>S</var>(<var>x</var>)，为专家 <var>e</var> 给出权重 <var>a</var><sub>e</sub>(<var>x</var>)。把这些专家放在不同 GPU 后，仍执行各自的变换，并把输出按 Token 原位置汇合。</p>
+        <div class="formula"><div class="math-scroll"><div class="pg-typeset">
+            <!-- pg-tex
+            y(x)=\sum_{e\in S(x)}a_e(x)\,E_e(x)
+            -->
+            <!-- pg-math-output -->
+            <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>e</mi><mo>∈</mo><mi>S</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></munder><msub><mi>a</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mtext> </mtext><msub><mi>E</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y(x)=\sum_{e\in S(x)}a_e(x)\,E_e(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.566em;vertical-align:-1.516em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.809em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">e</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.0576em;">S</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">x</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.516em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span>
+            <!-- /pg-math-output -->
+        </div></div></div>
+        <p>例如同一个 Token 路由到两张卡上的两个专家，权重分别是 0.7 和 0.3。收回专家输出后仍按 0.7 和 0.3 加权。等效要求专家参数、路由结果、权重和容量或丢弃策略一致，反向时也要把梯度送回对应分支。</p>
+        <p class="lesson-source"><a href="https://docs.nvidia.com/megatron/parallelism-guide#expert-parallelism-ep">Megatron Core 专家并行</a> · <a href="https://arxiv.org/abs/2006.16668">GShard 论文</a></p>
+      </section>
+      <section class="lesson-section" id="parallelism-ep-use">
+        <h2>解决的问题 · 专家权重难以集中在一张卡</h2>
+        <p>例如 64 个独立专家可在 8 张 EP 卡上各放 8 个。常见运行方式用 All-to-All 派发 Token 激活并收回结果。若大量 Token 被路由到少数专家，承载这些专家的卡会成为慢点。测量时同时看专家负载、派发流量和等待时间。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#parallelism-cp"><small>上一节</small>上下文并行（CP）</a>
         <a href="#efficient-finetuning"><small>下一节</small>Delta Finetuning 综述</a>
       </nav>
     </article>
@@ -1247,7 +1537,7 @@ W &amp;= W_0+\Delta W\\
         <p>这几种改法针对的是不同环节。例如，用 4 位存底座时，也可以考虑用量化误差来初始化适配器。</p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
-        <a href="#quantization-basics"><small>上一节</small>量化基础知识</a>
+        <a href="#parallelism-ep"><small>上一节</small>专家并行（EP）</a>
         <a href="#lora"><small>下一节</small>LoRA</a>
       </nav>
     </article>
@@ -1442,6 +1732,102 @@ B &amp;: d_{\mathrm{out}}\times r
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#loftq"><small>上一节</small>LoftQ</a>
+        <a href="#quantization-basics"><small>下一节</small>高效储存</a>
+      </nav>
+    </article>
+    <article class="systems-lesson" id="quantization-basics" data-lesson aria-labelledby="quantization-title" hidden>
+      <header class="chapter">
+        <p class="chapter-path">4.2.3 <span>工程化 / 工程问题</span></p>
+        <h1 id="quantization-title">高效储存</h1>
+        <p>为什么一个 7B 模型的 FP16 权重约为 14 GB，换成 4 位后理论上只要 3.5 GB？先看一个数怎样存，再看量化怎样用整数编码近似原来的小数。</p>
+      </header>
+
+      <section class="lesson-section" id="quantization-bits">
+        <h2>bit、Byte 与模型参数</h2>
+        <p>模型参数是训练学到的数。比如用 <code>0.6 × 面积 + 0.4 × 楼层</code> 做一个简化的预测，0.6 和 0.4 就是模型的权重。7B 模型大约有 70 亿个参数，这里的 B 指 <strong>billion（十亿）</strong>。</p>
+        <p>一个 <strong>bit（比特）</strong>只能取 0 或 1。4 个 bit 有 2<sup>4</sup> = 16 种编码。一个 <strong>Byte（字节，B）</strong>等于 8 bit，因此 16 bit 等于 2 字节。在容量单位里，1 GB = 10<sup>9</sup> 字节，1 GiB = 2<sup>30</sup> 字节。</p>
+      </section>
+
+      <section class="lesson-section" id="quantization-fp16">
+        <h2>FP16 怎样存一个小数？</h2>
+        <p>浮点数类似二进制的科学计数法。比如 0.75 可以写成 1.5 × 2<sup>−1</sup>。指数决定数量级，有效数字决定这个数量级内能区分多细的数。FP16（半精度浮点数）用 16 bit 存一个数，并把这 16 位分成三个字段。</p>
+        <figure class="systems-figure">
+          <figcaption>0.75 的 FP16 编码</figcaption>
+          <div role="img" aria-label="符号 0，指数 01110，尾数的小数部分 1000000000">
+            <div class="quant-fp16" aria-hidden="true">
+              <span class="sys-amber">0</span>
+              <span class="sys-violet">0</span><span class="sys-violet">1</span><span class="sys-violet">1</span><span class="sys-violet">1</span><span class="sys-violet">0</span>
+              <span class="sys-teal">1</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span>
+              <span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span>
+            </div>
+          </div>
+          <div class="quant-fp16-key">
+            <span class="sys-amber">符号 · 1 位</span>
+            <span class="sys-violet">指数 · 5 位</span>
+            <span class="sys-teal">尾数的小数部分 · 10 位</span>
+          </div>
+          <p class="systems-note">符号位决定正负。FP16 无法精确存下所有小数，例如 0.1 需要舍入，而 0.75 可以精确表示。</p>
+        </figure>
+        <table class="systems-table">
+          <thead><tr><th scope="col">格式</th><th scope="col">位宽</th><th scope="col">每参数字节数</th><th scope="col">编码方式</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">FP32</th><td>32 bit</td><td>4</td><td>1 / 8 / 23</td></tr>
+            <tr><th scope="row">FP16</th><td>16 bit</td><td>2</td><td>1 / 5 / 10</td></tr>
+            <tr><th scope="row">BF16</th><td>16 bit</td><td>2</td><td>1 / 8 / 7</td></tr>
+            <tr><th scope="row">INT8</th><td>8 bit</td><td>1</td><td>有符号整数 −128 至 127</td></tr>
+            <tr><th scope="row">INT4</th><td>4 bit</td><td>0.5（打包后）</td><td>有符号整数 −8 至 7</td></tr>
+          </tbody>
+        </table>
+        <p>浮点三项依次为符号、指数、尾数的小数位。BF16 和 FP16 同样占 2 字节。BF16 指数位更多，能表示的数量级更广，FP16 的小数位更多，在相同的正常数数量级下分得更细。</p>
+        <figure class="systems-figure" data-weight-size>
+          <figcaption>估算一份模型权重占多少空间</figcaption>
+          <div class="systems-controls quant-controls">
+            <label>参数量<select data-weight-count><option value="1">1B</option><option value="7" selected>7B</option><option value="14">14B</option><option value="32">32B</option><option value="70">70B</option></select></label>
+            <label>存储格式<select data-weight-bits><option value="32">FP32</option><option value="16" selected>FP16</option><option value="16">BF16</option><option value="8">INT8</option><option value="4">INT4</option></select></label>
+          </div>
+          <output class="systems-result">70 亿 × 2 字节 = 14 GB（约 13.04 GiB）</output>
+          <p class="systems-note">假设所有参数都用同一种格式。实际文件还可能包含缩放因子、零点、元数据和高精度张量。运行显存还要加上 <a href="#memory">KV Cache</a> 和计算缓冲区。</p>
+        </figure>
+      </section>
+
+      <section class="lesson-section" id="quantization-int4">
+        <h2>INT4 怎样近似原来的浮点权重？</h2>
+        <p>4 位只有 16 种编码。采用二进制补码时，有符号 INT4 的范围是 −8 至 7，无符号 UINT4 则是 0 至 15。例如同一组位 <code>1111</code>，按补码读是 −1，按无符号整数读是 15。理想打包时，一个字节可以存两个 4 位编码。</p>
+        <p>用缩放因子 <code>s</code> 指定相邻两个编码代表的实数相差多少。下面用零点为 0 的线性量化演示。先算 <code>w / s</code>，舍入到最近整数，再限制到 [−8, 7] 得到编码 <code>q</code>。近似权重等于 <code>s × q</code>。恰好在中点时取偶数。</p>
+        <figure class="systems-figure" data-int4-demo>
+          <figcaption>一个小数，怎样落到 16 个等级上？</figcaption>
+          <div class="systems-controls quant-controls">
+            <label>原始权重 <span data-int4-weight-label>0.523</span><input type="range" min="-1600" max="1600" value="523" data-int4-weight></label>
+            <label>缩放因子 <select data-int4-scale><option value="50">0.05</option><option value="100" selected>0.10</option><option value="200">0.20</option></select></label>
+          </div>
+          <output class="systems-result">舍入为 5，存入 0101，近似值 0.500，绝对误差 0.023。</output>
+          <p class="systems-note">先保留 0.523，把缩放从 0.10 改成 0.05，看编码是否触及上限。更小的缩放带来更密的等级，也会缩窄可覆盖的区间。</p>
+        </figure>
+        <p>非对称量化还可以给实数 0 指定整数编码 <code>z</code>（零点），用 <code>s × (q − z)</code> 近似原值。把一整层分成若干组、每组单独估计缩放，也能降低少数大权重对其他权重的影响，代价是多存一些缩放因子。<a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/work-with-quantized-types.html">TensorRT 量化文档</a></p>
+      </section>
+
+      <section class="lesson-section" id="quantization-methods">
+        <h2>常见技术分别量化什么？</h2>
+        <table class="systems-table quant-methods">
+          <thead><tr><th scope="col">技术</th><th scope="col">怎么做</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">权重量化<br>GPTQ / AWQ</th><td>常见做法是用 4 位存权重，激活仍用 16 位浮点（W4A16）。GPTQ 逐层量化权重并补偿误差。AWQ 利用校准输入的激活统计，缩放对输出影响较大的通道。<a href="https://arxiv.org/abs/2210.17323">GPTQ</a> · <a href="https://arxiv.org/abs/2306.00978">AWQ</a></td></tr>
+            <tr><th scope="row">权重和激活量化<br>SmoothQuant</th><td>将权重和中间激活都量化到 8 位（W8A8）。SmoothQuant 先对权重、激活做配对缩放，把激活中的离群值影响转移到较易量化的权重上。<a href="https://arxiv.org/abs/2211.10438">SmoothQuant</a></td></tr>
+            <tr><th scope="row">量化模型微调<br>QLoRA</th><td>用 4 位 NF4 保存冻结的基础模型，并训练 LoRA 适配器。NF4 的 16 个等级按分布设计，间距可以不同。训练时的计算精度还能单独设置。<a href="https://arxiv.org/abs/2305.14314">QLoRA</a></td></tr>
+          </tbody>
+        </table>
+        <p>GPTQ、AWQ 和 SmoothQuant 属于训练后量化（PTQ），在已有模型上做转换，常用代表性输入做校准。量化感知训练（QAT）则在训练或微调的前向过程中模拟量化误差，让参与训练的参数适应部署精度。</p>
+        <p>选方案时，分别看模型质量、峰值显存和实际推理速度。权重位宽决定理论存储量，速度还取决于硬件、推理引擎的低精度算子以及实际请求长度和并发。看见 <code>Q4_K_M</code> 这样的文件标签，可以到 <a href="#llama-cpp-gguf">llama.cpp 的 GGUF 小节</a>继续看怎样识别量化方案。</p>
+      </section>
+
+      <section class="lesson-section review problem-card-review" id="quantization-review">
+        <h2>练习</h2>
+        <p>14B 模型用 FP16 存纯权重需要多少 GB？若改用打包 INT4，又是多少 GB？</p>
+        <details><summary>查看答案</summary><p>FP16 为 14 × 2 = 28 GB。INT4 为 14 × 0.5 = 7 GB，未计入缩放因子和其他开销。</p></details>
+        <p class="lesson-source">入门示例参考<a href="https://chatgpt.com/share/6b1ab12b-9de8-83ed-9129-7f0aaa48601a">分享对话「科普 FP16 权重概念」</a>。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#dora"><small>上一节</small>DoRA</a>
         <a href="index.html"><small>课程结束</small>返回总览</a>
       </nav>
     </article>
@@ -1462,6 +1848,7 @@ B &amp;: d_{\mathrm{out}}\times r
     <nav aria-label="本页目录" data-topic-toc="unsloth" hidden>
       <p>本页目录</p>
       <a href="#unsloth-workflow">在显存约束下做 SFT</a>
+      <a href="#unsloth-dataset-tokens">SFT、DPO、PPO 的样本怎样变成 Token ID</a>
       <a href="#unsloth-memory">先定位显存花在哪里</a>
       <a href="#unsloth-export">选定产物并验证部署</a>
     </nav>
@@ -1543,6 +1930,13 @@ B &amp;: d_{\mathrm{out}}\times r
       <a href="#open-webui-knowledge">从单次附件到可复用知识库</a>
       <a href="#chat-layer-selection">Ollama 桌面端和 Open WebUI 怎么选</a>
     </nav>
+    <nav aria-label="本页目录" data-topic-toc="agent-tools-overview" hidden>
+      <p>本页目录</p>
+      <a href="#coding-agent-harness">模型提出动作，运行时执行</a>
+      <a href="#coding-agent-learning">工具协议的三段式学习</a>
+      <a href="#coding-agent-protocol">同一次调用的三种表示</a>
+      <a href="#coding-agent-loop">把一次调用接成 ReAct 循环</a>
+    </nav>
     <nav aria-label="本页目录" data-topic-toc="opencode" hidden>
       <p>本页目录</p>
       <a href="#agent-tools">从回复转向执行与验证</a>
@@ -1568,13 +1962,39 @@ B &amp;: d_{\mathrm{out}}\times r
       <a href="#performance">吞吐、延迟和显存</a>
       <a href="#review">练习</a>
     </nav>
-    <nav aria-label="本页目录" data-topic-toc="quantization-basics" hidden>
+    <nav aria-label="本页目录" data-topic-toc="training-parallelism" hidden>
       <p>本页目录</p>
-      <a href="#quantization-bits">bit、Byte 与模型参数</a>
-      <a href="#quantization-fp16">FP16 与权重容量</a>
-      <a href="#quantization-int4">INT4 与缩放</a>
-      <a href="#quantization-methods">常见量化技术</a>
-      <a href="#quantization-review">练习</a>
+      <a href="#parallelism-training-memory">存一个模型和训练它，分别要留什么</a>
+      <a href="#parallelism-optimizer-state">优化器状态记录了什么</a>
+      <a href="#parallelism-sixteen-bytes">16 字节怎么来，换算成多少倍</a>
+      <a href="#parallelism-dimensions">在训练流程的哪里切开</a>
+      <a href="#parallelism-example">八张 GPU 怎样组合</a>
+      <a href="#parallelism-diagnosis">从具体瓶颈选第一组配置</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="parallelism-dp" hidden>
+      <p>本页目录</p>
+      <a href="#parallelism-dp-equivalence">数学等效性 · 梯度可以按样本相加</a>
+      <a href="#parallelism-dp-use">解决的问题 · 用多卡提高样本吞吐</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="parallelism-tp" hidden>
+      <p>本页目录</p>
+      <a href="#parallelism-tp-equivalence">数学等效性 · 分块乘积拼接或求和</a>
+      <a href="#parallelism-tp-use">解决的问题 · 单层太宽或太大</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="parallelism-pp" hidden>
+      <p>本页目录</p>
+      <a href="#parallelism-pp-equivalence">数学等效性 · 保留复合顺序和链式法则</a>
+      <a href="#parallelism-pp-use">解决的问题 · 不同阶段分担深模型</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="parallelism-cp" hidden>
+      <p>本页目录</p>
+      <a href="#parallelism-cp-equivalence">数学等效性 · 每个 Query 仍在完整可见范围归一化</a>
+      <a href="#parallelism-cp-use">解决的问题 · 长序列挤占激活显存</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="parallelism-ep" hidden>
+      <p>本页目录</p>
+      <a href="#parallelism-ep-equivalence">数学等效性 · 路由和加权汇合保持一致</a>
+      <a href="#parallelism-ep-use">解决的问题 · 专家权重难以集中在一张卡</a>
     </nav>
     <nav aria-label="本页目录" data-topic-toc="efficient-finetuning" hidden>
       <p>本页目录</p>
@@ -1606,6 +2026,14 @@ B &amp;: d_{\mathrm{out}}\times r
       <p>本页目录</p>
       <a href="#dora-decomposition">拆开长度和方向</a>
       <a href="#dora-training">哪些参数参与训练</a>
+    </nav>
+    <nav aria-label="本页目录" data-topic-toc="quantization-basics" hidden>
+      <p>本页目录</p>
+      <a href="#quantization-bits">bit、Byte 与模型参数</a>
+      <a href="#quantization-fp16">FP16 与权重容量</a>
+      <a href="#quantization-int4">INT4 与缩放</a>
+      <a href="#quantization-methods">常见量化技术</a>
+      <a href="#quantization-review">练习</a>
     </nav>
   </aside>
 </div>

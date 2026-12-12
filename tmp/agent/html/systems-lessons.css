@@ -125,6 +125,22 @@
 .systems-table th:first-child { padding-inline: .3rem; text-align: start; }
 .systems-table tbody td:last-child, .systems-table .sys-teal { font-weight: 700; }
 
+.unsloth-token-table caption {
+  padding-block: .55rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: start;
+}
+
+.unsloth-token-table td {
+  padding-inline: .5rem;
+  overflow-wrap: anywhere;
+  text-align: start;
+  vertical-align: top;
+}
+
+.unsloth-token-table tbody td:last-child { font-weight: 400; }
+
 .systems-block-example { display: grid; gap: .6rem; }
 .systems-block-example strong { display: block; margin-block-end: .3rem; font-size: .86rem; }
 .systems-blocks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .23rem; }
@@ -246,3 +262,20 @@
 .chat-template-option { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-weight: 650; }
 .chat-template-option input { accent-color: var(--accent); }
 [data-chat-template-suffix] mark { background: var(--tint); color: var(--accent); font-weight: 750; }
+
+.agent-feedback {
+  margin-block-start: .85rem;
+  padding-block-start: .55rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--accent);
+  font-size: .9rem;
+}
+
+.agent-protocol ol { margin: 0; padding-inline-start: 1.4rem; }
+.agent-protocol li::marker { color: var(--accent); font-weight: 700; }
+.agent-protocol pre { margin-block: .3rem .65rem; }
+.agent-protocol pre code { padding: 0; background: none; }
+
+@container (max-width: 24rem) {
+  #agent-tools-overview .quant-methods td { padding-inline: .3rem; overflow-wrap: anywhere; }
+}
