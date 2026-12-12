@@ -276,6 +276,14 @@
 .agent-protocol pre { margin-block: .3rem .65rem; }
 .agent-protocol pre code { padding: 0; background: none; }
 
+.agent-loop-diagram {
+  display: block;
+  width: min(100%, 26rem);
+  height: auto;
+  margin-inline: auto;
+  fill: var(--ink);
+}
+
 @container (max-width: 24rem) {
   #agent-tools-overview .quant-methods td { padding-inline: .3rem; overflow-wrap: anywhere; }
 }

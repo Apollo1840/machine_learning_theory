@@ -1021,21 +1021,33 @@ SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
       <section class="lesson-section" id="coding-agent-learning">
         <h2>工具协议的三段式学习</h2>
         <table class="systems-table quant-methods">
-          <thead><tr><th scope="col">模型要解决什么</th><th scope="col">怎么学会</th><th scope="col">本次任务</th></tr></thead>
+          <thead><tr><th scope="col">三段能力</th><th scope="col">模型学到了什么</th><th scope="col">本次任务</th></tr></thead>
           <tbody>
-            <tr><th scope="row">① 何时调用</th><td><strong>SFT</strong> 示范直接答或调用。<strong>RL</strong> 可用执行结果优化选择。</td><td>改配置先读文件。解释批大小可直接答。</td></tr>
-            <tr><th scope="row">② 调用什么</th><td>后训练学用法。<strong>上下文学习（ICL）</strong>按当前工具定义选工具、填参数。</td><td>选 <code>read</code>，传入 <code>config.py</code>。</td></tr>
-            <tr><th scope="row">③ 怎样输出</th><td>SFT 示范格式。推理时可用模板、示例和约束解码。</td><td>生成带边界标记的 JSON 调用。</td></tr>
+            <tr><th scope="row">① 工具思维</th><td>意识到可以借助外部工具获取信息、改变环境或验证结果。</td><td>想到去工作区取得配置的真实值，并用工具完成修改和验证。</td></tr>
+            <tr><th scope="row">② 选择合适工具</th><td>根据眼下要解决的问题，匹配工具的用途。</td><td>查当前值用读取工具，改默认值用编辑工具，验结果用测试命令。</td></tr>
+            <tr><th scope="row">③ 如何调用工具</th><td>按协议表达工具名和参数，让 <strong>tool executor</strong> 收到可识别的调用。</td><td>按约定的边界标记和 JSON 格式输出 <code>read</code> 与 <code>path</code>。</td></tr>
           </tbody>
         </table>
         <figure class="flow">
-          <figcaption>从训练到推理</figcaption>
+          <figcaption>三段各自主要靠什么学会</figcaption>
           <ol>
-            <li><strong>预训练</strong><span>熟悉代码、函数和 JSON。</span></li>
-            <li><strong>后训练</strong><span>SFT 模仿调用轨迹。可选 RL 根据测试等执行结果优化策略。</span></li>
-            <li><strong>推理</strong><span>读取本次工具定义和示例，按当前协议调用。ICL 不更新权重。</span></li>
+            <li><strong>① 工具思维 · SFT</strong><span>模仿「遇到问题 → 借助工具 → 利用结果」的解题轨迹。缺少人工标注轨迹时，也可自监督构造。</span></li>
+            <li><strong>② 选工具 · RL</strong><span>在任务中尝试不同工具，根据执行结果和任务奖励，提高有效选择的概率。测试通过可作为一项奖励信号。</span></li>
+            <li><strong>③ 调用格式 · ICL</strong><span>推理时根据上下文学习（ICL），阅读本次工具定义和示例，按约定生成调用。模型权重保持原值。</span></li>
           </ol>
         </figure>
+        <details>
+          <summary>没有人工标注轨迹，怎么构造工具示范？</summary>
+          <figure class="flow">
+            <figcaption>Toolformer 的自监督思路</figcaption>
+            <ol>
+              <li><strong>生成候选调用</strong><span>用少量示例引导模型，在普通文本中提出工具调用。</span></li>
+              <li><strong>执行并筛选</strong><span>执行调用，保留工具结果能改善后续文本预测的样本。</span></li>
+              <li><strong>用筛出的样本微调</strong><span>把保留下来的调用和结果插回文本，用它们训练模型。</span></li>
+            </ol>
+          </figure>
+        </details>
+        <p class="note">三种机制可以共同支持同一项能力。SFT 也能示范选工具和原生调用格式，ICL 帮模型适配本次提供的接口。</p>
         <p class="lesson-source"><a href="https://arxiv.org/abs/2302.04761">Toolformer</a> · <a href="https://arxiv.org/html/2505.09388#S4.SS4">Qwen3 多轮工具 RL</a> · <a href="02-environment.html#agent-credit">工具反馈与 Action Mask</a></p>
       </section>
       <section class="lesson-section" id="coding-agent-protocol">
@@ -1061,7 +1073,7 @@ SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
 }]}</code></pre>
             </li>
           </ol>
-          <p class="systems-note">模型侧以 Qwen3 的 Hermes 风格为例。边界标签是否对应专用 Token 取决于分词器。应用用 <code>tool_call_id</code> 把工具结果与 <code>call_1</code> 对上。</p>
+          <p class="systems-note">模型侧以 Qwen3 的 Hermes 风格为例。解析器提取工具名和参数，应用将结构化调用交给工具执行器（tool executor）。执行器完成校验与执行后，应用用 <code>tool_call_id</code> 把结果与 <code>call_1</code> 对上。</p>
         </figure>
         <details>
           <summary>更换协议时，哪里容易出错？</summary>
@@ -1078,6 +1090,58 @@ SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
       </section>
       <section class="lesson-section" id="coding-agent-loop">
         <h2>把一次调用接成 ReAct 循环</h2>
+        <figure class="systems-figure">
+          <figcaption>工具结果回到模型，再决定下一步</figcaption>
+          <!-- Mermaid source
+          flowchart TD
+              U(["接收用户任务"]) --> M["模型读取历史和工具定义"]
+              M --> D{"有工具调用吗？"}
+              D -->|有| E["校验并执行工具"]
+              E --> O["把结果写回历史"]
+              O --> M
+              D -->|没有| F(["回复用户"])
+          -->
+          <svg class="agent-loop-diagram" viewBox="0 0 384 376" role="img" aria-labelledby="coding-loop-title coding-loop-desc">
+            <title id="coding-loop-title">ReAct 循环</title>
+            <desc id="coding-loop-desc">接收任务后，模型读取历史和工具定义。有工具调用时，运行时校验并执行，把结果写回历史，再让模型决定下一步。没有工具调用时，返回回复。</desc>
+            <defs>
+              <marker id="coding-loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#746485"/>
+              </marker>
+              <marker id="coding-loop-return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#287363"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="#746485" stroke-width="2" marker-end="url(#coding-loop-arrow)">
+              <path d="M148 53 V76"/>
+              <path d="M148 125 V143"/>
+              <path d="M148 218 V251"/>
+              <path d="M148 295 V321"/>
+              <path d="M231 181 H288"/>
+            </g>
+            <path d="M58 343 H30 Q16 343 16 329 V115 Q16 101 30 101 H48" fill="none" stroke="#287363" stroke-width="2.5" marker-end="url(#coding-loop-return)"/>
+            <g stroke-width="1.5">
+              <rect x="78" y="12" width="140" height="40" rx="20" fill="#f1eef5" stroke="#c4b8d0"/>
+              <rect x="49" y="77" width="198" height="48" rx="9" fill="#ebe1fa" stroke="#aa93cb"/>
+              <path d="M148 144 L230 181 L148 218 L66 181 Z" fill="#faedda" stroke="#cda866"/>
+              <rect x="58" y="252" width="180" height="43" rx="9" fill="#def1e9" stroke="#88b7a8"/>
+              <rect x="58" y="322" width="180" height="43" rx="9" fill="#def1e9" stroke="#88b7a8"/>
+              <rect x="289" y="161" width="88" height="40" rx="20" fill="#f1eef5" stroke="#c4b8d0"/>
+            </g>
+            <g text-anchor="middle" font-size="18" font-weight="650">
+              <text x="148" y="38">接收用户任务</text>
+              <text x="148" y="107">读取历史和工具定义</text>
+              <text x="148" y="187">有工具调用吗？</text>
+              <text x="148" y="280">校验并执行工具</text>
+              <text x="148" y="350">把结果写回历史</text>
+              <text x="333" y="187">回复用户</text>
+            </g>
+            <g text-anchor="middle" font-size="16" font-weight="700">
+              <text x="169" y="241" fill="#145b50">有</text>
+              <text x="260" y="170" fill="#615e72">没有</text>
+            </g>
+          </svg>
+        </figure>
         <table class="systems-table quant-methods">
           <thead><tr><th scope="col">模型提出动作</th><th scope="col">工具返回观察</th><th scope="col">下一步</th></tr></thead>
           <tbody>
