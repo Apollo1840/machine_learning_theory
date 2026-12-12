@@ -3,7 +3,7 @@ const { dirname, join } = require('node:path');
 const katex = require('katex');
 
 const htmlDirectory = join(__dirname, 'html');
-const pages = ['01-alignment.html', '02-environment.html'];
+const pages = ['01-alignment.html', '02-environment.html', '04-systems.html'];
 const vendor = join(htmlDirectory, 'vendor', 'katex');
 const packageDirectory = dirname(dirname(require.resolve('katex')));
 const dist = join(packageDirectory, 'dist');

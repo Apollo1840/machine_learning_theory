@@ -109,8 +109,9 @@ module.exports = [
                 label: 'RLHF 辅助',
                 number: '4.1.1.2',
                 children: [
-                  lesson('OpenRLHF', 'openrlhf'),
+                  lesson('综述', 'rlhf-tools-overview'),
                   lesson('HF TRL', 'hf-trl'),
+                  lesson('OpenRLHF', 'openrlhf'),
                   lesson('verl', 'verl'),
                 ],
               },
@@ -140,6 +141,7 @@ module.exports = [
                 label: '聊天层',
                 number: '4.1.3.1',
                 children: [
+                  lesson('综述', 'chat-layer-overview'),
                   lesson('llama.cpp', 'llama-cpp'),
                   lesson('Ollama', 'ollama'),
                   lesson('Open WebUI', 'open-webui'),
@@ -158,7 +160,29 @@ module.exports = [
           },
         ],
       },
-      lesson('工程问题', 'engineering-problems'),
+      {
+        label: '工程问题',
+        children: [
+          lesson('综述', 'engineering-problems'),
+          lesson('量化基础知识', 'quantization-basics'),
+          {
+            label: '高效微调',
+            children: [
+              {
+                label: 'Delta Finetuning',
+                children: [
+                  lesson('综述', 'efficient-finetuning'),
+                  lesson('LoRA', 'lora'),
+                  lesson('QLoRA', 'qlora'),
+                  lesson('RS-LoRA', 'rslora'),
+                  lesson('LoftQ', 'loftq'),
+                  lesson('DoRA', 'dora'),
+                ],
+              },
+            ],
+          },
+        ],
+      },
     ],
   },
 ];
