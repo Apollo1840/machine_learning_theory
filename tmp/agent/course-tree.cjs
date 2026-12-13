@@ -198,6 +198,13 @@ module.exports = [
             ],
           },
           lesson('高效储存', 'quantization-basics'),
+          {
+            label: '提示词工程',
+            children: [
+              lesson('MIPRO v2', 'mipro-v2'),
+              lesson('GEPA', 'gepa'),
+            ],
+          },
         ],
       },
     ],
