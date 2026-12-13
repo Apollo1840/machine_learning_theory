@@ -1,0 +1,17 @@
+{% macro branch(node, parent='') %}
+<li>
+  <a href="{{ node.href }}"{% if node.page == site.homepage %} aria-current="page"{% elif node.label == site.overview %} aria-label="{{ parent }}综述"{% endif %}>{{ node.label }}</a>
+  {% if node.description is defined %}<p>{{ node.description }}</p>{% endif %}
+  {% if node.children %}
+  <ul role="list">
+    {% for child in node.children %}{{ branch(child, node.label) }}{% endfor %}
+  </ul>
+  {% endif %}
+</li>
+{% endmacro %}
+<nav class="course-map" aria-labelledby="course-map-title">
+  <a class="course-map-root" href="index.html">{{ site.brand }} /</a>
+  <ul class="course-map-branches" role="list">
+    {% for node in site.sections %}{{ branch(node) }}{% endfor %}
+  </ul>
+</nav>

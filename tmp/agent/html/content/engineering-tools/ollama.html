@@ -1,0 +1,47 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>下游工具 / 聊天层</span></p>
+        <h1 id="ollama-title">{{ article.title }}</h1>
+        <p>Ollama 将模型下载、运行和本地 API 放在同一套工具中。可以在官方桌面 App 里聊天，在终端管理模型，也可以让 Open WebUI 或自己的程序调用同一个本地服务。</p>
+      </header>
+      <section class="lesson-section" id="ollama-desktop" data-toc="桌面 App 怎么用">
+        <h2>桌面 App 怎么用</h2>
+        <p>打开 Ollama 桌面 App 后，先选定模型，等待所选本地模型下载完成，再从底部输入框发消息。也可以拖入文本或 PDF 做摘要。图片问答需要选用支持图像输入的模型。处理较长文件时，上下文长度设置会影响一次能提供多少内容，也会改变运行时内存用量。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/chat-tools/ollama-desktop.png"><img src="assets/chat-tools/ollama-desktop.png" width="1616" height="1175" loading="lazy" alt="Ollama 桌面应用的消息输入框，右下角的模型选择器显示 Gemma 3"></a>
+          <figcaption>Ollama 官方桌面 App。发消息前先确认模型选择，尤其是同时使用本地和云端模型时。 <a href="https://ollama.com/blog/new-app">截图来源</a></figcaption>
+        </figure>
+        <p>以本地运行的模型为例，下载完成后，纯文本推理可以离线进行。选择云端模型时，推理会在远程服务执行。判断数据会发往哪里，要看具体选中的模型和启用的功能。</p>
+        <p class="lesson-source"><a href="https://ollama.com/blog/new-app">桌面 App 功能</a> · <a href="https://docs.ollama.com/">本地和云端模型</a></p>
+      </section>
+      <section class="lesson-section" id="ollama-workflow" data-toc="同一个模型如何供终端和 API 使用">
+        <h2>同一个模型如何供终端和 API 使用</h2>
+        <p>模型用名称和标签标识。下例固定使用 <code>llama3.2:1b</code>。<code>pull</code> 提前下载，<code>run</code> 打开交互式对话。结束对话后，<code>list</code> 查看已经下载到本机的模型，<code>ps</code> 查看还加载在内存中的模型。首次运行时也可以直接用 <code>run</code> 触发下载。</p>
+        <pre tabindex="0"><code>ollama pull llama3.2:1b
+ollama run llama3.2:1b
+ollama list
+ollama ps</code></pre>
+        <p>在 Ollama 服务运行时，另开一个终端，将同样的问题发给本地 API。这里关闭流式输出以便查看完整 JSON，回答位于 <code>message.content</code>。多轮对话可把先前的用户消息和模型回答一并放入 <code>messages</code>。</p>
+        <pre tabindex="0"><code>curl http://127.0.0.1:11434/api/chat \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "llama3.2:1b",
+    "messages": [
+      {"role": "user", "content": "用一句话解释模型量化"}
+    ],
+    "stream": false
+  }'</code></pre>
+        <p class="lesson-source"><a href="https://docs.ollama.com/cli">CLI 参考</a> · <a href="https://docs.ollama.com/api/chat">聊天 API</a> · <a href="https://ollama.com/library/llama3.2:1b">示例模型</a></p>
+      </section>
+      <section class="lesson-section" id="ollama-modelfile" data-toc="用 Modelfile 固定助手配置">
+        <h2>用 Modelfile 固定助手配置</h2>
+        <p>可以基于已下载的模型保存一套常用设置。例如，把下列内容写入 <code>Modelfile</code>，再在同一目录运行 <code>ollama create course-helper -f Modelfile</code>。选择 <code>course-helper</code> 时，Ollama 使用定义好的基座、系统提示和温度。</p>
+        <pre tabindex="0"><code>FROM llama3.2:1b
+PARAMETER temperature 0.2
+SYSTEM 用简洁的中文解释机器学习概念。</code></pre>
+        <p>这条流程可以复用同一份模型权重来配置不同的助手。已有兼容的 GGUF 文件时，也可以让 <code>FROM</code> 指向该文件并导入。若需要把文件转换成另一种量化规格，要在导入前完成量化。</p>
+        <p class="lesson-source"><a href="https://docs.ollama.com/modelfile">Modelfile 参考</a> · <a href="https://docs.ollama.com/import">导入模型文档</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#llama-cpp"><small>上一节</small>llama.cpp</a>
+        <a href="#open-webui"><small>下一节</small>Open WebUI</a>
+      </nav>

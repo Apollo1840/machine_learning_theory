@@ -1,0 +1,32 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题 / 高效微调 / Delta Finetuning</span></p>
+        <h1 id="loftq-title">{{ article.title }}</h1>
+        <p>量化让模型更容易装进显存，同时也会把一些权重挪到附近的可表示值。零初始化的适配支路会让训练从量化后的权重出发。LoftQ 给适配器一个有针对性的初值，让底座加上初始增量后更接近原模型。</p>
+      </header>
+
+      <section class="lesson-section" id="loftq-residual" data-toc="量化后的起点">
+        <h2>适配器的第一笔改动从哪来？</h2>
+        <figure class="systems-figure">
+          <figcaption>只看一个元素，量化把 0.53 变成了 0.50</figcaption>
+          <div class="finetune-paths">
+            <div class="sys-violet"><strong>量化底座 + 零增量</strong><span>0.50 + 0 = 0.50</span></div>
+            <div class="sys-teal"><strong>量化底座 + 补偿增量</strong><span>0.50 + 0.03 = 0.53</span></div>
+          </div>
+          <p class="systems-note">真实层里有整张残差矩阵。适配器只能表示低秩改动，所以通常只能补回其中一部分。</p>
+        </figure>
+        <p>把原权重记作 <var>W</var>₀，把量化权重反量化后的值记作 <var>Q</var>。上面的 0.03 就对应残差 <var>W</var>₀ − <var>Q</var>。LoftQ 试图让初始低秩增量 <var>B</var>₀<var>A</var>₀ 接近这个残差。</p>
+      </section>
+
+      <section class="lesson-section" id="loftq-initialization" data-toc="交替量化和低秩拟合">
+        <h2>交替调整量化底座和适配器初值</h2>
+        <ol>
+          <li>固定当前低秩增量，量化原权重扣掉这份增量后的矩阵。</li>
+          <li>固定量化结果，用截断奇异值分解（SVD）提取当前残差的主要低秩成分，更新适配器初值。</li>
+          <li>初始化结束后冻结量化底座，在任务数据上继续训练适配器。</li>
+        </ol>
+        <p>前两步可以交替多轮。它们用原始权重来缩小重建误差，最后一步才通过任务数据学习新行为。<a href="https://arxiv.org/abs/2310.08659">LoftQ 论文</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#rslora"><small>上一节</small>RS-LoRA</a>
+        <a href="#dora"><small>下一节</small>DoRA</a>
+      </nav>

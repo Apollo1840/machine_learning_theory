@@ -1,0 +1,29 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>制造工具 / RLHF 辅助</span></p>
+        <h1 id="openrlhf-title">{{ article.title }}</h1>
+        <p>把在线强化学习扩到多卡。OpenRLHF 将采样、评分和更新组织成分布式作业。沿着同一个数学 GRPO 实验，这一节看三种底层组件各负责哪一步，以及怎样为生成和训练分配 GPU。</p>
+      </header>
+      <section class="lesson-section" id="rlhf-tools" data-toc="Ray、DeepSpeed、vLLM 分别做什么">
+        <h2>Ray、DeepSpeed、vLLM 分别做什么</h2>
+        <dl class="systems-grid systems-terms">
+          <div><dt>Ray <span>调度</span></dt><dd>按资源请求在集群中放置工作进程，分派生成、评分和训练任务，收集各阶段结果。</dd></div>
+          <div><dt>DeepSpeed <span>训练</span></dt><dd>执行分布式训练。ZeRO 按阶段分片优化器状态、梯度或参数，降低单卡常驻显存占用。</dd></div>
+          <div><dt>vLLM <span>生成</span></dt><dd>用 Actor 的一份权重执行 rollout，以请求批处理和 KV 缓存管理提高生成吞吐量。</dd></div>
+        </dl>
+        <p>一轮里，Ray 组织 vLLM 生成候选并收回结果。奖励函数判分，算法构造优势，训练侧更新 Actor，随后将权重同步至生成引擎。经典 PPO-RLHF 还会用 Critic、奖励模型和参考策略。数学 GRPO 可以使用程序评分并省去 Critic，参考策略取决于 KL 配置。</p>
+        <p class="lesson-source"><a href="https://github.com/OpenRLHF/OpenRLHF">OpenRLHF 官方架构</a></p>
+      </section>
+      <section class="lesson-section" id="openrlhf-run" data-toc="把同一个 GRPO 实验排到多张卡">
+        <h2>把同一个 GRPO 实验排到多张卡</h2>
+        <p>沿官方 GRPO 训练示例，填入同一 Qwen 检查点、题目数据、每题 8 个候选和数学奖励，再配置 Actor 的训练进程与 vLLM 的引擎资源。先用小批验证每题收齐了候选、奖励对应正确、Actor 完成一次更新，接着看新权重是否已被下一批 rollout 使用。</p>
+        <p>拿 8 张卡做资源布局示意，可以让 4 张训练、4 张生成，便于单独给某一阶段加资源，但同步执行时可能交替空闲。也可以用它的 Hybrid Engine 让训练与生成共用 GPU，在阶段切换时腾出显存并同步权重。异步配置可让生成与训练重叠，同时需要关注样本的策略版本滞后。</p>
+        <p class="lesson-source"><a href="https://openrlhf.readthedocs.io/en/latest/agent_training.html">官方 RL 训练、共卡与异步配置</a></p>
+      </section>
+      <section class="lesson-section" id="openrlhf-selection" data-toc="用每轮计时判断该改哪里">
+        <h2>用每轮计时判断该改哪里</h2>
+        <p>分开记录生成、评分、训练更新与权重同步的耗时，并记下各角色的峰值显存。生成时间高先看候选数、长度和引擎吞吐。显存吃紧时看权重副本、训练分片和 KV 缓存。权重同步占比高时，再查角色布局与卡间互联。调整配置时继续用同一留出题集测准确率。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#hf-trl"><small>上一节</small>HF TRL</a>
+        <a href="#verl"><small>下一节</small>verl</a>
+      </nav>

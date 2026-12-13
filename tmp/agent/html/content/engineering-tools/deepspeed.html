@@ -1,0 +1,49 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>制造工具 / 训练工程</span></p>
+        <h1 id="deepspeed-title">{{ article.title }}</h1>
+        <p>把重复的训练状态分摊给数据并行组中的 GPU。DeepSpeed 可接入 PyTorch 训练循环，ZeRO 按阶段分片优化器状态、梯度和参数。</p>
+      </header>
+      <section class="lesson-section" id="deepspeed-zero" data-toc="四张卡上，ZeRO 让哪些数据只存一份">
+        <h2>四张卡上，ZeRO 让哪些数据只存一份</h2>
+        <p>普通数据并行会让每张卡保存完整的模型训练状态。设数据并行组有 4 张 GPU，ZeRO 把选定的状态切成四份，各卡长期持有自己的分片。</p>
+        <figure class="systems-figure">
+          <figcaption>分片阶段与每卡的理想化显存</figcaption>
+          <table class="systems-table systems-zero-table">
+            <thead><tr><th scope="col">方案</th><th scope="col">Adam<br>状态*</th><th scope="col">梯度</th><th scope="col">参数</th><th scope="col">GB/卡</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">DDP</th><td>完整</td><td>完整</td><td>完整</td><td>112</td></tr>
+              <tr><th scope="row">ZeRO-1</th><td class="sys-teal">¼</td><td>完整</td><td>完整</td><td>49</td></tr>
+              <tr><th scope="row">ZeRO-2</th><td class="sys-teal">¼</td><td class="sys-teal">¼</td><td>完整</td><td>38.5</td></tr>
+              <tr><th scope="row">ZeRO-3</th><td class="sys-teal">¼</td><td class="sys-teal">¼</td><td class="sys-teal">¼</td><td>28</td></tr>
+            </tbody>
+          </table>
+          <p class="systems-note">以 7B 模型计算。每份完整训练状态含 14 GB BF16 参数、14 GB BF16 梯度、84 GB 优化器相关状态。* 最后一项含 FP32 主权重和 Adam 的两组矩估计。上表只算理想化持有量，运行峰值还要计入激活值、临时参数聚合和各类缓冲。</p>
+        </figure>
+        <p>例如 ZeRO-2 每卡长期持有 84 ÷ 4 = 21 GB 优化器相关状态、14 ÷ 4 = 3.5 GB 梯度和 14 GB 参数。再升到 ZeRO-3 可以继续分片参数。前向和反向需要某组参数时，各卡先通过 All-Gather 拼出计算所需的参数，再按调度释放或保留临时副本。</p>
+        <p class="lesson-source"><a href="https://deepspeed.readthedocs.io/en/latest/zero3.html">DeepSpeed ZeRO 文档</a> · <a href="https://arxiv.org/abs/1910.02054">ZeRO 论文</a></p>
+      </section>
+      <section class="lesson-section" id="deepspeed-megatron" data-toc="先定位显存瓶颈，再决定怎么分">
+        <h2>先定位显存瓶颈，再决定怎么分</h2>
+        <dl class="systems-grid systems-terms">
+          <div><dt>参数放得下，训练状态放不下</dt><dd>测 ZeRO-2 的峰值显存和单步时间。如果优化器状态已经是主要开销，也可先对比 ZeRO-1。</dd></div>
+          <div><dt>参数副本也放不下</dt><dd>测 ZeRO-3 的参数聚合与通信，按需评估 CPU 或 NVMe 卸载。卸载可以腾出显存，也可能将瓶颈移到传输或存储。</dd></div>
+          <div><dt>单层或激活值成为瓶颈</dt><dd>单层太大可考察 TP，长序列激活压力可考察 CP 或激活重计算。激活重计算用额外计算换取更少的激活存储。</dd></div>
+        </dl>
+        <p>模型并行和状态分片可以配合。以 Megatron 图里的副本 A、B 为例，TP 和 PP 决定各卡负责的层和矩阵分片，ZeRO 再沿对应副本的数据并行组切训练状态。实际组合取决于训练栈的集成支持。Megatron-Turing NLG 530B 是两套软件协作的实例，论文记录了 Megatron 张量切分与 DeepSpeed 的流水线、数据并行的组合。</p>
+        <p class="lesson-source"><a href="https://www.deepspeed.ai/training/">DeepSpeed 训练概览</a> · <a href="https://arxiv.org/abs/2201.11990">MT-NLG 530B 论文</a></p>
+      </section>
+      <section class="lesson-section" id="deepspeed-run" data-toc="在现有训练器里试一次 ZeRO">
+        <h2>在现有训练器里试一次 ZeRO</h2>
+        <p>在支持 DeepSpeed 的训练器中填写配置路径。例如，Hugging Face Trainer 可以在训练参数中指定 <code>deepspeed</code> 配置文件。下例展示其中选择 ZeRO 阶段的字段，批量、精度和优化器仍按训练配方配置。</p>
+        <pre tabindex="0"><code>{
+  "zero_optimization": {
+    "stage": 2
+  }
+}</code></pre>
+        <p>用同一小份数据和固定的全局批大小，测量当前配置的峰值显存与每步时间。若仍需要释放参数副本的空间，再测 ZeRO-3。开始长作业前，验证训练检查点能够恢复，并确认可单独导出下游推理需要的权重。</p>
+        <p class="lesson-source"><a href="https://deepspeed.readthedocs.io/en/latest/zero3.html">ZeRO 配置与检查点参考</a> · <a href="https://huggingface.co/docs/transformers/deepspeed">Transformers 集成</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#megatron-lm"><small>上一节</small>Megatron-LM</a>
+        <a href="#vllm"><small>下一节</small>vLLM</a>
+      </nav>

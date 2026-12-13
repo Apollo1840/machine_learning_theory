@@ -1,0 +1,30 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>行动</span></p>
+        <h1 id="agent-exploration-title">{{ article.title }}</h1>
+        <p>主动获取信息有成本。先探查还是直接行动，取决于新证据能否改善接下来的决策。</p>
+      </header>
+      <section class="lesson-section">
+        <h2>什么时候值得先探查？</h2>
+        <p><strong>训练时探索</strong>让模型尝试不同调试顺序，例如先运行失败测试，或先读求和函数。<strong>任务中探查</strong>是在这一次修复中收集证据，例如把购物车求和单独跑一次，判断问题发生在计算层还是展示层。探查的价值来自它能否改变后续修复决策并提高成功率。</p>
+        <figure class="training-lab" id="agent-probe-lab" data-toc="探查价值互动">
+          <figcaption>调节先验置信度和探查成本，比较期望回报</figcaption>
+          <p>简化设定中，计算缺陷与展示缺陷各有一种有效补丁。修对得 1 分。单独测试求和函数能准确区分两种原因，会消耗工具预算，但不会修改源码。</p>
+          <div class="training-slider-grid">
+            <label for="probe-confidence">对最可能原因的置信度 <output id="probe-confidence-value" for="probe-confidence">60%</output></label>
+            <input id="probe-confidence" type="range" min="50" max="100" value="60">
+            <label for="probe-cost">探查成本 <output id="probe-cost-value" for="probe-cost">0.10</output></label>
+            <input id="probe-cost" type="range" min="0" max="1" step="0.01" value="0.10">
+          </div>
+          <dl class="training-facts">
+            <div><dt>直接提交补丁</dt><dd id="probe-direct">0.60</dd></div>
+            <div><dt>先诊断再提交</dt><dd id="probe-investigate">0.90</dd></div>
+            <div><dt>信息价值（扣成本前）</dt><dd id="probe-voi">0.40</dd></div>
+          </dl>
+          <p class="training-status" id="probe-status" role="status">先诊断再提交的期望回报较高。</p>
+        </figure>
+        <p>在无折扣、探查后立即决策的设定下，信息价值等于「看到证据后再选动作的期望回报」减去「凭现有信息直接行动的回报」。当信息价值超过探查成本，先探查更划算。带噪声的工具要按每种可能返回的概率加权计算。</p>
+        <p>终局奖励可以间接强化有用的探查。要学出来，训练任务须包含信息不足且能被探查化解的情形，采样策略也须有机会尝试这类行动。可以用诊断示范启动、提供覆盖不同故障的任务或加入动作成本。只按调用次数给正奖，会把重复查询也变成获取奖励的途径。</p>
+        <details class="training-check" id="agent-review" data-toc="自测"><summary>自测 · 怎样检验 Agent 学会了按需探查？</summary><p>比较线索充足、线索不足和工具回报有噪声的留出任务。联合记录成功率、调用次数与总成本，检查 Agent 是否在缺信息时采集相关证据，并在证据充分时直接处理。</p></details>
+        <p class="lesson-source">课程参考 <a href="https://chatgpt.com/share/6b1874df-4ac0-83eb-bf4d-ae893b224f6a">《介绍 Agent RL》共享聊天</a>。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#agent-credit"><small>上一节</small>信用分配与 Action Mask</a><a href="agent-overview.html#agent-overview"><small>下一节</small>智能体与智能体协作</a></nav>

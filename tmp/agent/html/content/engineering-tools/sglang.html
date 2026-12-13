@@ -1,0 +1,60 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>服务工具</span></p>
+        <h1 id="sglang-title">{{ article.title }}</h1>
+        <p>让多轮对话和工具调用复用已算过的提示词。SGLang 为语言模型和多模态模型提供推理服务，RadixAttention 复用共享前缀，结构化解码约束模型输出。</p>
+      </header>
+      <section class="lesson-section" id="sglang-prefix" data-toc="沿前缀树查找可复用的 KV Cache">
+        <h2>沿前缀树查找可复用的 KV Cache</h2>
+        <p>想象客服助手的许多请求都带有相同的系统提示与工具定义，其中一部分还共享同一段订单对话。RadixAttention 用基数树索引已缓存的 Token 序列，把公共前缀合并成同一条路径。树的边可以表示一段连续的 Token，分支表示输入从此处分开。</p>
+        <figure class="systems-figure" data-prefix-demo>
+          <figcaption>切换请求，观察前缀命中在哪处分叉</figcaption>
+          <div class="systems-prefix-controls">
+            <label><input type="radio" name="systems-prefix" value="order" checked> 续问订单</label>
+            <label><input type="radio" name="systems-prefix" value="policy"> 查询退货</label>
+            <label><input type="radio" name="systems-prefix" value="fresh"> 更换系统提示</label>
+          </div>
+          <ul class="systems-trie">
+            <li><span class="systems-node is-hit" data-prefix-node="root">系统提示 + 工具定义 <small>命中</small></span>
+              <ul>
+                <li><span class="systems-node is-hit" data-prefix-node="order">订单对话 <small>命中</small></span></li>
+                <li><span class="systems-node" data-prefix-node="policy">退货政策 <small></small></span></li>
+              </ul>
+            </li>
+          </ul>
+          <p class="systems-result" role="status">复用系统提示、工具定义和订单对话的 KV，只需预填充新增的订单追问。</p>
+          <p class="systems-note">节点代表简化后的 Token 片段。实际复用取决于从开头匹配的 Token、缓存状态与运行配置。</p>
+        </figure>
+        <p>共享前缀命中后，只需对后续输入执行新的预填充。位置也很重要：如果在系统提示开头插入不同的时间戳，后面即便出现一样的工具定义，仍不能直跳到该位置复用 KV。收益取决于真实请求有多少完全相同的前缀，以及这些前缀是否还留在缓存里。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/2312.07104">SGLang 论文</a> · <a href="https://docs.sglang.io/">SGLang 官方文档</a></p>
+      </section>
+      <section class="lesson-section" id="sglang-structured" data-toc="用 JSON Schema 约束输出形状">
+        <h2>用 JSON Schema 约束输出形状</h2>
+        <p>如果下游程序需要把客服请求分流，可让模型输出一个包含 <code>route</code> 的 JSON 对象，并把这个字段限制为 <code>order</code> 或 <code>return</code>。约束解码在生成时限制可选 Token，让结果满足配置支持的结构约束。分类是否正确仍需拿标注样本验证。</p>
+        <figure class="flow">
+          <figcaption>从结构约束到业务分流</figcaption>
+          <ol>
+            <li><strong>给出 Schema</strong><span>要求有 route 字段，值为 order 或 return。</span></li>
+            <li><strong>约束生成过程</strong><span>按 JSON 结构和枚举筛选可生成的 Token。</span></li>
+            <li><strong>解析并执行业务逻辑</strong><span>读取 {"route":"return"}，分派到退货流程。</span></li>
+          </ol>
+        </figure>
+        <p class="lesson-source"><a href="https://docs.sglang.io/docs/advanced_features/structured_outputs">SGLang 结构化输出文档</a></p>
+      </section>
+      <section class="lesson-section" id="sglang-serving" data-toc="用同一个模型比较两种引擎">
+        <h2>用同一个模型比较两种引擎</h2>
+        <p>在已安装 SGLang 的兼容 GPU 环境里，用另一个端口启动与 vLLM 示例相同的模型。上一节的请求可把端口改为 <code>30000</code> 后重用。</p>
+        <pre><code>python -m sglang.launch_server \
+  --model-path Qwen/Qwen2.5-1.5B-Instruct --host 127.0.0.1 --port 30000</code></pre>
+        <p>单独压测每个引擎，固定模型权重、精度、GPU、采样设置和请求到达速率。分别使用前缀高度重复和前缀各异的请求集，保持输入、输出长度分布相近。比较前先约定用于报告的数据。</p>
+        <dl class="systems-grid systems-terms">
+          <div><dt>TTFT <span>首 Token 延迟</span></dt><dd>从提交请求到收到首个 Token。固定并发后比较冷、热缓存下的 P50 与 P95。</dd></div>
+          <div><dt>TPOT <span>输出 Token 平均耗时</span></dt><dd>可用首个到最后一个 Token 之间的耗时除以后续输出 Token 数量，观察流式回复是否顺畅。</dd></div>
+          <div><dt>吞吐与尾延迟</dt><dd>同时看总输出 Token/s 和请求完成时间的 P95。高吞吐负载可能伴随较长的排队时间。</dd></div>
+        </dl>
+        <p>在线强化后训练也会用到这个分工。以 <a href="#verl">verl</a> 的配置为例，vLLM 或 SGLang 负责生成 rollout，训练后端负责参数更新。训练系统在需要时将更新后的权重同步给采样引擎，再用新策略生成下一批回答。</p>
+        <p class="lesson-source"><a href="https://docs.sglang.io/">SGLang 快速开始与部署文档</a> · <a href="https://verl.readthedocs.io/en/latest/">verl 文档</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#vllm"><small>上一节</small>vLLM</a>
+        <a href="#chat-layer-overview"><small>下一节</small>聊天层综述</a>
+      </nav>

@@ -1,0 +1,46 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>下游工具 / 智能体</span></p>
+        <h1 id="hermes-agent-title">{{ article.title }}</h1>
+        <p>Hermes Agent 是 Nous Research 的通用智能体。它提供终端、桌面和消息网关等入口，可以用工具完成任务，并把值得长期保留的事实或做法保存到后续会话能使用的记忆与技能中。</p>
+      </header>
+      <section class="lesson-section" id="hermes-first-run" data-toc="先跑通一个终端会话">
+        <h2>先跑通一个终端会话</h2>
+        <p>安装后，运行 <code>hermes model</code> 选择提供方和模型，再用 <code>hermes --tui</code> 打开终端界面。先给一个容易核实的任务，例如「读这个目录的课程说明，用三点概括并注明文件」。确认模型可用、工具读到的是预期目录，再按需要用 <code>hermes tools</code> 配置工具，或通过 <code>hermes gateway setup</code> 添加消息入口。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/agent-tools/hermes-web.webp"><img src="assets/agent-tools/hermes-web.webp" width="2378" height="1717" loading="lazy" alt="Hermes Web 官方演示，左侧是智能体和会话，右侧是一份周报样例与周期运行选项"></a>
+          <figcaption>Nous Research 官网展示的 Hermes Web 周报流程。图中可见会话、工具活动和生成的报告。 <a href="https://hermesagent.com/#hermes-agent-in-any-surface">界面来源</a></figcaption>
+        </figure>
+        <p class="lesson-source"><a href="https://hermes-agent.nousresearch.com/docs/getting-started/quickstart">快速开始</a> · <a href="https://hermes-agent.nousresearch.com/docs/user-guide/desktop">Hermes Desktop 文档</a></p>
+      </section>
+      <section class="lesson-section" id="hermes-agent-workflow" data-toc="区分偏好与可复用步骤">
+        <h2>区分偏好与可复用步骤</h2>
+        <ul class="chat-points">
+          <li><strong>会话记录</strong>保存某次任务中的提问、工具结果和决定，适合回查本周生成了什么。</li>
+          <li><strong>持久记忆</strong>保存之后还用得上的简短事实或偏好，例如「周报按已完成、风险、下一步分节」。</li>
+          <li><strong>技能</strong>保存操作步骤。例如在 <code>SKILL.md</code> 中写清输入路径、筛选日期、合并重复事项以及如何核对来源，让在新会话中调用时仍能沿用同一流程。</li>
+        </ul>
+        <p>这种跨会话的积累来自保存的上下文和操作文档，所选模型的权重可以保持原样。</p>
+        <p class="lesson-source"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/memory">持久记忆</a> · <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills">技能系统</a></p>
+      </section>
+      <section class="lesson-section" id="hermes-repeat" data-toc="典型工作流：把一次周报变成可重复任务">
+        <h2>典型工作流：把一次周报变成可重复任务</h2>
+        <ol class="chat-points">
+          <li>把一期项目更新放在指定目录，让智能体先整理草稿，并逐条注明源文件。人工核对事实和栏目格式。</li>
+          <li>将稳定的筛选与核查步骤写成技能，将称呼和版式偏好写入记忆。在新会话里给第二期材料，确认流程能复用，同时确实读取了新材料。</li>
+          <li>需要周期运行时，再配置调度。先试一次手动运行，明确时间、输入范围、输出位置和材料缺失时的处理方式。</li>
+        </ol>
+        <p class="lesson-source"><a href="https://hermesagent.com/docs/user-guide/features/cron">调度文档</a></p>
+      </section>
+      <section class="lesson-section" id="agent-tool-selection" data-toc="三个工具怎么选">
+        <h2>三个工具怎么选</h2>
+        <ul class="chat-points">
+          <li><strong>OpenCode。</strong> 目标在代码库内，完成标准是可审查的差异和测试结果，例如实现一项改动。</li>
+          <li><strong>OpenClaw。</strong> 目标是把长期运行的助手接到多个日常渠道，并明确消息路由、身份、会话和工具权限。</li>
+          <li><strong>Hermes Agent。</strong> 目标是反复完成类似工作，希望把偏好、材料来源和操作步骤沉淀到跨会话的记忆与技能。</li>
+        </ul>
+        <p>三者都能用工具，OpenClaw 和 Hermes 也都可以接消息渠道。选型时可先确认主要要管理的是代码工作区、消息路由，还是一套持续复用的任务流程。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#openclaw"><small>上一节</small>OpenClaw</a>
+        <a href="#engineering-problems"><small>下一节</small>工程问题</a>
+      </nav>

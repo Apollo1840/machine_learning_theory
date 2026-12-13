@@ -1,0 +1,59 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>LLM 训练</span></p>
+        <h1 id="pretraining-title">{{ article.title }}</h1>
+        <p>把连续文本变成数以亿计的「猜下一个 Token」练习，让模型学习语言、知识和代码的统计规律。</p>
+      </header>
+      <section class="lesson-section" id="pretrain-loop" data-toc="训练迭代">
+        <h2>标签来自文本本身</h2>
+        <figure class="flow">
+          <figcaption>一次训练迭代</figcaption>
+          <ol>
+            <li><strong>准备数据</strong><span>筛选、去重并分词，将 Token ID 组成批次。</span></li>
+            <li><strong>预测下一个 Token</strong><span>因果注意力让每个位置只看到当前及左侧的输入。</span></li>
+            <li><strong>用损失更新参数</strong><span>取真实下一项的负对数概率，反传梯度并更新权重。</span></li>
+          </ol>
+        </figure>
+        <p>Token 可以是字、子词或其他片段，由分词器决定。训练时，真实序列错开一位就得到标签。输入「太阳／从／东方」时，输入位置「东方」预测目标「升」。整段的有效位置可以并行计算，这种使用真实前缀的方式叫作 <strong>Teacher Forcing</strong>。</p>
+        <figure class="training-lab">
+          <figcaption>把原文错开一格，同列就是输入和预测目标</figcaption>
+          <table class="training-token-shift" aria-label="输入位置与下一项标签">
+            <tbody>
+              <tr><th scope="row">输入</th><td>太阳</td><td>从</td><td>东方</td></tr>
+              <tr><th scope="row">目标</th><td>从</td><td>东方</td><td>升</td></tr>
+            </tbody>
+          </table>
+        </figure>
+        <div class="training-equation">
+          <!-- pg-tex
+          \ell_t=-\log p_\theta(x_{t+1}\mid x_{\le t})
+          -->
+          <!-- pg-math-output -->
+          <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="normal">ℓ</mi><mi>t</mi></msub><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>≤</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\ell_t=-\log p_\theta(x_{t+1}\mid x_{\le t})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord">ℓ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2952em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">≤</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2452em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+          <!-- /pg-math-output -->
+        </div>
+        <p>以上是单个位置的交叉熵。对有效位置取平均得到批次损失。真实 Token 的概率越低，该位置的损失越大。</p>
+      </section>
+      <section class="lesson-section" id="pretrain-play" data-toc="逐 Token 演示">
+        <h2>边预测边续写</h2>
+        <figure class="training-lab" id="token-lab">
+          <figcaption>逐步生成「太阳从东方升起。」</figcaption>
+          <p class="training-sequence" id="token-prefix">太阳从东方</p>
+          <div class="training-stage" id="token-distribution">
+            <div class="training-bar"><span>升</span><meter min="0" max="100" value="82" aria-label="升"></meter><span>82%</span></div>
+            <div class="training-bar"><span>出</span><meter min="0" max="100" value="10" aria-label="出"></meter><span>10%</span></div>
+            <div class="training-bar"><span>落</span><meter min="0" max="100" value="4" aria-label="落"></meter><span>4%</span></div>
+            <div class="training-bar"><span>其他</span><meter min="0" max="100" value="4" aria-label="其他"></meter><span>4%</span></div>
+          </div>
+          <div class="pill-row training-controls">
+            <button type="button" class="choice" id="token-next">生成下一个 Token</button>
+            <button type="button" class="choice" id="token-play">自动播放</button>
+            <button type="button" class="choice" id="token-reset">重置</button>
+          </div>
+          <p class="training-status" id="token-status" role="status">当前真实下一项是「升」，该位置损失约为 0.198。</p>
+          <small>分词和概率为教学示意。演示每一步选取概率最高的 Token，刚好走过真实文本。</small>
+        </figure>
+        <p><strong>训练时</strong>用语料给出的真实下一个 Token 计算损失。<strong>生成时</strong>把刚选出的 Token 接回前缀，再计算一次分布，直到结束符或长度上限。</p>
+        <details class="training-check"><summary>自测 · 若模型把「出」排在第一，训练时用哪一个 Token 算损失？</summary><p>仍用语料里的真实下一项「升」，计算模型对它分配的概率所对应的负对数。</p></details>
+        <p class="lesson-source">延伸阅读 <a href="https://arxiv.org/abs/2005.14165">GPT-3 论文</a>。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#training-overview"><small>上一节</small>综述</a><a href="#supervised-training"><small>下一节</small>监督训练（SFT）</a></nav>

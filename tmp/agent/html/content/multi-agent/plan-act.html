@@ -1,0 +1,45 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>多智能体</span></p>
+        <h1 id="plan-act-title">{{ article.title }}</h1>
+        <p>Planner 先决定需要哪些子任务和依赖，Executor 再把就绪的子任务落实为工具操作。</p>
+      </header>
+      <section class="lesson-section" id="plan-roles" data-toc="规划与执行">
+        <h2>规划关注子目标，执行关注具体行动</h2>
+        <figure class="flow">
+          <figcaption>从目标到可执行计划</figcaption>
+          <ol>
+            <li><strong>Planner</strong><span>从目标和约束生成子任务、依赖与验收条件。</span></li>
+            <li><strong>计划</strong><span>记录依赖、状态及每步应该提交的证据。</span></li>
+            <li><strong>Executor</strong><span>领取已就绪子任务，利用 ReAct 完成检索等具体操作。</span></li>
+          </ol>
+        </figure>
+        <p>例如 Planner 要求「交付 2024 年收入和页码」，Executor 选择搜索词、定位文档、读表，再回传结构化结果。两个角色可以由同一模型用不同提示词承担，也可由各自持有工作状态的智能体承担。</p>
+        <p class="lesson-source">原始研究 <a href="https://arxiv.org/abs/2308.05960">BOLAA 的 PlanAct</a>、<a href="https://arxiv.org/abs/2503.09572">Plan-and-Act</a>。</p>
+      </section>
+      <section class="lesson-section" id="plan-dag" data-toc="依赖与并行">
+        <h2>用依赖图找出可并行的任务</h2>
+        <figure class="collab-lab">
+          <figcaption>三条检索分支汇入计算，再交给撰写</figcaption>
+          <ul class="collab-nodes">
+            <li><strong>查 2023 年报</strong><span>4 秒</span></li>
+            <li><strong>查 2024 年报</strong><span>5 秒</span></li>
+            <li><strong>查 2025 年报</strong><span>6 秒</span></li>
+          </ul>
+          <p class="collab-connector">↓ 三份证据齐备后</p>
+          <div class="collab-node"><strong>统一口径并计算同比</strong><span>2 秒</span></div>
+          <p class="collab-connector" aria-hidden="true">↓</p>
+          <div class="collab-node"><strong>撰写带引用的简报</strong><span>3 秒</span></div>
+          <dl class="collab-times">
+            <div><dt>串行</dt><dd>4 + 5 + 6 + 2 + 3 = <strong>20 秒</strong></dd></div>
+            <div><dt>并行</dt><dd>max(4, 5, 6) + 2 + 3 = <strong>11 秒</strong></dd></div>
+          </dl>
+        </figure>
+        <p>资源充足且忽略调度开销时，最长依赖路径决定并行耗时。如果 2024 年报有重述数据、必须读完 2025 年报才能选对口径，应把这一依赖也写进图中。</p>
+      </section>
+      <section class="lesson-section" id="plan-replanning" data-toc="局部调整与重新规划">
+        <h2>在哪一层处理失败？</h2>
+        <p><strong>局部调整。</strong> 2024 年官网链接失效时，Executor 可以切换到公告归档，沿用同一子任务和验收条件。</p>
+        <p><strong>重新规划。</strong> 如果 2025 年报改变了收入确认口径，Planner 应保留仍有效的证据，把「查重述数据」加入剩余计划，并标记依赖旧口径的计算和草稿需要重做。执行器按新依赖继续，预算耗尽就报告阻塞和已完成项。</p>
+        <details class="training-check"><summary>自测 · 先画依赖图，再在检索节点里用 ReAct，两层分别决定什么？</summary><p>规划层决定节点、依赖和验收条件。节点内的 ReAct 决定调用什么工具，以及怎样根据结果调整。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#react"><small>上一节</small>ReAct</a><a href="#generate-verifier"><small>下一节</small>Generate-Verifier</a></nav>

@@ -3,8 +3,8 @@ const { dirname, join } = require('node:path');
 const katex = require('katex');
 
 const htmlDirectory = join(__dirname, 'html');
-const pages = ['01-alignment.html', '02-environment.html', '04-systems.html'];
-const vendor = join(htmlDirectory, 'vendor', 'katex');
+const content = join(htmlDirectory, 'content');
+const vendor = join(htmlDirectory, 'assets', 'vendor', 'katex');
 const packageDirectory = dirname(dirname(require.resolve('katex')));
 const dist = join(packageDirectory, 'dist');
 const check = process.argv.includes('--check');
@@ -38,8 +38,9 @@ const blockPattern = /^( +)<!-- pg-tex\n([\s\S]*?)\n\1-->\n\1<!-- pg-math-output
 const inlinePattern = /<!-- pg-tex-inline (.*?) --><!-- pg-math-output -->.*?<!-- \/pg-math-output -->/g;
 
 function renderPage(file) {
-  const page = join(htmlDirectory, file);
+  const page = join(content, file);
   const source = readFileSync(page, 'utf8');
+  if (!source.includes('<!-- pg-tex')) return;
   let count = 0;
 
   function render(latex, displayMode) {
@@ -71,6 +72,6 @@ updateFile(join(vendor, 'LICENSE'), readFileSync(join(packageDirectory, 'LICENSE
 for (const name of readdirSync(join(dist, 'fonts')).filter(name => name.endsWith('.woff2'))) {
   updateFile(join(vendor, 'fonts', name), readFileSync(join(dist, 'fonts', name)));
 }
-for (const file of pages) {
-  renderPage(file);
+for (const file of readdirSync(content, { recursive: true })) {
+  if (file.endsWith('.html')) renderPage(file);
 }

@@ -1,0 +1,37 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>下游工具 / 智能体</span></p>
+        <h1 id="opencode-title">{{ article.title }}</h1>
+        <p>OpenCode 是面向代码工作区的编程智能体。它可以根据任务读取源码、编辑文件、运行项目命令，并把工具结果交回模型继续处理。开发者最终可检查差异和测试记录。</p>
+      </header>
+      <section class="lesson-section" id="agent-tools" data-toc="从回复转向执行与验证">
+        <h2>从回复转向执行与验证</h2>
+        <p>聊天应用可以根据贴进对话的代码给出建议。把 OpenCode 打开在项目根目录后，智能体可以自己找入口、读调用方、再对照测试验证改动。这里的关键上下文来自当前工作区，也包括项目说明和工具执行的实际输出。</p>
+      </section>
+      <section class="lesson-section" id="opencode-first-run" data-toc="第一次怎么用">
+        <h2>第一次怎么用</h2>
+        <ol class="chat-points">
+          <li>按官方文档安装。在终端进入仓库根目录运行 <code>opencode</code>，或用 OpenCode Desktop 打开该项目文件夹。</li>
+          <li>首次使用终端界面时，可通过 <code>/connect</code> 配置模型提供方，再选一个模型。项目有 <code>AGENTS.md</code> 时，让它记录构建命令、测试入口和编辑规则。</li>
+          <li>先给一个只读任务，例如「找到主题切换的入口，列出相关文件和测试命令」。核对它读到的是当前仓库，再进入修改阶段。</li>
+        </ol>
+        <figure class="chat-screenshot">
+          <a href="assets/agent-tools/opencode-desktop.webp"><img src="assets/agent-tools/opencode-desktop.webp" width="1920" height="1080" loading="lazy" alt="OpenCode 桌面端，左侧显示主题切换任务和测试记录，右侧显示新增代码差异"></a>
+          <figcaption>OpenCode Desktop 官方示例。左侧可以核对操作和测试输出，右侧 Changes 显示改动。 <a href="https://github.com/anomalyco/opencode/blob/dev/services/site/public/brand/screenshots/opencode-desktop.webp">截图来源</a></figcaption>
+        </figure>
+        <p class="lesson-source"><a href="https://opencode.ai/docs/">安装与连接模型</a> · <a href="https://opencode.ai/docs/instructions/">项目说明文件</a></p>
+      </section>
+      <section class="lesson-section" id="opencode-build-review" data-toc="典型工作流：计划、实现、审查">
+        <h2>典型工作流：计划、实现、审查</h2>
+        <p>以「新增深色模式，并在刷新后保留用户选项」为例，交付标准应同时包含界面行为、持久化行为和测试结果。</p>
+        <ol class="chat-points">
+          <li><strong>Plan。</strong> 让智能体定位现有主题状态与设置页，列出改动文件和回归用例。Plan 默认限制文件编辑，适合先审查方案。</li>
+          <li><strong>Build。</strong> 确认范围后交给 Build 修改代码。要求先跑针对性的测试，再视改动范围运行项目的相关检查。</li>
+          <li><strong>审查。</strong> 看 diff 是否只覆盖预期文件，核对测试命令、执行结果和遗漏的场景。发现偏差就用当前会话反馈，让下一轮基于真实输出修正。</li>
+        </ol>
+        <p>项目规则告诉智能体怎样工作，权限设置决定工具是否允许、需要询问或应拒绝。以只读排查为例，可以限制写入和命令执行，直到确实需要修改。</p>
+        <p class="lesson-source"><a href="https://opencode.ai/docs/agents/">Plan 与 Build</a> · <a href="https://opencode.ai/docs/permissions/">权限配置</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#agent-tools-overview"><small>上一节</small>智能体综述</a>
+        <a href="#openclaw"><small>下一节</small>OpenClaw</a>
+      </nav>

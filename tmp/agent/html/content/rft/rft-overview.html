@@ -1,0 +1,38 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>RFT</span></p>
+        <h1 id="rft-overview-title">{{ article.title }}</h1>
+        <p>强化微调（Reinforcement Fine-Tuning）让模型尝试回答，再用反馈调整策略。SFT 则用现成的示范教模型如何回答。</p>
+      </header>
+      <section class="lesson-section" id="rft-loop" data-toc="训练循环">
+        <h2>先采样，再评价，再更新</h2>
+        <figure class="flow">
+          <figcaption>一次基于奖励的微调迭代</figcaption>
+          <ol>
+            <li><strong>从当前策略采样</strong><span>同一提示可以生成多份回答，组成训练批次。</span></li>
+            <li><strong>为回答打分</strong><span>开放任务可用学到的奖励模型，可验证任务可由规则或测试给分。</span></li>
+            <li><strong>用优势更新策略</strong><span>把得分和基线比较，再把相对好坏转化为参数更新。</span></li>
+          </ol>
+        </figure>
+        <p>在基于奖励的路线中，<strong>谁来评分</strong>和<strong>怎样用分数更新</strong>是两个选择。奖励模型和验证器负责前者。PPO、RLOO 和 GRPO 给出后者的不同实现。</p>
+      </section>
+      <section class="lesson-section" id="rft-signal" data-toc="反馈来源">
+        <h2>手里有什么反馈？</h2>
+        <div class="training-candidates training-paths">
+          <section>
+            <h3>多份回答可以比较质量</h3>
+            <p>给同一个请求的两份回答标注偏好。可以学一个能给新回答打分的 RM，再用它做 RLHF，也可以用这些固定偏好对直接做 DPO。</p>
+            <p><a href="#reward-model">1.3.2 奖励模型</a> · <a href="#rlhf">1.3.3 RLHF</a></p>
+          </section>
+          <section>
+            <h3>答案或行为可以自动检查</h3>
+            <p>让规则、答案校验器或单元测试对新候选给分，再做强化学习。例如在算术题里，只用验算结果也能训练模型。</p>
+            <p><a href="#dpo">1.3.4 RLVF 与 DPO</a></p>
+          </section>
+        </div>
+        <p>本章把 DPO 放在同一学习单元，方便比较两种利用偏好的方式。标准 DPO 属于离线偏好优化，RFT 在正文中指有采样与奖励反馈的强化微调。</p>
+        <details class="training-check"><summary>自测 · 已有单元测试，也有人工偏好，怎么利用两者？</summary><p>可以让测试验证代码功能，再用人工偏好学习可读性等很难靠测试覆盖的质量维度。两种信号可以分开训练，也可以设计组合奖励。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#supervised-training"><small>上一节</small>监督训练（SFT）</a>
+        <a href="#pg-basics"><small>下一节</small>策略优化</a>
+      </nav>

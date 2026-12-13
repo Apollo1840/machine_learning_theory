@@ -1,0 +1,41 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题 / 高效微调 / Delta Finetuning</span></p>
+        <h1 id="qlora-title">{{ article.title }}</h1>
+        <p>还是同一套 LoRA 小矩阵。现在真正占地方的是那份仍要读入显存的大模型。以 7B 模型为例，底座纯权重从 16 位改成 4 位，理论存储量就从 14 GB 降到 3.5 GB。</p>
+      </header>
+
+      <section class="lesson-section" id="qlora-compute" data-toc="存储和计算">
+        <h2>存储 4 位，按需反量化后计算</h2>
+        <p>LoRA 省下了大部分可训练参数及对应的梯度和优化器状态，但前向和反向仍需要使用基础权重。QLoRA 用 4 位 NF4 保存冻结的基础权重，计算时按需反量化到计算精度，例如 BF16，再加上可训练的 LoRA 支路。梯度穿过模型传给适配器，底座始终冻结。<a href="https://arxiv.org/abs/2305.14314">QLoRA 论文</a></p>
+        <figure class="systems-figure">
+          <figcaption>QLoRA 的存储、计算与更新</figcaption>
+          <div class="finetune-paths">
+            <div class="sys-violet"><strong>冻结的基础支路</strong><span>4 位 NF4 存储 → 按需反量化 → 计算基础输出</span></div>
+            <div class="sys-teal"><strong>可训练的低秩支路</strong><span>输入 x → A、B 与缩放 → 计算增量输出</span></div>
+            <div class="finetune-join">两条支路相加 → 损失 → 优化器只更新 A 和 B</div>
+          </div>
+        </figure>
+        <dl class="systems-key systems-terms">
+          <div><dt>NF4</dt><dd>给近似正态分布的权重安排 16 个非等距的重建值。对照<a href="#quantization-int4">等间距的 INT4 算例</a>，两者都用 4 位编码，编码到小数的映射规则不同。</dd></div>
+          <div><dt>双重量化</dt><dd>把用于反量化的缩放常数也量化，进一步压缩量化元数据。</dd></div>
+          <div><dt>分页优化器</dt><dd>利用统一内存，在需要时分页迁移优化器状态，缓解显存峰值。</dd></div>
+        </dl>
+        <p>3.5 GB 只算 7B 底座的 4 位纯权重。实际训练还需存量化元数据、适配器、梯度、激活和临时缓冲。训练速度也会受反量化及硬件算子的影响。</p>
+      </section>
+
+      <section class="lesson-section" id="adapter-quantization" data-toc="适配器量化">
+        <h2>适配器本身也能量化吗？</h2>
+        <p>可以。标准 QLoRA 的 4 位存储用在底座上，适配器维持训练所需的精度。部署时还可以对已经训练好的 <span class="pg-inline-math"><!-- pg-tex-inline A --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span><!-- /pg-math-output --></span>、<span class="pg-inline-math"><!-- pg-tex-inline B --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><!-- /pg-math-output --></span> 单独做训练后量化，尤其是需要存放大量适配器时。以一份含 2,000 万参数的适配器为例，16 位约占 40 MB，4 位纯数据约占 10 MB。<a href="https://arxiv.org/abs/2510.26690">LoRAQuant</a></p>
+        <p>分别量化适配器会改变构成增量的两个因子，误差会经过矩阵乘法传播。把适配器并入底座后再量化则直接舍入合并权重，有些小增量可能被舍掉。两条部署路径应各自复测任务质量。</p>
+      </section>
+
+      <section class="lesson-section review problem-card-review" id="finetuning-review" data-toc="练习">
+        <h2>练习：换成 QLoRA，要训练多少参数？</h2>
+        <p>同一个 4,096 × 4,096 线性层，若把秩从 8 提到 16，需要训练多少参数？换成 QLoRA 并保持秩和目标层不变时，这个数又是多少？</p>
+        <details><summary>查看答案</summary><p>秩为 16 时，A 和 B 合计 16 × (4,096 + 4,096) = 131,072。秩为 8 时是 65,536。换成 QLoRA 后，同样的秩和目标层对应同样多的适配器参数。位宽改变的是底座的存储量。</p></details>
+        <p class="lesson-source">讲解顺序参考<a href="https://chatgpt.com/share/6b1ac1da-8810-83eb-b3a4-8042a09925a6">分享对话「介绍 LoRA 和 QLoRA」</a>。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#lora"><small>上一节</small>LoRA</a>
+        <a href="#rslora"><small>下一节</small>RS-LoRA</a>
+      </nav>

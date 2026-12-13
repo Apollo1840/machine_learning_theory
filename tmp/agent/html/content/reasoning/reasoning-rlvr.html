@@ -1,0 +1,31 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>推理</span></p>
+        <h1 id="reasoning-rlvr-title">{{ article.title }}</h1>
+        <p>可验证奖励强化学习（RLVR）用答案校验器或测试给候选解法打分，再用得分更新策略。</p>
+      </header>
+      <section class="lesson-section" id="reasoning-verifier" data-toc="验证器演示">
+        <h2>同一道题，验证四条路径</h2>
+        <figure class="training-lab" id="reasoning-lab" data-phase="0">
+          <figcaption>计算 27 × 34，观察采样、验分和组内优势</figcaption>
+          <ol class="training-phases" aria-label="训练步骤">
+            <li aria-current="step">采样候选</li><li>验证结果</li><li>计算优势</li>
+          </ol>
+          <div class="training-candidates training-traces">
+            <div><strong>直接作答</strong><span>928</span><span data-verdict>待验证</span></div>
+            <div><strong>拆分乘法</strong><span>810 + 108 = 918</span><span data-verdict>待验证</span></div>
+            <div><strong>近似估算</strong><span>900</span><span data-verdict>待验证</span></div>
+            <div><strong>换一种拆法复核</strong><span>1020 − 102 = 918</span><span data-verdict>待验证</span></div>
+          </div>
+          <div class="pill-row training-controls">
+            <button class="choice" type="button" id="reasoning-next">运行验证器</button>
+            <button class="choice" type="button" id="reasoning-reset">重置</button>
+          </div>
+          <p class="training-status" id="reasoning-status" role="status">四条候选已就绪。本例使用固定候选和 0／1 的结果奖励。</p>
+        </figure>
+      </section>
+      <section class="lesson-section" id="reasoning-rlvr-update" data-toc="如何更新策略">
+        <h2>从验证结果到策略更新</h2>
+        <p>这里使用组内标准化的简化优势。若一组全对或全错，正确性奖励无法区分这组样本。完整的 GRPO 还涉及逐 Token 权重、概率比裁剪和参考策略约束等设计。详见 <a href="training-overview.html#grpo-1">GRPO 课程</a>。</p>
+        <p>DeepSeek-R1-Zero 直接从基础模型做 RL，使用正确性与格式奖励。DeepSeek-R1 则结合冷启动示范、RL、拒绝采样与后续微调等阶段。评估推理训练时可以分别跟踪未见题的正确率、答案格式与 Token 成本。<a href="https://arxiv.org/html/2501.12948v1#S2">DeepSeek-R1 技术报告</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="#reasoning-sft"><small>上一节</small>推理 SFT</a><a href="#action"><small>下一节</small>综述</a></nav>

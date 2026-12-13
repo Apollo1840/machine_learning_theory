@@ -1,0 +1,94 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题</span></p>
+        <h1 id="quantization-title">{{ article.title }}</h1>
+        <p>为什么一个 7B 模型的 FP16 权重约为 14 GB，换成 4 位后理论上只要 3.5 GB？先看一个数怎样存，再看量化怎样用整数编码近似原来的小数。</p>
+      </header>
+
+      <section class="lesson-section" id="quantization-bits" data-toc="bit、Byte 与模型参数">
+        <h2>bit、Byte 与模型参数</h2>
+        <p>模型参数是训练学到的数。比如用 <code>0.6 × 面积 + 0.4 × 楼层</code> 做一个简化的预测，0.6 和 0.4 就是模型的权重。7B 模型大约有 70 亿个参数，这里的 B 指 <strong>billion（十亿）</strong>。</p>
+        <p>一个 <strong>bit（比特）</strong>只能取 0 或 1。4 个 bit 有 2<sup>4</sup> = 16 种编码。一个 <strong>Byte（字节，B）</strong>等于 8 bit，因此 16 bit 等于 2 字节。在容量单位里，1 GB = 10<sup>9</sup> 字节，1 GiB = 2<sup>30</sup> 字节。</p>
+      </section>
+
+      <section class="lesson-section" id="quantization-fp16" data-toc="FP16 与权重容量">
+        <h2>FP16 怎样存一个小数？</h2>
+        <p>浮点数类似二进制的科学计数法。比如 0.75 可以写成 1.5 × 2<sup>−1</sup>。指数决定数量级，有效数字决定这个数量级内能区分多细的数。FP16（半精度浮点数）用 16 bit 存一个数，并把这 16 位分成三个字段。</p>
+        <figure class="systems-figure">
+          <figcaption>0.75 的 FP16 编码</figcaption>
+          <div role="img" aria-label="符号 0，指数 01110，尾数的小数部分 1000000000">
+            <div class="quant-fp16" aria-hidden="true">
+              <span class="sys-amber">0</span>
+              <span class="sys-violet">0</span><span class="sys-violet">1</span><span class="sys-violet">1</span><span class="sys-violet">1</span><span class="sys-violet">0</span>
+              <span class="sys-teal">1</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span>
+              <span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span><span class="sys-teal">0</span>
+            </div>
+          </div>
+          <div class="quant-fp16-key">
+            <span class="sys-amber">符号 · 1 位</span>
+            <span class="sys-violet">指数 · 5 位</span>
+            <span class="sys-teal">尾数的小数部分 · 10 位</span>
+          </div>
+          <p class="systems-note">符号位决定正负。FP16 无法精确存下所有小数，例如 0.1 需要舍入，而 0.75 可以精确表示。</p>
+        </figure>
+        <table class="systems-table">
+          <thead><tr><th scope="col">格式</th><th scope="col">位宽</th><th scope="col">每参数字节数</th><th scope="col">编码方式</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">FP32</th><td>32 bit</td><td>4</td><td>1 / 8 / 23</td></tr>
+            <tr><th scope="row">FP16</th><td>16 bit</td><td>2</td><td>1 / 5 / 10</td></tr>
+            <tr><th scope="row">BF16</th><td>16 bit</td><td>2</td><td>1 / 8 / 7</td></tr>
+            <tr><th scope="row">INT8</th><td>8 bit</td><td>1</td><td>有符号整数 −128 至 127</td></tr>
+            <tr><th scope="row">INT4</th><td>4 bit</td><td>0.5（打包后）</td><td>有符号整数 −8 至 7</td></tr>
+          </tbody>
+        </table>
+        <p>浮点三项依次为符号、指数、尾数的小数位。BF16 和 FP16 同样占 2 字节。BF16 指数位更多，能表示的数量级更广，FP16 的小数位更多，在相同的正常数数量级下分得更细。</p>
+        <figure class="systems-figure" data-weight-size>
+          <figcaption>估算一份模型权重占多少空间</figcaption>
+          <div class="systems-controls quant-controls">
+            <label>参数量<select data-weight-count><option value="1">1B</option><option value="7" selected>7B</option><option value="14">14B</option><option value="32">32B</option><option value="70">70B</option></select></label>
+            <label>存储格式<select data-weight-bits><option value="32">FP32</option><option value="16" selected>FP16</option><option value="16">BF16</option><option value="8">INT8</option><option value="4">INT4</option></select></label>
+          </div>
+          <output class="systems-result">70 亿 × 2 字节 = 14 GB（约 13.04 GiB）</output>
+          <p class="systems-note">假设所有参数都用同一种格式。实际文件还可能包含缩放因子、零点、元数据和高精度张量。运行显存还要加上 <a href="#memory">KV Cache</a> 和计算缓冲区。</p>
+        </figure>
+      </section>
+
+      <section class="lesson-section" id="quantization-int4" data-toc="INT4 与缩放">
+        <h2>INT4 怎样近似原来的浮点权重？</h2>
+        <p>4 位只有 16 种编码。采用二进制补码时，有符号 INT4 的范围是 −8 至 7，无符号 UINT4 则是 0 至 15。例如同一组位 <code>1111</code>，按补码读是 −1，按无符号整数读是 15。理想打包时，一个字节可以存两个 4 位编码。</p>
+        <p>用缩放因子 <code>s</code> 指定相邻两个编码代表的实数相差多少。下面用零点为 0 的线性量化演示。先算 <code>w / s</code>，舍入到最近整数，再限制到 [−8, 7] 得到编码 <code>q</code>。近似权重等于 <code>s × q</code>。恰好在中点时取偶数。</p>
+        <figure class="systems-figure" data-int4-demo>
+          <figcaption>一个小数，怎样落到 16 个等级上？</figcaption>
+          <div class="systems-controls quant-controls">
+            <label>原始权重 <span data-int4-weight-label>0.523</span><input type="range" min="-1600" max="1600" value="523" data-int4-weight></label>
+            <label>缩放因子 <select data-int4-scale><option value="50">0.05</option><option value="100" selected>0.10</option><option value="200">0.20</option></select></label>
+          </div>
+          <output class="systems-result">舍入为 5，存入 0101，近似值 0.500，绝对误差 0.023。</output>
+          <p class="systems-note">先保留 0.523，把缩放从 0.10 改成 0.05，看编码是否触及上限。更小的缩放带来更密的等级，也会缩窄可覆盖的区间。</p>
+        </figure>
+        <p>非对称量化还可以给实数 0 指定整数编码 <code>z</code>（零点），用 <code>s × (q − z)</code> 近似原值。把一整层分成若干组、每组单独估计缩放，也能降低少数大权重对其他权重的影响，代价是多存一些缩放因子。<a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/work-with-quantized-types.html">TensorRT 量化文档</a></p>
+      </section>
+
+      <section class="lesson-section" id="quantization-methods" data-toc="常见量化技术">
+        <h2>常见技术分别量化什么？</h2>
+        <table class="systems-table quant-methods">
+          <thead><tr><th scope="col">技术</th><th scope="col">怎么做</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">权重量化<br>GPTQ / AWQ</th><td>常见做法是用 4 位存权重，激活仍用 16 位浮点（W4A16）。GPTQ 逐层量化权重并补偿误差。AWQ 利用校准输入的激活统计，缩放对输出影响较大的通道。<a href="https://arxiv.org/abs/2210.17323">GPTQ</a> · <a href="https://arxiv.org/abs/2306.00978">AWQ</a></td></tr>
+            <tr><th scope="row">权重和激活量化<br>SmoothQuant</th><td>将权重和中间激活都量化到 8 位（W8A8）。SmoothQuant 先对权重、激活做配对缩放，把激活中的离群值影响转移到较易量化的权重上。<a href="https://arxiv.org/abs/2211.10438">SmoothQuant</a></td></tr>
+            <tr><th scope="row">量化模型微调<br>QLoRA</th><td>用 4 位 NF4 保存冻结的基础模型，并训练 LoRA 适配器。NF4 的 16 个等级按分布设计，间距可以不同。训练时的计算精度还能单独设置。<a href="https://arxiv.org/abs/2305.14314">QLoRA</a></td></tr>
+          </tbody>
+        </table>
+        <p>GPTQ、AWQ 和 SmoothQuant 属于训练后量化（PTQ），在已有模型上做转换，常用代表性输入做校准。量化感知训练（QAT）则在训练或微调的前向过程中模拟量化误差，让参与训练的参数适应部署精度。</p>
+        <p>选方案时，分别看模型质量、峰值显存和实际推理速度。权重位宽决定理论存储量，速度还取决于硬件、推理引擎的低精度算子以及实际请求长度和并发。看见 <code>Q4_K_M</code> 这样的文件标签，可以到 <a href="#llama-cpp-gguf">llama.cpp 的 GGUF 小节</a>继续看怎样识别量化方案。</p>
+      </section>
+
+      <section class="lesson-section review problem-card-review" id="quantization-review" data-toc="练习">
+        <h2>练习</h2>
+        <p>14B 模型用 FP16 存纯权重需要多少 GB？若改用打包 INT4，又是多少 GB？</p>
+        <details><summary>查看答案</summary><p>FP16 为 14 × 2 = 28 GB。INT4 为 14 × 0.5 = 7 GB，未计入缩放因子和其他开销。</p></details>
+        <p class="lesson-source">入门示例参考<a href="https://chatgpt.com/share/6b1ab12b-9de8-83ed-9129-7f0aaa48601a">分享对话「科普 FP16 权重概念」</a>。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#dora"><small>上一节</small>DoRA</a>
+        <a href="#mipro-v2"><small>下一节</small>MIPRO v2</a>
+      </nav>

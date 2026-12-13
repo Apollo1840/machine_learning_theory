@@ -1,0 +1,77 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>制造工具 / RLHF 辅助</span></p>
+        <h1 id="rlhf-tools-overview-title">{{ article.title }}</h1>
+        <p>从一个经过 SFT 的模型出发，怎样让它生成练习答案、根据反馈学习，再用更新后的模型做下一批题？这一节用同一次 GRPO 实验说明三套后训练工具各自负责什么，以及训练扩到多张 GPU 时会多出哪些工作。</p>
+      </header>
+      <section class="lesson-section" id="rlhf-loop" data-toc="从一道题走完一轮在线训练">
+        <h2>从一道题走完一轮在线训练</h2>
+        <p>给模型一道题「23 × 17 等于多少？」。它采样出四个回答，最终答案分别为 391、381、391、401。验证器给出 1、0、1、0。组内平均奖励为 0.5。GRPO 的组内比较让得 1 分的候选得到正优势，让得 0 分的候选得到负优势。训练器用这些优势和候选 token 的对数概率来构造损失。</p>
+        <figure class="flow systems-flow">
+          <figcaption>一批提示怎样变成一次策略更新</figcaption>
+          <ol>
+            <li><strong>采样（rollout）</strong><span>用当前采样策略生成候选，保留生成的 token 和相应的采样策略对数概率。</span></li>
+            <li><strong>评分与算优势</strong><span>为每份回答打分，按算法需要读入参考概率或价值估计，构造训练信号。</span></li>
+            <li><strong>更新并同步</strong><span>对 Actor 反向传播并更新参数。采样端使用独立引擎时，将更新后的权重同步过去，再生成下一批。</span></li>
+          </ol>
+        </figure>
+        <p>框架负责把这些步骤接起来。你仍需确定提示从哪里来、奖励怎样定义、用什么算法，以及如何评估训练后的模型。</p>
+        <p class="lesson-source"><a href="training-overview.html#grpo">课程中的 GRPO</a> · <a href="https://huggingface.co/docs/trl/en/grpo_trainer">TRL 的 GRPO 训练流程</a></p>
+      </section>
+      <section class="lesson-section" id="rlhf-signals" data-toc="奖励从哪里来，模型各自做什么">
+        <h2>奖励从哪里来，模型各自做什么</h2>
+        <p>经典 RLHF 先从人类标注的回答偏好中训练奖励模型，再用它给在线生成的回答打分。上面的数学例子用程序核验答案，属于 <strong>RLVR</strong>。PPO 和 GRPO 描述策略怎样更新，两者都可搭配不同奖励来源。已有固定偏好对时，常见的离线 DPO 直接用这些数据优化策略，省去在线采样与单独拟合奖励模型。</p>
+        <dl class="systems-grid systems-terms">
+          <div><dt>Actor <span>策略模型</span></dt><dd>生成回答，也是在线 RL 中要更新的模型。生成端可能持有它的一份权重副本。</dd></div>
+          <div><dt>Reward <span>反馈</span></dt><dd>奖励模型根据学到的偏好给回答评分。数学例子可以直接调用验证函数。</dd></div>
+          <div><dt>Reference <span>参考策略</span></dt><dd>通常固定在训练起点，为启用了参考 KL 约束的目标提供对数概率。采样策略则随训练演进。</dd></div>
+          <div><dt>Critic <span>价值估计</span></dt><dd>经典 PPO 用价值估计构造优势。GRPO 从同一提示下的一组回答估计相对优势，省去单独训练 Critic。</dd></div>
+        </dl>
+        <p class="lesson-source"><a href="training-overview.html#rlhf">RLHF 理论</a> · <a href="training-overview.html#dpo">DPO</a> · <a href="reasoning.html#reasoning-rlvr">可验证奖励训练</a></p>
+      </section>
+      <section class="lesson-section" id="rlhf-engineering" data-toc="公式扩到多卡后，工程量从哪里来">
+        <h2>公式扩到多卡后，工程量从哪里来</h2>
+        <p><strong>显存。</strong> 一个 32B 模型的 BF16 权重约占 64 GB。假设 Actor、Reference、Reward Model 和 Critic 都是 32B，四份权重合计约 256 GB，训练还要为梯度、优化器状态和激活留空间，生成另需 KV 缓存。实际角色数量、模型大小、权重副本和每卡占用取决于算法与部署方式。</p>
+        <p><strong>采样。</strong> 生成回答要逐 token 解码。同一道题多采几次，或者回答更长，每轮要生成的 token 就会增加。可以先估算这一部分的时间，再实测训练、评分与同步。</p>
+        <div class="systems-figure" data-rollout-calculator>
+          <div class="systems-controls">
+            <label for="rollout-prompts">每批提示数<select id="rollout-prompts"><option>128</option><option>512</option><option selected>1024</option><option>2048</option></select></label>
+            <label for="rollout-candidates">每题候选数<select id="rollout-candidates"><option>2</option><option>4</option><option selected>8</option><option>16</option></select></label>
+            <label for="rollout-length">每条平均 token<select id="rollout-length"><option>256</option><option>1024</option><option selected>2048</option><option>4096</option></select></label>
+            <label for="rollout-throughput">集群吞吐（token/s）<select id="rollout-throughput"><option>5000</option><option selected>10000</option><option>20000</option><option>40000</option></select></label>
+          </div>
+          <output class="systems-result" for="rollout-prompts rollout-candidates rollout-length rollout-throughput">生成 16,777,216 个 token，约 28.0 分钟。</output>
+          <p class="systems-note">总 token 数为前三项的乘积，再除以假定吞吐量得到纯生成时间。训练、评分、通信与权重同步另计。</p>
+        </div>
+        <p><strong>调度与同步。</strong> 训练端要反向传播，采样端要高效解码，两边可能采用不同的 GPU 布局。分卡运行时，同步流程可能让一边等待另一边。共卡需要切换显存状态。异步重叠可以减少等待，同时需要管理采样策略版本与当前训练策略之间的差距。</p>
+      </section>
+      <section class="lesson-section" id="rlhf-stack" data-toc="框架在技术栈里负责哪一层">
+        <h2>框架在技术栈里负责哪一层</h2>
+        <ul class="chat-points">
+          <li><strong>算法与反馈。</strong> PPO、GRPO 定义策略更新方式。人类偏好和可验证规则提供不同来源的奖励。</li>
+          <li><strong>后训练框架。</strong> TRL、OpenRLHF、verl 组织数据、生成、评分、损失与参数更新，并调用合适的底层工具。</li>
+          <li><strong>训练、推理与调度。</strong> DeepSpeed、FSDP、Megatron 等执行分布式训练，vLLM、SGLang 等执行生成，Ray 可分派进程与 GPU 资源。</li>
+          <li><strong>计算与硬件。</strong> PyTorch 等执行张量计算，CUDA 提供 GPU 计算能力，NCCL 负责 GPU 间集合通信。吞吐还受显存与网络带宽约束。</li>
+        </ul>
+      </section>
+      <section class="lesson-section" id="rlhf-compare" data-toc="同一个 GRPO 实验，三个入口">
+        <h2>同一个 GRPO 实验，三个入口</h2>
+        <p>固定同一个 Qwen 检查点、GSM8K 数据和数学判分函数，每题生成 8 条候选。比较框架时，记录模型和数据版本、采样参数、KL 设置、损失聚合与有效批大小。同名算法的默认配置和实现细节也会影响结果。</p>
+        <figure class="systems-figure">
+          <figcaption id="rlhf-comparison-caption">三套工具的使用入口和设计重点</figcaption>
+          <table class="systems-table" aria-labelledby="rlhf-comparison-caption">
+            <thead><tr><th scope="col">框架</th><th scope="col">从哪里上手</th><th scope="col">重点观察</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#hf-trl">HF TRL</a></th><td>把模型、题目与奖励函数交给 Python 的 <code>GRPOTrainer</code>。</td><td>先验证奖励、数据和训练目标。</td></tr>
+              <tr><th scope="row"><a href="#openrlhf">OpenRLHF</a></th><td>用官方训练脚本配置 Ray、训练角色和 vLLM 采样资源。</td><td>把在线训练闭环扩到多卡，观察各阶段耗时。</td></tr>
+              <tr><th scope="row"><a href="#verl">verl</a></th><td>在配置和代码里定位控制器、工作进程与训练、推理后端。</td><td>改数据流、算法组件或后端，做同条件对照。</td></tr>
+            </tbody>
+          </table>
+          <p class="systems-note">三者在算法和分布式能力上有重叠。这里按上手时看到的接口和设计重点安排阅读顺序。</p>
+        </figure>
+        <p>先用小模型跑通 TRL 并检查留出题的正确率。理解生成与更新后，再用 OpenRLHF 观察如何分配 GPU。读到 verl 时，可以固定奖励、只替换优势计算或一个后端，看看实验涉及哪些模块。</p>
+        <p class="lesson-source"><a href="https://huggingface.co/docs/trl/en/index">TRL</a> · <a href="https://openrlhf.readthedocs.io/en/latest/agent_training.html">OpenRLHF</a> · <a href="https://verl.readthedocs.io/en/latest/">verl</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#unsloth"><small>上一节</small>Unsloth</a>
+        <a href="#hf-trl"><small>下一节</small>HF TRL</a>
+      </nav>

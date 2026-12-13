@@ -1,0 +1,164 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>下游工具 / 智能体</span></p>
+        <h1 id="agent-tools-overview-title">{{ article.title }}</h1>
+        <p>示例任务：把批处理程序的默认批大小从 32 改成 64，并运行测试。</p>
+      </header>
+      <section class="lesson-section" id="coding-agent-harness" data-toc="模型提出动作，运行时执行">
+        <h2>模型提出动作，运行时执行</h2>
+        <figure class="flow">
+          <figcaption>模型、运行时与工作区</figcaption>
+          <ol>
+            <li><strong>LLM</strong><span>根据任务、历史和工具定义，提出 <code>read(config.py)</code>。</span></li>
+            <li><strong>智能体运行时</strong><span>解析调用 → 校验参数和权限 → 调用工具。</span></li>
+            <li><strong>工作区</strong><span>读取 <code>config.py</code>，返回 <code>BATCH_SIZE = 32</code>。</span></li>
+          </ol>
+          <p class="agent-feedback"><span aria-hidden="true">↺</span> 运行时把结果写回历史，模型据此决定下一步。</p>
+        </figure>
+        <p class="lesson-source"><a href="https://opencode.ai/docs/tools/">OpenCode 工具文档</a> · <a href="reasoning.html#agent-runtime">从 Token 到行动</a></p>
+      </section>
+      <section class="lesson-section" id="coding-agent-learning" data-toc="工具协议的三段式学习">
+        <h2>工具协议的三段式学习</h2>
+        <table class="systems-table quant-methods">
+          <thead><tr><th scope="col">三段能力</th><th scope="col">模型学到了什么</th><th scope="col">本次任务</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">① 工具思维</th><td>意识到可以借助外部工具获取信息、改变环境或验证结果。</td><td>想到去工作区取得配置的真实值，并用工具完成修改和验证。</td></tr>
+            <tr><th scope="row">② 选择合适工具</th><td>根据眼下要解决的问题，匹配工具的用途。</td><td>查当前值用读取工具，改默认值用编辑工具，验结果用测试命令。</td></tr>
+            <tr><th scope="row">③ 如何调用工具</th><td>按协议表达工具名和参数，让 <strong>tool executor</strong> 收到可识别的调用。</td><td>按约定的边界标记和 JSON 格式输出 <code>read</code> 与 <code>path</code>。</td></tr>
+          </tbody>
+        </table>
+        <figure class="flow">
+          <figcaption>三段各自主要靠什么学会</figcaption>
+          <ol>
+            <li><strong>① 工具思维 · SFT</strong><span>模仿「遇到问题 → 借助工具 → 利用结果」的解题轨迹。缺少人工标注轨迹时，也可自监督构造。</span></li>
+            <li><strong>② 选工具 · RL</strong><span>在任务中尝试不同工具，根据执行结果和任务奖励，提高有效选择的概率。测试通过可作为一项奖励信号。</span></li>
+            <li><strong>③ 调用格式 · ICL</strong><span>推理时根据上下文学习（ICL），阅读本次工具定义和示例，按约定生成调用。模型权重保持原值。</span></li>
+          </ol>
+        </figure>
+        <details>
+          <summary>没有人工标注轨迹，怎么构造工具示范？</summary>
+          <figure class="flow">
+            <figcaption>Toolformer 的自监督思路</figcaption>
+            <ol>
+              <li><strong>生成候选调用</strong><span>用少量示例引导模型，在普通文本中提出工具调用。</span></li>
+              <li><strong>执行并筛选</strong><span>执行调用，保留工具结果能改善后续文本预测的样本。</span></li>
+              <li><strong>用筛出的样本微调</strong><span>把保留下来的调用和结果插回文本，用它们训练模型。</span></li>
+            </ol>
+          </figure>
+        </details>
+        <p class="note">三种机制可以共同支持同一项能力。SFT 也能示范选工具和原生调用格式，ICL 帮模型适配本次提供的接口。</p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/2302.04761">Toolformer</a> · <a href="https://arxiv.org/html/2505.09388#S4.SS4">Qwen3 多轮工具 RL</a> · <a href="reasoning.html#agent-credit">工具反馈与 Action Mask</a></p>
+      </section>
+      <section class="lesson-section" id="coding-agent-protocol" data-toc="同一次调用的三种表示">
+        <h2>同一次调用的三种表示</h2>
+        <figure class="systems-figure agent-protocol">
+          <figcaption>Chat Template 编码输入，Tool Call Parser 解析输出</figcaption>
+          <ol>
+            <li><strong>工具定义 → 聊天模板 → 模型输入</strong>
+              <pre tabindex="0"><code>read(path: string) → 文件内容</code></pre>
+            </li>
+            <li><strong>模型输出 → 调用解析器</strong>
+              <pre tabindex="0"><code>&lt;tool_call&gt;
+{"name":"read","arguments":{"path":"config.py"}}
+&lt;/tool_call&gt;</code></pre>
+            </li>
+            <li><strong>解析器 → 应用收到的 API 字段</strong>
+              <pre tabindex="0"><code>{"tool_calls":[{
+  "id":"call_1", "type":"function",
+  "function":{
+    "name":"read",
+    "arguments":"{\"path\":\"config.py\"}"
+  }
+}]}</code></pre>
+            </li>
+          </ol>
+          <p class="systems-note">模型侧以 Qwen3 的 Hermes 风格为例。解析器提取工具名和参数，应用将结构化调用交给工具执行器（tool executor）。执行器完成校验与执行后，应用用 <code>tool_call_id</code> 把结果与 <code>call_1</code> 对上。</p>
+        </figure>
+        <details>
+          <summary>更换协议时，哪里容易出错？</summary>
+          <table class="systems-table quant-methods">
+            <thead><tr><th scope="col">变化</th><th scope="col">要检查什么</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">工具改名</th><td><code>read(path)</code> → <code>read_text(file)</code>。模型是否用了本次定义？</td></tr>
+              <tr><th scope="row">编码改了</th><td>模型仍输出 <code>&lt;tool_call&gt;</code>。只读裸 JSON 的解析器会在哪一步失败？</td></tr>
+              <tr><th scope="row">格式合法</th><td>路径仍可能写错。参数、权限和任务结果分别校验。</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <p class="lesson-source"><a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html">Qwen3 函数调用</a> · <a href="https://docs.vllm.ai/en/latest/features/tool_calling/">vLLM 调用解析器</a></p>
+      </section>
+      <section class="lesson-section" id="coding-agent-loop" data-toc="把一次调用接成 ReAct 循环">
+        <h2>把一次调用接成 ReAct 循环</h2>
+        <figure class="systems-figure">
+          <figcaption>工具结果回到模型，再决定下一步</figcaption>
+          <!-- Mermaid source
+          flowchart TD
+              U(["接收用户任务"]) --> M["模型读取历史和工具定义"]
+              M --> D{"有工具调用吗？"}
+              D -->|有| E["校验并执行工具"]
+              E --> O["把结果写回历史"]
+              O --> M
+              D -->|没有| F(["回复用户"])
+          -->
+          <svg class="agent-loop-diagram" viewBox="0 0 384 376" role="img" aria-labelledby="coding-loop-title coding-loop-desc">
+            <title id="coding-loop-title">ReAct 循环</title>
+            <desc id="coding-loop-desc">接收任务后，模型读取历史和工具定义。有工具调用时，运行时校验并执行，把结果写回历史，再让模型决定下一步。没有工具调用时，返回回复。</desc>
+            <defs>
+              <marker id="coding-loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#746485"/>
+              </marker>
+              <marker id="coding-loop-return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#287363"/>
+              </marker>
+            </defs>
+            <g fill="none" stroke="#746485" stroke-width="2" marker-end="url(#coding-loop-arrow)">
+              <path d="M148 53 V76"/>
+              <path d="M148 125 V143"/>
+              <path d="M148 218 V251"/>
+              <path d="M148 295 V321"/>
+              <path d="M231 181 H288"/>
+            </g>
+            <path d="M58 343 H30 Q16 343 16 329 V115 Q16 101 30 101 H48" fill="none" stroke="#287363" stroke-width="2.5" marker-end="url(#coding-loop-return)"/>
+            <g stroke-width="1.5">
+              <rect x="78" y="12" width="140" height="40" rx="20" fill="#f1eef5" stroke="#c4b8d0"/>
+              <rect x="49" y="77" width="198" height="48" rx="9" fill="#ebe1fa" stroke="#aa93cb"/>
+              <path d="M148 144 L230 181 L148 218 L66 181 Z" fill="#faedda" stroke="#cda866"/>
+              <rect x="58" y="252" width="180" height="43" rx="9" fill="#def1e9" stroke="#88b7a8"/>
+              <rect x="58" y="322" width="180" height="43" rx="9" fill="#def1e9" stroke="#88b7a8"/>
+              <rect x="289" y="161" width="88" height="40" rx="20" fill="#f1eef5" stroke="#c4b8d0"/>
+            </g>
+            <g text-anchor="middle" font-size="18" font-weight="650">
+              <text x="148" y="38">接收用户任务</text>
+              <text x="148" y="107">读取历史和工具定义</text>
+              <text x="148" y="187">有工具调用吗？</text>
+              <text x="148" y="280">校验并执行工具</text>
+              <text x="148" y="350">把结果写回历史</text>
+              <text x="333" y="187">回复用户</text>
+            </g>
+            <g text-anchor="middle" font-size="16" font-weight="700">
+              <text x="169" y="241" fill="#145b50">有</text>
+              <text x="260" y="170" fill="#615e72">没有</text>
+            </g>
+          </svg>
+        </figure>
+        <table class="systems-table quant-methods">
+          <thead><tr><th scope="col">模型提出动作</th><th scope="col">工具返回观察</th><th scope="col">下一步</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">读取配置</th><td>当前值为 32。</td><td>把 32 改成 64。</td></tr>
+            <tr><th scope="row">编辑文件</th><td>修改已写入。</td><td>运行相关测试。</td></tr>
+            <tr><th scope="row">运行测试</th><td>期望 64，实际 32。</td><td>沿测试入口查配置来源。</td></tr>
+            <tr><th scope="row">修正后重跑</th><td>相关测试通过。</td><td>报告改动与验证结果。</td></tr>
+          </tbody>
+        </table>
+        <pre tabindex="0"><code>循环：
+    消息 = 模型(历史, 工具定义)
+    若消息没有工具调用：返回回复
+    历史加入(消息)
+    对每个调用：
+        结果 = 校验并执行(调用)  # 拒绝或失败也返回结果
+        历史加入(工具消息, 调用 ID, 结果)</code></pre>
+        <p class="lesson-source"><a href="agent-overview.html#react">本课程的 ReAct 章节</a> · <a href="https://arxiv.org/abs/2210.03629">ReAct 论文</a> · <a href="https://chatgpt.com/share/6b1d3516-58ec-83ed-b0af-9cd42d3eeefc">参考对话</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#open-webui"><small>上一节</small>Open WebUI</a>
+        <a href="#opencode"><small>下一节</small>OpenCode</a>
+      </nav>

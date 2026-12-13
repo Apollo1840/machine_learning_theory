@@ -1,0 +1,95 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>工程问题 / 提示词工程</span></p>
+        <h1 id="mipro-v2-title">{{ article.title }}</h1>
+        <p><strong>用 Bayesian Optimization 在离散候选空间中联合优化 Instructions（指令）和 Demos（少样本示例）的选择。</strong></p>
+        <p>给 DSPy 一个语言模型程序、一批任务样本和一个评分函数，让 MIPRO v2 联合选择每个模型调用模块的<strong>指令</strong>和<strong>少样本示例</strong>。优化产物是一份可复用的程序提示配置，模型权重保持固定。</p>
+      </header>
+      <section class="lesson-section" id="mipro-workflow" data-toc="从任务和评分到提示词">
+        <h2>从任务和评分到提示词</h2>
+        <figure class="flow">
+          <figcaption>MIPRO v2 的三个阶段</figcaption>
+          <ol>
+            <li><strong>筛选示例</strong><span>在训练样本上执行程序。用评分函数筛选成功轨迹，把模块输入和输出整理成候选示例组。</span></li>
+            <li><strong>生成候选指令</strong><span>提示模型参考数据、程序结构与示例，为各模块提出若干条指令。</span></li>
+            <li><strong>搜索组合</strong><span>给每个模块选一条指令和一组示例。运行完整程序，用验证分数引导下一次选择。</span></li>
+          </ol>
+        </figure>
+        <p class="lesson-source"><a href="https://dspy.ai/current/api/optimizers/MIPROv2/">DSPy MIPROv2 文档</a> · <a href="https://arxiv.org/abs/2406.11695">MIPRO 论文</a></p>
+      </section>
+      <section class="lesson-section" id="mipro-candidates" data-toc="一条数学题怎样成为示例">
+        <h2>一条数学题怎样成为示例</h2>
+        <figure class="systems-figure">
+          <figcaption>训练数据只有问题和答案时的 Bootstrap</figcaption>
+          <table class="systems-table quant-methods">
+            <thead><tr><th scope="col">步骤</th><th scope="col">输入或输出</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">给定样本</th><td>每盒有 6 支笔，买 4 盒送出 5 支，还剩几支？标准答案是 19。</td></tr>
+              <tr><th scope="row">执行程序</th><td>模型生成中间算式 <code>6 × 4 − 5 = 19</code>，最终答案为 <code>19</code>。</td></tr>
+              <tr><th scope="row">评分与保留</th><td>答案匹配，保留该模块的输入和输出。若答成 24，答案匹配指标给 0 分，不纳入这批示例。</td></tr>
+            </tbody>
+          </table>
+          <p class="systems-note">只检查最终答案时，筛选信号也只覆盖最终答案。正确答案可能伴随有误的中间步骤。</p>
+        </figure>
+        <p>重复采样可得到多组示例。候选组还可包含训练集里已有的标注样本。</p>
+        <figure class="systems-figure">
+          <figcaption>提示模型依据什么生成候选指令</figcaption>
+          <table class="systems-table quant-methods">
+            <thead><tr><th scope="col">依据</th><th scope="col">数学问答例子</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">数据</th><td>题目常同时出现倍数和剩余数量。</td></tr>
+              <tr><th scope="row">程序</th><td>当前模块根据 <code>question</code> 生成 <code>answer</code>。</td></tr>
+              <tr><th scope="row">示例</th><td>保留轨迹显示，要先求总量，再扣除送出的数量。</td></tr>
+              <tr><th scope="row">提示策略</th><td>鼓励不同候选侧重列式、检查单位或规整输出。</td></tr>
+            </tbody>
+          </table>
+          <p class="systems-note">例如，一条候选要求「列出算式后给最终数字」，另一条要求「先确定所求数量，最后只在答案字段填整数」。提示模型生成候选，任务模型执行候选程序。两种角色可以使用同一个模型。</p>
+        </figure>
+      </section>
+      <section class="lesson-section" id="mipro-search" data-toc="用验证分数搜索指令与示例的搭配">
+        <h2>用验证分数搜索指令与示例的搭配</h2>
+        <figure class="systems-figure">
+          <figcaption>同一模块的候选组合与验证准确率</figcaption>
+          <table class="systems-table">
+            <thead><tr><th scope="col">候选指令</th><th scope="col">示例组 A</th><th scope="col">示例组 B</th><th scope="col">示例组 C</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">列式后给数字</th><td>76%</td><td>81%</td><td>—</td></tr>
+              <tr><th scope="row">确定所求量</th><td>79%</td><td>—</td><td class="sys-teal"><strong>85%</strong></td></tr>
+            </tbody>
+          </table>
+          <p class="systems-note">数字为教学示意。「—」表示尚未试过。在已试组合中，「确定所求量 + 示例组 C」得分最高。</p>
+        </figure>
+        <pre tabindex="0" aria-label="贝叶斯优化伪代码"><code>候选池 = 各模块的指令与示例组
+在试验预算内重复：
+    组合 = TPE 根据已有试验分数挑选下一组(候选池)
+    分数 = 用验证样本评估完整程序(组合)
+    记录(组合, 分数)
+返回验证表现最好的已评估程序</code></pre>
+        <p>DSPy 通过 Optuna 的 TPE 采样器搜索离散组合。每个模块有 2 条指令、3 组示例时，三个模块共有 <code>(2 × 3)³ = 216</code> 种组合。启用小批量评估后，可先用部分验证样本给试验打分，定期在完整验证集上复核有希望的组合。</p>
+        <p class="lesson-source"><a href="https://github.com/stanfordnlp/dspy/blob/main/dspy/teleprompt/mipro_optimizer_v2.py">DSPy 搜索实现</a></p>
+      </section>
+      <section class="lesson-section" id="mipro-dspy" data-toc="在 DSPy 中编译并评估">
+        <h2>在 DSPy 中编译并评估</h2>
+        <p>配置任务模型后，准备三个互不重叠的数据集。每条 <code>dspy.Example</code> 包含 <code>question</code> 和字符串形式的 <code>answer</code>，并用 <code>.with_inputs("question")</code> 指定模型输入。</p>
+        <pre tabindex="0"><code>import dspy
+
+def exact_match(example, prediction, trace=None):
+    return example.answer.strip() == prediction.answer.strip()
+
+program = dspy.ChainOfThought("question -&gt; answer")
+optimizer = dspy.MIPROv2(metric=exact_match, auto="light")
+optimized = optimizer.compile(program, trainset=trainset, valset=valset)
+
+evaluate = dspy.Evaluate(devset=testset, metric=exact_match)
+print(evaluate(program), evaluate(optimized))</code></pre>
+        <dl class="systems-grid systems-terms">
+          <div><dt>训练集</dt><dd>提供用来构造示例和生成候选指令的样本。</dd></div>
+          <div><dt>验证集</dt><dd>为搜索中的候选配置打分。</dd></div>
+          <div><dt>测试集</dt><dd>用同一批独立数据比较原程序和优化后的程序。</dd></div>
+          <div><dt>成本</dt><dd>同时记录编译时的模型调用次数和部署时少样本示例增加的输入 Token。</dd></div>
+        </dl>
+        <p class="lesson-source"><a href="https://dspy.ai/current/api/optimizers/MIPROv2/">DSPy 编译示例</a> · <a href="https://chatgpt.com/share/6b1ec119-86a0-83eb-9b9f-ab4f425d8780">参考对话：讲解 MIPROv2</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#quantization-basics"><small>上一节</small>高效储存</a>
+        <a href="#gepa"><small>下一节</small>GEPA</a>
+      </nav>

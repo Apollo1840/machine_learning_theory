@@ -1,0 +1,55 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>RLHF</span></p>
+        <h1 id="ppo-title">{{ article.title }}</h1>
+        <p>从示范和偏好数据出发，学习奖励模型，并用评分更新回答策略。</p>
+      </header>
+      <h2 class="lesson-heading">PPO 训练</h2>
+      <figure class="flow"><figcaption>两种人类信号如何进入训练</figcaption>
+            <ol>
+              <li><strong>示范 → SFT</strong><span>用示范回答训练初始策略</span></li>
+              <li><strong>偏好 → 奖励模型</strong><span>用成对比较训练评分函数</span></li>
+              <li><strong>策略采样 → PPO</strong><span>根据评分更新策略，并控制偏离</span></li>
+            </ol>
+          </figure>
+      <section class="lesson-section" id="sft" data-toc="从示范到偏好优化">
+          <h3><span class="section-number">1.3.3.2.1</span> 从示范到偏好优化</h3>
+          <section class="method problem-card">
+            <h4>SFT · 模仿示范</h4>
+            <p>提高示范回答在给定指令下的概率，学习任务行为与输出结构。<math><mi>𝒟</mi></math> 是包含输入与示范回答的训练集。</p>
+            <div class="formula"><div class="math-scroll"><math display="block"><mrow><msub><mi>ℒ</mi><mtext>SFT</mtext></msub><mo>=</mo><mo>−</mo><msub><mi>𝔼</mi><mi>𝒟</mi></msub><mrow><mo>[</mo><mi>log</mi><mrow><msub><mi>π</mi><mi>θ</mi></msub><mrow><mo>(</mo><msup><mi>y</mi><mo>*</mo></msup><mo>∣</mo><mi>x</mi><mo>)</mo></mrow></mrow><mo>]</mo></mrow></mrow></math></div></div>
+          </section>
+        </section>
+      <section class="lesson-section" id="ppo-objective" data-toc="用奖励更新策略">
+          <h3><span class="section-number">1.3.3.2.2</span> 用奖励更新策略</h3>
+          <section class="method problem-card">
+            <h4>奖励目标与参考策略</h4>
+            <p>从当前策略采样回答，用奖励模型评分。PPO 裁剪策略比率构成的代理目标，参考策略的 KL 惩罚则用来限制整体偏离。</p>
+            <div class="formula"><div class="math-scroll"><math display="block"><mrow><munder><mi>max</mi><mi>π</mi></munder><msub><mi>𝔼</mi><mrow><mi>y</mi><mo>∼</mo><mi>π</mi></mrow></msub><mrow><mo>[</mo><msub><mi>r</mi><mi>φ</mi></msub><mo>]</mo></mrow><mo>−</mo><mi>β</mi><mrow><msub><mi>D</mi><mtext>KL</mtext></msub><mrow><mo>(</mo><mi>π</mi><mo>∥</mo><msub><mi>π</mi><mtext>ref</mtext></msub><mo>)</mo></mrow></mrow></mrow></math></div><p><math><msub><mi>r</mi><mi>φ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math> 是回答得分。两种策略都是给定 <i>x</i> 的回答分布，β 控制偏离的代价。</p></div>
+          </section>
+          <section class="method problem-card" id="ppo-clip">
+            <h4>采样、估计优势与裁剪</h4>
+            <p>用本轮旧策略采样 Token 序列，计算末尾的 RM 得分和逐 Token 的参考策略偏离代价。Critic 估计各前缀的状态价值，训练时可结合实际奖励用 GAE 估计优势 Â<sub>t</sub>。</p>
+            <div class="formula">
+              <div class="math-scroll"><math display="block"><mrow>
+                <mi>q</mi><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow><mrow><msub><mi>π</mi><mtext>old</mtext></msub><mo>(</mo><msub><mi>a</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo>)</mo></mrow></mfrac>
+                <mo>,</mo><mspace width="1em"/><msub><mi>L</mi><mtext>clip</mtext></msub><mo>=</mo><mi>𝔼</mi><mo>[</mo><mi>min</mi><mo>(</mo><mi>q</mi><mover><mi>A</mi><mo>^</mo></mover><mo>,</mo><mi>clip</mi><mo>(</mo><mi>q</mi><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><mover><mi>A</mi><mo>^</mo></mover><mo>)</mo><mo>]</mo>
+              </mrow></math></div>
+              <p>旧策略随每轮采样而刷新，参考策略通常固定为 SFT 检查点。裁剪限制继续推动已大幅改变的概率比所能获得的收益。参考策略 KL 惩罚衡量策略偏离初始行为的程度。</p>
+            </div>
+            <p class="lesson-source">参考 <a href="https://arxiv.org/abs/1707.06347">PPO 论文</a>与 <a href="https://arxiv.org/abs/1506.02438">GAE 论文</a>。</p>
+          </section>
+        </section>
+        <section class="lesson-section" id="example" data-toc="礼貌拒信示例">
+          <h3><span class="section-number">1.3.3.2.3</span> 例子 · 写一封礼貌的拒信</h3>
+          <p>SFT 示范如何感谢、拒绝和收尾。偏好标注可以进一步选出两份合格拒信中更简洁、真诚的一份。当任务可以自动判断对错时，下一章的验证器可以直接给出训练信号。</p>
+        </section>
+      <section class="lesson-section review problem-card-review" id="review" data-toc="总结与练习">
+        <h3><span class="section-number">1.3.3.2.4</span> 总结与练习</h3>
+        <p>对齐流程先用 SFT 学习示范，再用 RM 奖励和 Critic 估计优势，最后以 PPO 更新策略。</p>
+        <p><strong>练习</strong> 训练几个小批次后，PPO 概率比的分母和参考策略分别来自哪里？</p>
+        <details><summary>查看答案</summary><p>分母来自本轮采样用的旧策略。用于 KL 惩罚的参考策略通常是固定的 SFT 策略。</p></details>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#rlhf"><small>上一节</small>基于奖励模型：RLHF</a>
+        <a href="#dpo"><small>下一节</small>无奖励模型：RLVF 与 DPO</a>
+      </nav>

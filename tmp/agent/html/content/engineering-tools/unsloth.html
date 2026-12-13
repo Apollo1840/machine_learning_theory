@@ -1,0 +1,66 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>制造工具 / SFT 辅助</span></p>
+        <h1 id="unsloth-title">{{ article.title }}</h1>
+        <p>Unsloth 提供面向训练速度和显存的优化，可以用 Python 库和笔记本，也提供 Studio 图形入口。适合在有限的设备上完成一轮微调，再判断模型、序列长度和精度需要怎样取舍。</p>
+      </header>
+      <section class="lesson-section" id="unsloth-workflow" data-toc="在显存约束下做 SFT">
+        <h2>在显存约束下做 SFT</h2>
+        <p>从一份与你的模型架构和硬件匹配的官方笔记本开始。加载基座和分词器后，添加 LoRA 适配器，将数据按原有聊天模板整理，再通过 SFT 训练器运行。LoRA 训练额外的低秩参数，QLoRA 还将冻结的基座以低比特形式加载。</p>
+        <p>例如，一组短问答已经在 SFTTrainer 中跑通，可以沿用同样的数据划分和目标输出，在 Unsloth 里试用低比特基座。先做短跑，记录稳定阶段的训练 Token 每秒、峰值显存和验证表现。要比较时，保证模型、序列长度、有效批大小与实际参与损失的样本尽量一致。</p>
+        <figure class="chat-screenshot">
+          <a href="assets/training-tools/unsloth-training.png"><img src="assets/training-tools/unsloth-training.png" width="1760" height="1256" loading="lazy" alt="Unsloth Studio 训练面板，显示训练步数、损失、梯度范数和 GPU 显存用量"></a>
+          <figcaption>Unsloth Studio 训练监控。短跑时可在此查看训练进度、损失和显存用量。 <a href="https://unsloth.ai/docs/new/studio#observability">截图来源</a></figcaption>
+        </figure>
+        <p class="lesson-source"><a href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide">微调指南</a> · <a href="https://unsloth.ai/docs/get-started/unsloth-notebooks">官方笔记本</a></p>
+      </section>
+      <section class="lesson-section" id="unsloth-dataset-tokens" data-toc="SFT、DPO、PPO 的样本怎样变成 Token ID">
+        <h2>SFT、DPO、PPO 的样本怎样变成 Token ID</h2>
+        <figure class="flow">
+          <figcaption>对话样本的编码流程</figcaption>
+          <ol>
+            <li><strong>读取消息</strong><span><code>role</code> 和 <code>content</code></span></li>
+            <li><strong>应用聊天模板</strong><span>插入角色和轮次标记</span></li>
+            <li><strong>分词与查词表</strong><span>输出 <code>input_ids</code></span></li>
+          </ol>
+        </figure>
+        <pre tabindex="0"><code>tokenizer.apply_chat_template(
+    messages, tokenize=True
+)</code></pre>
+        <table class="systems-table unsloth-token-table">
+          <caption>同一道题 <code>prompt: "23 × 17 ="</code></caption>
+          <thead><tr><th scope="col">方法</th><th scope="col">样本字段</th><th scope="col">Token 数组与训练信号</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">SFT</th>
+              <td><code>prompt</code><br><code>completion: " 391"</code></td>
+              <td><code>[<span class="sys-violet">11, 24, 32</span>, <span class="sys-teal">67, 2</span>]</code><br><code>labels = [-100, -100, -100, 67, 2]</code><br>此例只对回答计算预测损失。</td>
+            </tr>
+            <tr>
+              <th scope="row">DPO</th>
+              <td><code>prompt</code><br><code>chosen: " 391"</code><br><code>rejected: " 381"</code></td>
+              <td><code>[<span class="sys-violet">11, 24, 32</span>, <span class="sys-teal">67, 2</span>]</code><br><code>[<span class="sys-violet">11, 24, 32</span>, <span class="sys-teal">89, 2</span>]</code><br>比较两答的对数概率差，以参考策略为基准。</td>
+            </tr>
+            <tr>
+              <th scope="row">PPO</th>
+              <td><code>prompt</code></td>
+              <td><code>[<span class="sys-violet">11, 24, 32</span>] → [<span class="sys-teal">67, 2</span>]</code><br>策略采样回答 → 评分 → 用优势更新生成位置。</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note"><span class="sys-violet">紫色是提示</span>，<span class="sys-teal">绿色是回答</span>。Token ID 为示意。SFT 的 <code>-100</code> 跳过该位置的损失，提示仍作为上下文。</p>
+        <p class="note">经典 RLHF 的两步：偏好对 → 训练奖励模型，然后提示 → 在线采样 → 奖励模型评分 → PPO 更新。</p>
+        <p class="lesson-source"><a href="https://chatgpt.com/share/6b1d362a-1fc4-83ed-a049-ed20685799f1">参考对话</a> · <a href="https://huggingface.co/docs/transformers/chat_templating">聊天模板</a> · <a href="https://huggingface.co/docs/trl/dataset_formats">TRL 数据格式</a> · <a href="https://huggingface.co/docs/trl/sft_trainer#train-on-completion-only">SFT 回答掩码</a> · <a href="https://huggingface.co/docs/trl/dpo_trainer">DPO 训练器</a> · <a href="https://github.com/huggingface/trl/blob/v0.24.0/examples/scripts/ppo/ppo.py">TRL PPO 提示预处理示例</a></p>
+      </section>
+      <section class="lesson-section" id="unsloth-memory" data-toc="先定位显存花在哪里">
+        <h2>先定位显存花在哪里</h2>
+        <p>模型刚加载就超出显存时，先看权重精度和模型大小。长样本进入训练后才溢出时，重点看序列长度、批内长度差异和激活开销。梯度检查点用额外计算换激活内存，梯度累积则让较小的单步批量达到目标有效批大小。每次只改一个变量，就能辨认哪项改变带来了收益。</p>
+      </section>
+      <section class="lesson-section" id="unsloth-export" data-toc="选定产物并验证部署">
+        <h2>选定产物并验证部署</h2>
+        <p>后端支持加载适配器时，可以保存 LoRA 并注明基座及版本。需要部署到其他运行时，可以按其支持的方式合并或导出。若目标是本地 GGUF 推理，在训练环境和运行时分别测同一组典型问题，检查转格式或量化是否影响输出。</p>
+        <p class="lesson-source"><a href="https://unsloth.ai/docs/basics/inference-and-deployment/saving-to-gguf">GGUF 导出</a> · <a href="#llama-cpp">课程中的本地推理</a></p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#llama-factory"><small>上一节</small>LLaMA Factory</a>
+        <a href="#rlhf-tools-overview"><small>下一节</small>RLHF 辅助综述</a>
+      </nav>

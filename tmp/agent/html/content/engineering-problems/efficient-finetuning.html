@@ -1,0 +1,60 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题 / 高效微调 / Delta Finetuning</span></p>
+        <h1 id="efficient-finetuning-title">{{ article.title }}</h1>
+        <p>同一个通用模型，白天要按客服规范回答退换货问题，晚上要按技术团队的格式写故障报告。可以共享一份底座，为每项任务训练并保存自己的增量。使用时，载入对应的适配器，就像给同一份手册换一套批注。</p>
+      </header>
+
+      <section class="lesson-section" id="delta-finetuning" data-toc="冻结底座，只学习改动">
+        <h2>冻结底座，只学习改动</h2>
+        <p>以一层权重为例，预训练模型提供底座 <var>W</var>₀，任务数据决定这一层需要怎样改动。把改动记作 Δ<var>W</var>，前向传播使用的有效权重就是 <var>W</var>₀ + Δ<var>W</var>。同一个底座可以分别搭配客服增量和文档增量。</p>
+        <p>先看一个思想实验。若允许 Δ<var>W</var> 的每个元素自由变化，从零增量开始训练，只是把参数坐标的原点移到了 <var>W</var>₀。每改动一项增量，有效权重的对应元素就变化同样多。在同一损失、同一批数据和同一学习率下，普通梯度下降会走到相同的有效权重。滑动下方步数试试看。</p>
+        <div class="formula"><div class="math-scroll">
+          <div class="pg-typeset">
+            <!-- pg-tex
+            \begin{aligned}
+            W &= W_0+\Delta W\\
+            \nabla_{\Delta W}L(W_0+\Delta W)&=\nabla_W L(W)
+            \end{aligned}
+            -->
+            <!-- pg-math-output -->
+            <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>W</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>W</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi mathvariant="normal">∇</mi><mrow><mi mathvariant="normal">Δ</mi><mi>W</mi></mrow></msub><mi>L</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><mi>W</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi mathvariant="normal">∇</mi><mi>W</mi></msub><mi>L</mi><mo stretchy="false">(</mo><mi>W</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+W &amp;= W_0+\Delta W\\
+\nabla_{\Delta W}L(W_0+\Delta W)&amp;=\nabla_W L(W)
+\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.7em;vertical-align:-1.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">Δ</span><span class="mord mathnormal mtight" style="margin-right:0.1389em;">W</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">L</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6em;"><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord">∇</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">L</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1em;"><span></span></span></span></span></span></span></span></span></span></span></span>
+            <!-- /pg-math-output -->
+          </div>
+        </div></div>
+        <figure class="systems-figure" data-delta-steps>
+          <figcaption>回放梯度下降：两种写法走到同一个权重</figcaption>
+          <p>取初始权重 2，损失为 <span class="pg-inline-math"><!-- pg-tex-inline \tfrac12(w-5)^2 --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">(</mo><mi>w</mi><mo>−</mo><mn>5</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tfrac12(w-5)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><!-- /pg-math-output --></span>，学习率为 0.1。拖动训练步数比较。</p>
+          <label class="finetune-range">训练步数 <span data-delta-step>5</span>
+            <input type="range" min="0" max="20" value="5">
+          </label>
+          <dl class="finetune-metrics">
+            <div class="sys-violet"><dt>直接微调 · w</dt><dd data-delta-direct>3.2285</dd></div>
+            <div class="sys-amber"><dt>只记录增量 · Δw</dt><dd data-delta-value>1.2285</dd></div>
+            <div class="sys-violet"><dt>底座加增量 · 2 + Δw</dt><dd data-delta-effective>3.2285</dd></div>
+          </dl>
+          <output class="systems-result">两种写法的损失都是 1.5691。</output>
+        </figure>
+        <p>自由增量和原权重一样大，仍然要为同样多的训练参数存梯度和优化器状态。参数高效微调（PEFT）进一步限制可训练部分，例如只调少数已有参数、加入小模块，或让增量具有低秩结构。本节下面五种方法都围绕低秩适配展开。</p>
+      </section>
+
+      <section class="lesson-section" id="finetuning-methods" data-toc="五种方法各改哪里">
+        <h2>这五种方法各改哪里？</h2>
+        <table class="systems-table quant-methods">
+          <thead><tr><th scope="col">方法</th><th scope="col">改动的位置</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="#lora">LoRA</a></th><td>用两个小矩阵表示 Δ<var>W</var>，少训练许多参数。</td></tr>
+            <tr><th scope="row"><a href="#qlora">QLoRA</a></th><td>用 4 位存冻结底座，腾出训练显存。</td></tr>
+            <tr><th scope="row"><a href="#rslora">RS-LoRA</a></th><td>改变增量的缩放，让更高的秩在训练中发挥作用。</td></tr>
+            <tr><th scope="row"><a href="#loftq">LoftQ</a></th><td>初始化时让低秩支路先补偿一部分量化误差。</td></tr>
+            <tr><th scope="row"><a href="#dora">DoRA</a></th><td>让权重向量的长度和方向分别学习。</td></tr>
+          </tbody>
+        </table>
+        <p>这几种改法针对的是不同环节。例如，用 4 位存底座时，也可以考虑用量化误差来初始化适配器。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#parallelism-ep"><small>上一节</small>专家并行（EP）</a>
+        <a href="#lora"><small>下一节</small>LoRA</a>
+      </nav>

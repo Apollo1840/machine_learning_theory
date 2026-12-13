@@ -1,0 +1,155 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>下游工具 / 聊天层</span></p>
+        <h1 id="chat-layer-overview-title">{{ article.title }}</h1>
+        <p>一个只预测下一个 Token 的模型，怎样知道轮到谁说话，又怎样在下一轮回答「我叫什么」？从终端里的两个循环看起。</p>
+      </header>
+
+      <section class="lesson-section" id="chat-overview-template" data-toc="聊天模板">
+        <h2>Chat Template · 把聊天记录排成模型熟悉的格式</h2>
+        <p><strong>Chat Template 是格式化规则，ChatML 是其中一种输出格式。</strong>应用通常用带角色的消息对象保存对话，例如 <code>{"role": "user", "content": "我叫什么？"}</code>。模板按模型约定把消息列表渲染为一段文本，分词器再把文本转为 Token ID。聊天推理时，这串 Token 就是模型续写的前缀。</p>
+
+        <figure class="flow systems-flow">
+          <figcaption>从结构化消息到模型输入</figcaption>
+          <ol>
+            <li><strong>消息列表</strong><span><code>role</code> 记录谁说的，<code>content</code> 记录说了什么。</span></li>
+            <li><strong>Chat Template</strong><span>排好历史消息，按模型约定标出发言者和消息边界。</span></li>
+            <li><strong>Tokenizer</strong><span>把模板输出编码成 Token ID，交给模型续写。</span></li>
+          </ol>
+        </figure>
+
+        <h3>看最后一行：模型从哪里开始回答？</h3>
+        <figure class="systems-figure" data-chat-template-demo>
+          <figcaption>同一段对话，切换是否加上助手开头</figcaption>
+          <label class="chat-template-option"><input type="checkbox" data-chat-template-start checked> 追加助手开头</label>
+          <div class="chat-loop-views">
+            <div><strong>应用输入 · 消息列表（JSON）</strong><pre tabindex="0"><code>[
+  {"role": "system", "content": "用一句话回答。"},
+  {"role": "user", "content": "我叫小林。"},
+  {"role": "assistant", "content": "你好，小林！"},
+  {"role": "user", "content": "我叫什么？"}
+]</code></pre></div>
+            <div><strong>模板输出 · 分词前的文本</strong><pre tabindex="0"><code>&lt;system&gt;用一句话回答。&lt;end&gt;
+&lt;user&gt;我叫小林。&lt;end&gt;
+&lt;assistant&gt;你好，小林！&lt;end&gt;
+&lt;user&gt;我叫什么？&lt;end&gt;<span data-chat-template-suffix>
+<mark>&lt;assistant&gt;</mark></span></code></pre></div>
+          </div>
+          <output class="systems-result">前缀末尾是助手角色标记，提示模型从这里续写回答正文。</output>
+          <p class="systems-note">这里使用教学标记。每条已完成的消息都有边界标记，最后一条待生成的助手消息只写开头。</p>
+        </figure>
+        <p><code>system</code> 消息提供会话指令，<code>user</code> 是用户的话，<code>assistant</code> 是助手已经说过的话。模板规定这些角色如何编码。以追加助手标记的模板为例，关闭开关后，前缀停在用户消息的结尾，少了提示模型开始新一条助手消息的标记。不同模型有不同约定，有的模板依靠已有边界就能提示助手接话。</p>
+
+        <h3 id="chat-overview-chatml">ChatML · 一个具体的聊天格式</h3>
+        <p>ChatML（Chat Markup Language）用 <code>&lt;|im_start|&gt;</code> 和 <code>&lt;|im_end|&gt;</code> 标出消息边界。以 Qwen2.5-7B-Instruct 的纯文本对话为例，开始标记后紧接角色名，换行后是正文，最后写结束标记。</p>
+        <figure class="systems-figure">
+          <figcaption>同一段「我叫什么？」对话，用 ChatML 渲染</figcaption>
+          <div class="chat-loop-views">
+            <div><strong>已完成的消息</strong><pre tabindex="0"><code>&lt;|im_start|&gt;system
+用一句话回答。&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+我叫小林。&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+你好，小林！&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+我叫什么？&lt;|im_end|&gt;
+</code></pre></div>
+            <div><strong>追加到前缀末尾</strong><pre tabindex="0"><code>&lt;|im_start|&gt;assistant
+</code></pre><p class="systems-note">换行后开始生成回答正文。</p></div>
+          </div>
+        </figure>
+        <p><code>add_generation_prompt=True</code> 在这里追加右栏的助手开头。它把一条新消息留给模型补全。如果内循环生成了配置为停止条件的 <code>&lt;|im_end|&gt;</code>，就结束本轮，把发言权交回外循环。ChatML 是聊天模板可以产出的一种格式，实际部署时应使用当前模型附带的模板和停止配置。<a href="https://github.com/openai/openai-python/blob/v0.28.1/chatml.md">ChatML v0 格式说明</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/tokenizer_config.json">Qwen2.5-7B-Instruct 分词配置</a></p>
+
+        <h3>训练数据里的 ChatML conversation column 是什么？</h3>
+        <p><strong>Conversation column 是数据集里存放对话的列。</strong>例如，一行样本有 <code>id</code> 和 <code>messages</code> 两列，<code>messages</code> 的单元格可以存上面的消息列表。若用 Hugging Face AutoTrain 配置结构化对话，列映射 <code>text_column: messages</code> 指定从哪一列取数据，<code>chat_template: chatml</code> 指定用什么规则渲染。已预先渲染的数据也可以把 ChatML 文本直接存进一列，具体取决于训练工具要求的输入。<a href="https://huggingface.co/docs/autotrain/tasks/llm_finetuning">AutoTrain 微调文档</a> · <a href="https://huggingface.co/docs/autotrain/col_map">列映射文档</a></p>
+        <p>在<a href="training-overview.html#supervised-training">监督微调（SFT）</a>中，若这条样本要教模型回答「我叫什么？」，消息列表会包含末尾的助手答案「你叫小林。」，渲染时通常设 <code>add_generation_prompt=False</code>。聊天推理时，历史只到用户的提问，上面的 Qwen 模板用 <code>add_generation_prompt=True</code> 追加助手开头，随后由模型生成答案。<a href="https://huggingface.co/docs/transformers/chat_templating#model-training">Transformers 训练时的模板用法</a></p>
+
+        <h3>模板放在外循环哪里？</h3>
+        <pre tabindex="0"><code>def render_chat(messages, add_assistant_start):
+    parts = []
+    for msg in messages:
+        parts.append(role_marker(msg.role))
+        parts.append(msg.content)
+        parts.append(end_of_message_marker)
+    if add_assistant_start:
+        parts.append(role_marker("assistant"))
+    return join(parts)</code></pre>
+        <p>在下一节的外循环里，<code>chat_template(...)</code> 就对应这一步。实际调用 Transformers 时，可以用 <code>tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)</code> 一次拿到 Token ID。如果先渲染成文本、再单独分词，而模板已包含所需特殊 Token，后续分词应设置 <code>add_special_tokens=False</code>，避免重复加标记。</p>
+        <p>同样的 <code>messages</code> 可以渲染成不同前缀。比如 Hugging Face 的示例中，Zephyr 用 <code>&lt;|user|&gt;</code> 等标记区分角色，Mistral-Instruct 用 <code>[INST]</code> 和 <code>[/INST]</code> 包住指令。若模型总是续写用户内容、吐出角色标记或停不下来，先检查实际渲染结果、模板是否匹配模型，以及服务端使用的结束 Token。<a href="https://huggingface.co/docs/transformers/chat_templating">Transformers 聊天模板文档</a></p>
+      </section>
+
+      <section class="lesson-section" id="chat-overview-loops" data-toc="终端里的两个循环">
+        <h2>终端里的两个循环</h2>
+        <figure class="systems-figure">
+          <figcaption>外循环管一问一答，内循环管这一答的每一步</figcaption>
+          <ol class="chat-loop-flow">
+            <li><strong>外循环 · 收到用户消息</strong><span>把问题加入历史，套用聊天模板，得到本轮输入。</span></li>
+            <li class="sys-violet"><strong>内循环 · 生成助手回复</strong><span>预测 → 选 Token → 接回前缀 → 显示文字 → 继续。遇到结束条件就退出。</span></li>
+            <li><strong>外循环 · 交还发言权</strong><span>把整条助手回复写入历史，再等待下一条用户消息。</span></li>
+          </ol>
+        </figure>
+        <h3>外循环：每收到一句话，调用一次 generate</h3>
+        <pre tabindex="0"><code>messages = []
+
+for text in read_user_turns():
+    messages.append(message("user", text))
+    prompt = chat_template(messages, add_assistant_start=True)
+
+    answer = generate(prompt, emit=terminal.write)
+
+    messages.append(message("assistant", answer))</code></pre>
+        <h3>内循环：选出一个 Token，再把它接回前缀</h3>
+        <pre tabindex="0"><code>def generate(prompt, emit, max_tokens=256):
+    prefix = tokenize(prompt)
+    decoder = StreamingDecoder()
+
+    for _ in range(max_tokens):
+        logits = model.next_token_logits(prefix)
+        token = sample(logits)
+        if token in end_of_generation_ids:
+            break
+
+        prefix.append(token)
+        emit(decoder.push(token))
+
+    emit(decoder.finish())
+    return decoder.text</code></pre>
+        <p>内循环每步都用更新后的前缀预测。模型定义的结束 Token 可以提前结束这一轮，长度上限也能让程序返回外循环。实际应用还可以处理停止字符串和用户取消。增量解码器会等字节凑成有效文本，所以一次 Token 生成可能暂时没有文字可显示。以上是教学伪代码，省略了推理缓存、批处理和异常处理。</p>
+      </section>
+
+      <section class="lesson-section" id="chat-overview-replay" data-toc="两轮对话回放">
+        <h2>逐步回放两轮对话</h2>
+        <figure class="systems-figure" data-chat-loop-demo>
+          <figcaption>观察历史、生成前缀和本轮回复何时改变</figcaption>
+          <div class="pill-row" role="group" aria-label="回放两轮对话">
+            <button class="choice" type="button" data-chat-loop-next>下一步</button>
+            <button class="choice" type="button" data-chat-loop-reset>重置</button>
+          </div>
+          <output class="systems-result" data-chat-loop-status>外循环 · 等待用户输入</output>
+          <div class="chat-loop-views">
+            <div><strong>已写入的消息历史</strong><pre tabindex="0"><code data-chat-loop-history>（空）</code></pre></div>
+            <div><strong>本轮输入与已生成的前缀</strong><pre tabindex="0"><code data-chat-loop-prefix>（尚未生成）</code></pre></div>
+          </div>
+          <p class="systems-note">演示使用预设片段来代表 Token。注意助手回复逐步接到前缀里，到回合结束才整条写入历史。第二次套模板时，第一轮已经成为输入的一部分。</p>
+        </figure>
+        <p>消息历史回答「下次送什么内容」。<a href="#memory">KV Cache</a>保存的是模型内部计算结果，回答「哪些前缀可以少算一次」。缓存被回收后，应用仍可用保存的消息重建输入。前缀一致、缓存仍可用时，推理引擎才可能复用它。</p>
+      </section>
+
+      <section class="lesson-section" id="chat-overview-client" data-toc="浏览器与会话管理">
+        <h2>到了浏览器，两个循环由谁负责？</h2>
+        <p>终端程序可以把两个循环放在同一进程。浏览器界面则可以把当前对话的 <code>messages</code> 发给推理服务。例如 <a href="#llama-cpp">Llama Chat</a> 是 llama.cpp 服务提供的聊天界面，服务支持 <code>/v1/chat/completions</code>。开启流式模式后，前端把服务发来的文本片段追加到当前回复气泡。一个 SSE 事件可能包含若干 Token 对应的文本，也可能没有文本内容。<a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp 服务文档</a></p>
+        <figure class="flow systems-flow">
+          <figcaption>发送一条消息后的客户端与服务端分工</figcaption>
+          <ol>
+            <li><strong>客户端 · 外循环</strong><span>读取当前会话历史，附上新问题，发起请求。</span></li>
+            <li><strong>推理服务 · 内循环</strong><span>套模板、预填充输入，逐步解码，流式返回片段。</span></li>
+            <li><strong>客户端 · 外循环</strong><span>拼接片段，保存完整回复，等待下一轮输入。</span></li>
+          </ol>
+        </figure>
+        <h3>切换会话，就是切换下一轮使用的历史</h3>
+        <p>应用可以为每个会话保存独立的 ID、标题和消息，并让它们共用同一个模型。如果支持编辑历史消息或重新生成，同一轮可保存多个分支。发送请求时沿当前分支收集消息。服务端的推理槽位是执行请求的资源，历史会话可以长期保存，槽位可以在不同请求之间复用。</p>
+        <p class="lesson-source">内外循环与会话管理的讲解参考<a href="https://chatgpt.com/share/6b1ac7fc-3ba8-83eb-9837-8e766bb9e86e">分享对话「Llama Chat 与 Ollama 对比」</a>。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页">
+        <a href="#sglang"><small>上一节</small>SGLang</a>
+        <a href="#llama-cpp"><small>下一节</small>llama.cpp</a>
+      </nav>

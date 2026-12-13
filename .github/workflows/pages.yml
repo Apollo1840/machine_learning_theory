@@ -5,8 +5,8 @@ on:
     branches: [main]
     paths:
       - 'tmp/agent/html/**'
-      - 'tmp/agent/course-tree.cjs'
-      - 'tmp/agent/render-course-nav.cjs'
+      - 'tmp/agent/render-pg-math.cjs'
+      - 'tmp/agent/package*.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -32,12 +32,25 @@ jobs:
           persist-credentials: false
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Render shared course navigation and branding
-        run: node tmp/agent/render-course-nav.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify course
+        working-directory: tmp/agent
+        run: |
+          python -m pip install -r html/lantai/requirements.txt
+          npm ci
+          npm run render:pg-math -- --check
+          python -B -m unittest discover -s html/lantai/tests
+          python -B html/lantai/build.py --check
+          python -B html/lantai/build.py --output public
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: tmp/agent/html
+          path: tmp/agent/public
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

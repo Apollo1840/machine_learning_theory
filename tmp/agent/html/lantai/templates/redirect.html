@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ site.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ brand }}</title>
+  <link rel="canonical" href="{{ routes.get('', default) }}">
+  <script>
+    const destinations = {{ routes | tojson }};
+    const anchor = location.hash.slice(1);
+    const target = Object.hasOwn(destinations, anchor) ? destinations[anchor] : {{ default | tojson }} + location.hash;
+    const url = new URL(target, location.href);
+    url.search = location.search;
+    location.replace(url);
+  </script>
+</head>
+<body><a href="{{ routes.get('', default) }}">进入{{ brand }}</a></body>
+</html>

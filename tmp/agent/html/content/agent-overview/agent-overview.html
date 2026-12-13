@@ -1,0 +1,36 @@
+      <header class="chapter">
+        <p class="chapter-path">{{ article.number }} <span>智能体与智能体协作</span></p>
+        <h1 id="agent-overview-title">{{ article.title }}</h1>
+        <p>一次模型调用可以直接生成答案。智能体还可以围绕目标保留任务状态，选择行动，从工具取得观察，再决定如何继续。</p>
+      </header>
+      <section class="lesson-section" id="patterns" data-toc="同一任务的四种解法">
+        <h2>用同一份年报任务理解四种模式</h2>
+        <p>为一家虚构公司整理三年收入、计算逐年同比，并附上年报出处。练习数据使用同一币种与口径，2023、2024、2025 年分别为 80、100、125 亿元。假设 2024 年的原始链接已失效，但公告归档仍有同版年报。</p>
+        <div class="collab-table">
+          <table>
+            <thead><tr><th scope="col">模式</th><th scope="col">要回答的问题</th><th scope="col">在案例中怎样做</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#react">ReAct</a></th><td>下一步怎么做？</td><td>观察到链接失效，改查公告归档。</td></tr>
+              <tr><th scope="row"><a href="#plan-act">Plan-Act</a></th><td>先后要做哪些事？</td><td>先拆出三个检索任务，数据齐备后计算和撰写。</td></tr>
+              <tr><th scope="row"><a href="#generate-verifier">Generate-Verifier</a></th><td>哪份候选达到验收条件？</td><td>重算同比，并核对单位、口径和引用。</td></tr>
+              <tr><th scope="row"><a href="#multi-agent">Multi-agent</a></th><td>谁负责什么，怎样交接？</td><td>协调者路由给检索、分析和审阅智能体。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="flow">
+          <figcaption>一个智能体的运行闭环</figcaption>
+          <ol>
+            <li><strong>决策</strong><span>模型读取目标、工作状态和可用工具。</span></li>
+            <li><strong>行动</strong><span>运行时执行工具调用，或接收完成信号。</span></li>
+            <li><strong>观察</strong><span>将工具结果写回状态，供下一轮读取。</span></li>
+          </ol>
+        </figure>
+      </section>
+      <section class="lesson-section" id="agent-boundary" data-toc="怎样数智能体">
+        <h2>按决策主体识别智能体</h2>
+        <p>本章把一个智能体理解为持有任务目标、决策策略、工作状态和可用工具的主体。一个主体可以调用多个模型或工具。多个主体也可以共用一个底层模型，各自持有上下文、权限，并决定自己的下一步。</p>
+        <p>3.2 先用 Plan-Act 和 Generate-Verifier 介绍两种职责拆分。同一个智能体可以承担两个职责，工作流也可以把它们串起来。把这些职责交给能独立决策和交换消息的主体后，就可以组成多智能体系统。</p>
+        <details class="training-check"><summary>自测 · 一个控制器调用搜索、计算和格式校验，算几个智能体？</summary><p>这里只有一个负责选择下一步的主体。搜索、计算和格式校验由控制器按需调用。</p></details>
+        <p class="lesson-source">案例和图解改编自<a href="https://chatgpt.com/share/6b1943ed-fac8-83eb-ab20-c1f93feccd82">《AI 智能体架构课程》共享对话</a>。</p>
+      </section>
+      <nav class="pagination" aria-label="章节翻页"><a href="reasoning.html#agent-exploration"><small>上一节</small>探索与信息价值</a><a href="#react"><small>下一节</small>ReAct</a></nav>
