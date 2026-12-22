@@ -118,7 +118,7 @@ math { font-size: 1.05em; }
 .course-map-branches ul > li { position: relative; padding-block-start: .14rem; font-size: .86rem; line-height: 1.35; }
 .course-map-branches ul .course-map-node a { padding: .28rem .25rem; border-radius: .28rem; }
 .course-map-branches ul .course-map-node a:hover { background: var(--branch-wash); color: var(--branch-ink); }
-.course-map-branches ul li:has(> details) > .course-map-node { padding-inline-end: 1.6rem; }
+.course-map-branches ul li:has(> details) > .course-map-node { padding-inline-end: 1.75rem; }
 .course-map-branches li::before, .course-map-branches li:not(:last-child)::after {
   position: absolute;
   pointer-events: none;
@@ -152,8 +152,8 @@ math { font-size: 1.05em; }
   inset: .15rem 0 auto auto;
   display: grid;
   place-items: center;
-  inline-size: 1.45rem;
-  block-size: 1.45rem;
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
   border-radius: .3rem;
   background: var(--branch-wash);
   color: var(--branch-ink);
@@ -197,19 +197,23 @@ math { font-size: 1.05em; }
   .course-map-branches:has(> :nth-child(4):last-child) > li::after { display: none; }
   .course-map-branches:has(> :nth-child(4):last-child) > li::before {
     --branch-reach: calc(50% + .325rem);
+    --branch-curve: 2.3rem 1.65rem;
     inset: auto auto calc(100% + 1px) 50%;
     width: var(--branch-reach);
     height: 1.65rem;
     border-width: 2px 0 0 2px;
-    border-radius: 1.05rem 0 0;
+    border-radius: 0;
+    border-start-start-radius: var(--branch-curve);
   }
   .course-map-branches:has(> :nth-child(4):last-child) > li:nth-child(n + 3)::before {
     inset-inline: auto 50%;
     border-width: 2px 2px 0 0;
-    border-radius: 0 1.05rem 0 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--branch-curve);
   }
   .course-map-branches:has(> :nth-child(4):last-child) > li:is(:first-child, :last-child)::before {
     --branch-reach: calc(150% + .975rem + 2px);
+    --branch-curve: 3.7rem 2.5rem;
     height: 2.5rem;
   }
 }
