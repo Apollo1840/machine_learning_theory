@@ -1,0 +1,47 @@
+{% set summary %}<p>给模型一张柱状图，问它「周三比周一多多少？」它需要从图里读出两个数，再理解问题并做减法。以图像问答为例，看模型怎样接收图像、把图文信息联系起来，再学会按问题作答。</p>{% endset %}
+
+<section class="lesson-section" id="multimodal-encoding" data-toc>
+  <h2>先把图像变成模型可以读取的表示</h2>
+  <figure class="flow">
+    <figcaption>一张图和一句话怎样进入视觉语言模型</figcaption>
+    <ol>
+      <li><strong>视觉编码器</strong><span>把柱状图切成图块，结合位置和画面内容，生成一串视觉特征向量。</span></li>
+      <li><strong>连接模块</strong><span>用可训练的投影把视觉向量映射到语言模型的输入维度，得到常说的视觉 token。</span></li>
+      <li><strong>语言模型</strong><span>同时接收视觉向量和问题的文本嵌入，通过注意力利用两边的信息，逐 token 生成答案。</span></li>
+    </ol>
+  </figure>
+  <p>在这种架构中，一个视觉 token 是一个连续向量，可以包含颜色、形状和位置等信息。视觉特征怎样进入语言模型也有其他做法。LLaVA 将投影后的向量放入语言模型的输入序列，BLIP-2 则用一组可学习的查询，从视觉特征中提取有限数量的向量再交给语言模型。</p>
+  <p class="lesson-source"><a href="https://arxiv.org/html/2304.08485#S4.SS1">LLaVA 架构</a> · <a href="https://arxiv.org/abs/2301.12597">BLIP-2 与 Q-Former</a></p>
+</section>
+
+<section class="lesson-section" id="multimodal-training" data-toc>
+  <h2>用什么数据让模型学会看图作答</h2>
+  <p>以原版 LLaVA 为例，它从已经预训练的视觉编码器和语言模型起步，分两步训练。映射到同一输入维度后，还要靠成对的数据和损失函数，让语言模型学会利用视觉信息。</p>
+  <ol>
+    <li><strong>图文对齐。</strong> 给模型一张图，以配对的文字描述为预测目标。比如给它柱状图，目标描述写着「周一为 12，周三为 19」。原版 LLaVA 在这一阶段冻结视觉编码器和语言模型，只训练连接模块。预测图注时产生的误差更新投影参数，使传入的视觉表示能帮助语言模型生成对应文字。</li>
+    <li><strong>多模态指令微调。</strong> 用「图像、问题、参考回答」做监督训练。例如把同一张图与「周三比周一多多少？」一起输入，以「多 7」作为目标回答。在原版 LLaVA 的此阶段，视觉编码器继续冻结，连接模块和语言模型一起更新。换一个问题，训练目标也随之改变，例如问「周三是多少？」时应输出 19。</li>
+  </ol>
+  <p>两步都可以用预测目标文本的下一个 token 来训练。图文配对主要教模型把画面与语言联系起来，指令数据则训练模型依据问题选取证据、给出相应答案。实际数据覆盖哪些图表、字体、细节和问题类型，会影响模型能做哪些任务。</p>
+  <p class="lesson-source"><a href="https://arxiv.org/html/2304.08485#S4.SS2">LLaVA 的两阶段训练</a> · <a href="training-overview.html#supervised-training">监督训练（SFT）</a></p>
+</section>
+
+<section class="lesson-section" id="multimodal-grounding" data-toc>
+  <h2>怎样判断答案有没有用到图像</h2>
+  <p>保留同一个问题，只替换决定答案的图像内容。把周三的数值从 19 改成 15，周一仍是 12。结合两次作答，可以检查模型有没有跟随图中的证据。</p>
+  <details class="training-check">
+    <summary>自测 · 模型两次都回答「多 7」，该检查哪一步？</summary>
+    <p>先分别问两张图中的「周三是多少？」。如果模型都读成 19，问题可能出在图表读取或视觉证据的使用上。如果模型分别读出 19 和 15，却都回答「多 7」，则要再检查它能否把读出的数用于计算。两张图的正确差值分别是 7 和 3。</p>
+  </details>
+</section>
+
+<section class="lesson-section" id="multimodal-beyond-images" data-toc>
+  <h2>音频、视频和多模态输出怎样接入</h2>
+  <p>音频可以由声音编码器按时间分段提取特征。视频可以采样多帧，并保留时间顺序来回答「哪个动作先发生」一类问题。若任务要结合画面和声音，还需要把两者对应到同一条时间线上，并用相应数据训练模型利用这些信息。</p>
+  <p>输入和输出能力由各自的组件及训练数据决定。图像问答用视觉输入、文本输出。实时语音对话还需要把生成的表示变成可播放的声音，因而要有相应的语音生成模块和训练目标。Qwen2.5-Omni 的技术报告展示了同时接收文字、图像、音频和视频，并生成文字及语音的实例。</p>
+  <p class="lesson-source"><a href="https://arxiv.org/abs/2503.20215">Qwen2.5-Omni 技术报告</a></p>
+</section>
+
+<nav class="pagination" aria-label="章节翻页">
+  <a href="action.html#agent-exploration"><small>上一节</small>探索与信息价值</a>
+  <a href="agent-overview.html#agent-overview"><small>下一节</small>智能体与智能体协作</a>
+</nav>

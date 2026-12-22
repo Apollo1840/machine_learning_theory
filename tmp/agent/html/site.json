@@ -138,8 +138,8 @@
       "page": "training-overview"
     },
     {
-      "label": "推理与行动",
-      "description": "从推理示范和可验证奖励，到工具调用与多轮环境反馈。",
+      "label": "超语言",
+      "description": "学习模型如何推理、调用工具与环境交互，以及理解图像、音频和视频。",
       "children": [
         {
           "label": "推理",
@@ -202,6 +202,13 @@
             }
           ],
           "page": "action"
+        },
+        {
+          "label": "多模态",
+          "article": "multimodal",
+          "title": "大模型如何获得多模态能力？",
+          "style": "training-lesson",
+          "page": "multimodal"
         }
       ]
     },
@@ -573,6 +580,9 @@
       "scripts": [
         "assets/js/agent-action.js"
       ]
+    },
+    "multimodal": {
+      "bundle": "training"
     },
     "agent-overview": {
       "bundle": "collaboration"
