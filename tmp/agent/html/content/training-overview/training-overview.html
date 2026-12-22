@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>LLM 训练</span></p>
-        <h1 id="training-overview-title">{{ article.title }}</h1>
-        <p>从「接下来写什么」到「怎样回答更合适」。沿着训练信号走一遍，看模型每一步在学什么。</p>
-      </header>
-      <section class="lesson-section" id="training-map" data-toc="训练流程">
+{% set summary %}<span id="training-overview-title" aria-hidden="true"></span><p>从「接下来写什么」到「怎样回答更合适」。沿着训练信号走一遍，看模型每一步在学什么。</p>{% endset %}
+      <section class="lesson-section" id="training-map" data-toc>
         <h2>一张图看懂训练流程</h2>
         <figure class="training-lab" id="training-route">
           <figcaption>点击节点，查看该阶段的数据、目标和产物</figcaption>
@@ -24,7 +20,7 @@
         </figure>
         <p>这是理解训练信号的一条典型路线。实际项目会按数据和目标安排次序，可能交替进行指令微调、偏好对齐和推理能力训练。RFT 阶段可以用奖励模型或验证器提供反馈。课程也把直接偏好优化（DPO）放在这一单元比较。</p>
       </section>
-      <section class="lesson-section" id="training-lifecycle" data-toc="评估与上线">
+      <section class="lesson-section" id="training-lifecycle" data-toc>
         <h2>从模型检查点到上线</h2>
         <figure class="flow">
           <figcaption>训练、评估、部署</figcaption>
@@ -38,4 +34,4 @@
         <details class="training-check"><summary>自测 · 三种数据各适合怎么用？</summary><p>原始网页可用作预训练语料。高质量示范回答可用于 SFT。同一问题的优选／落选回答可用于训练 RM 或做 DPO。</p></details>
         <p class="lesson-source">课程参考 <a href="https://chatgpt.com/share/6b181c41-be00-83eb-b8f3-cf7c989c444f">《介绍 LLM 训练》共享聊天</a>与 <a href="https://arxiv.org/abs/2203.02155">InstructGPT 论文</a>。</p>
       </section>
-      <nav id="training-pagination" class="pagination" aria-label="章节翻页"><a href="index.html"><small>上一节</small>课程总览</a><a href="#pretraining"><small>下一节</small>预训练</a></nav>
+      <nav id="training-pagination" class="pagination" aria-label="章节翻页"><a href="index.html"><small>上一节</small>综述</a><a href="#pretraining"><small>下一节</small>预训练</a></nav>

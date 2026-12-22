@@ -1,12 +1,8 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>行动</span></p>
-        <h1 id="agent-credit-title">{{ article.title }}</h1>
-        <p>从同一条成功轨迹出发，比较终局优势如何传给整条轨迹，以及逐步估值能提供哪些信息。</p>
-      </header>
-      <section class="lesson-section">
+{% set summary %}<span id="agent-credit-title" aria-hidden="true"></span><p>从同一条成功轨迹出发，比较终局优势如何传给整条轨迹，以及逐步估值能提供哪些信息。</p>{% endset %}
+      <section class="lesson-section" id="agent-credit-lab" data-toc>
         <h2>终局成功了，哪些步骤应该被强化？</h2>
         <p>同一条成功轨迹可能同时包含有效诊断和失败尝试。若四条同题轨迹得分为 1、1、0、0，简化的组相对优势会给每条成功轨迹约 +1。该轨迹内的所有被采样动作共享这个信号。</p>
-        <figure class="training-lab" id="agent-credit-lab" data-toc="信用分配演示">
+        <figure class="training-lab">
           <figcaption>对同一条成功轨迹，切换信用分配的粒度</figcaption>
           <div class="pill-row">
             <button class="choice" type="button" data-agent-credit="trajectory" aria-pressed="true">整条轨迹的优势</button>
@@ -29,7 +25,8 @@
           <!-- /pg-math-output -->
         </div>
         <p>逐步示例使用折扣 1，Critic 给出的价值依次为 0.40、0.60、0.15、0.80、0（终止）。用 TD 误差可观察估值的局部变化，再用 GAE 汇总后续误差。一条轨迹上的数值依赖 Critic 与实际观测，要估计某个动作的因果贡献还需比较替代动作。</p>
-        <h3 id="agent-mask-heading" data-toc="Action Mask">Action Mask 决定训练哪些 Token</h3>
+        <section id="agent-mask-heading" data-toc>
+          <h3>Action Mask 决定训练哪些 Token</h3>
         <ol class="agent-mask" aria-label="一段交互中的策略损失掩码">
           <li>缺陷报告 <strong>0</strong></li><li data-generated>生成调试分析 <strong>1</strong></li><li data-generated>生成读取调用 <strong>1</strong></li><li>工具返回源码 <strong>0</strong></li><li data-generated>生成补丁 <strong>1</strong></li>
         </ol>
@@ -45,5 +42,6 @@
         </div>
         <p>这里的 1 指该 Token 是策略采样的训练目标，0 指它只作为上下文。工具返回因此能影响后续决策。优势则给每个纳入损失的 Token 分配更新权重。多轮训练若每轮重建上下文，计算对数概率时也要保留各次采样实际用过的前缀。</p>
         <p class="lesson-source">延伸阅读 <a href="training-overview.html#llm-group-methods">组内基线与优势</a>及 <a href="https://arxiv.org/abs/2508.03680">Agent Lightning 的轨迹与训练单元设计</a>。</p>
+        </section>
       </section>
       <nav class="pagination" aria-label="章节翻页"><a href="#agent-runtime"><small>上一节</small>从 Token 到行动</a><a href="#agent-exploration"><small>下一节</small>探索与信息价值</a></nav>

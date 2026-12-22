@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>RFT</span></p>
-        <h1 id="dpo-title">{{ article.title }}</h1>
-        <p>可以让验证器给新生成的回答打分，也可以让模型直接从已有的偏好对学习。两条路线都可以省去单独训练的奖励模型。</p>
-      </header>
-      <section class="lesson-section" id="rlvf" data-toc="RLVF · 可验证反馈">
+{% set summary %}<span id="dpo-title" aria-hidden="true"></span><p>可以让验证器给新生成的回答打分，也可以让模型直接从已有的偏好对学习。两条路线都可以省去单独训练的奖励模型。</p>{% endset %}
+      <section class="lesson-section" id="rlvf" data-toc>
         <h2>RLVF · 验证新回答，再用奖励做强化学习</h2>
         <figure class="flow">
           <figcaption>以可验证的算术任务为例</figcaption>
@@ -17,7 +13,7 @@
         <p>用<a href="reasoning.html#reasoning-verifier">推理训练的交互验证器</a>动手计算组内优势。</p>
         <p class="lesson-source">可验证奖励实例见 <a href="https://arxiv.org/html/2501.12948v1#S2">DeepSeek-R1 技术报告</a>。</p>
       </section>
-      <section class="lesson-section" id="dpo-objective" data-toc="DPO · 损失函数与互动图">
+      <section class="lesson-section" id="dpo-objective" data-toc>
         <h2>DPO · 直接用固定回答对学习偏好</h2>
         <p>标准 DPO 用已有偏好对训练，无需在每次更新前采样新回答和估计优势。取同一个提示 <i>x</i> 的优选 <i>y</i><sup>+</sup> 和落选 <i>y</i><sup>−</sup>。当前策略与参考策略各计算两条回答的序列对数概率，逐 Token 相加，条件包含提示和真实回答前缀。参考策略通常取冻结的 SFT 检查点。</p>
         <div class="training-equation">
@@ -61,7 +57,7 @@ d&amp;=\beta\,[g(y^+)-g(y^-)]\\
           <small>试试把 A 调到 8%、B 调到 2%。此时两条回答的概率都比参考值低，β 为 1 时损失仍是 0.223。</small>
         </figure>
       </section>
-      <section class="lesson-section" id="dpo-derivation" data-toc="从奖励到策略">
+      <section class="lesson-section" id="dpo-derivation" data-toc>
         <h2>两次优化怎样变成一次？</h2>
         <ol class="training-derivation">
           <li><strong>固定奖励，先看策略的理论解。</strong> 最大化期望奖励减去相对参考策略的 KL 代价时，最优策略将参考概率按指数奖励重新加权，再用 <i>Z</i>(<i>x</i>) 归一化。</li>

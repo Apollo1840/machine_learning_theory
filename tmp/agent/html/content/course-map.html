@@ -1,17 +1,26 @@
-{% macro branch(node, parent='') %}
+{% macro branch(node, parent='', depth=1) %}
 <li>
-  <a href="{{ node.href }}"{% if node.page == site.homepage %} aria-current="page"{% elif node.label == site.overview %} aria-label="{{ parent }}综述"{% endif %}>{{ node.label }}</a>
+  <div class="course-map-node">
+    <a href="{{ node.href }}"{% if node.label == site.overview %} aria-label="{{ parent }}综述"{% endif %}>{{ node.label }}</a>
+  </div>
   {% if node.description is defined %}<p>{{ node.description }}</p>{% endif %}
   {% if node.children %}
+  {% if depth > 1 %}
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">{{ node.label }}的子栏目</span>
+    </summary>
+  {% endif %}
   <ul role="list">
-    {% for child in node.children %}{{ branch(child, node.label) }}{% endfor %}
+    {% for child in node.children %}{{ branch(child, node.label, depth + 1) }}{% endfor %}
   </ul>
+  {% if depth > 1 %}</details>{% endif %}
   {% endif %}
 </li>
 {% endmacro %}
 <nav class="course-map" aria-labelledby="course-map-title">
-  <a class="course-map-root" href="index.html">{{ site.brand }} /</a>
+  <a class="course-map-root" href="index.html" aria-current="page">{{ site.brand }}</a>
   <ul class="course-map-branches" role="list">
-    {% for node in site.sections %}{{ branch(node) }}{% endfor %}
+    {% for node in site.sections if node.page != site.homepage %}{{ branch(node) }}{% endfor %}
   </ul>
 </nav>

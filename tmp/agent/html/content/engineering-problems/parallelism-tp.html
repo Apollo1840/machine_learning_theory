@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>高效训练 / 并行化</span></p>
-        <h1 id="parallelism-tp-title">{{ article.title }}</h1>
-        <p>让多张 GPU 共同完成同一层的矩阵运算，每张卡持有它负责的权重块。</p>
-      </header>
-      <section class="lesson-section" id="parallelism-tp-equivalence" data-toc="数学等效性 · 分块乘积拼接或求和">
+{% set summary %}<span id="parallelism-tp-title" aria-hidden="true"></span><p>让多张 GPU 共同完成同一层的矩阵运算，每张卡持有它负责的权重块。</p>{% endset %}
+      <section class="lesson-section" id="parallelism-tp-equivalence" data-toc>
         <h2>数学等效性 · 分块乘积拼接或求和</h2>
         <p>对线性层 <var>Y</var> = <var>XW</var>，沿输出维切权重时，各卡拿到同样的输入，分别产出不同输出列。沿输入维切时，各卡取对应的输入块，计算同一批输出的部分贡献。</p>
         <div class="formula"><div class="math-scroll"><div class="pg-typeset">
@@ -17,7 +13,7 @@
         <p>例如算 3 × 2 + 5 × 4，两卡先分别得到 6 和 20，归约后仍是 26。偏置应在归约后加一次。若下一层可以消费分片输出，拼接关系可保留在分布式布局里。反向也按矩阵求导拆分，跨分片贡献在相应位置累加。</p>
         <p class="lesson-source"><a href="https://arxiv.org/abs/1909.08053">Megatron-LM 论文</a></p>
       </section>
-      <section class="lesson-section" id="parallelism-tp-use" data-toc="解决的问题 · 单层太宽或太大">
+      <section class="lesson-section" id="parallelism-tp-use" data-toc>
         <h2>解决的问题 · 单层太宽或太大</h2>
         <p>单个权重矩阵或算子已经给单卡造成容量压力时，TP 能分摊这一层。许多 Transformer 层都需要层内归约，TP 组通常放在高速互联内。跨卡传输与等待能否抵消节省的计算时间，需要实测。</p>
       </section>

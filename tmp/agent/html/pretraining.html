@@ -2,17 +2,14 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>兰台-AI智能体</title>
+  <title>兰台 - 灵长</title>
   <link rel="canonical" href="training-overview.html#pretraining">
   <script>
-    const destinations = {"": "training-overview.html#pretraining", "content": "training-overview.html#pretraining"};
-    const anchor = location.hash.slice(1);
-    const target = Object.hasOwn(destinations, anchor) ? destinations[anchor] : "training-overview.html" + location.hash;
-    const url = new URL(target, location.href);
-    url.search = location.search;
-    location.replace(url);
+    const destination = new URL("training-overview.html#pretraining", location.href);
+    if (location.hash && location.hash !== "#content") destination.hash = location.hash;
+    destination.search = location.search;
+    location.replace(destination);
   </script>
 </head>
-<body><a href="training-overview.html#pretraining">进入兰台-AI智能体</a></body>
+<body><a href="training-overview.html#pretraining">进入课程</a></body>
 </html>

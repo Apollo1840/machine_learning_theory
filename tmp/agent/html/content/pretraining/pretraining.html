@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>LLM 训练</span></p>
-        <h1 id="pretraining-title">{{ article.title }}</h1>
-        <p>把连续文本变成数以亿计的「猜下一个 Token」练习，让模型学习语言、知识和代码的统计规律。</p>
-      </header>
-      <section class="lesson-section" id="pretrain-loop" data-toc="训练迭代">
+{% set summary %}<span id="pretraining-title" aria-hidden="true"></span><p>把连续文本变成数以亿计的「猜下一个 Token」练习，让模型学习语言、知识和代码的统计规律。</p>{% endset %}
+      <section class="lesson-section" id="pretrain-loop" data-toc>
         <h2>标签来自文本本身</h2>
         <figure class="flow">
           <figcaption>一次训练迭代</figcaption>
@@ -33,7 +29,7 @@
         </div>
         <p>以上是单个位置的交叉熵。对有效位置取平均得到批次损失。真实 Token 的概率越低，该位置的损失越大。</p>
       </section>
-      <section class="lesson-section" id="pretrain-play" data-toc="逐 Token 演示">
+      <section class="lesson-section" id="pretrain-play" data-toc>
         <h2>边预测边续写</h2>
         <figure class="training-lab" id="token-lab">
           <figcaption>逐步生成「太阳从东方升起。」</figcaption>

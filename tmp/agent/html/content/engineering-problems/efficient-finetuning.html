@@ -1,10 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题 / 高效微调 / Delta Finetuning</span></p>
-        <h1 id="efficient-finetuning-title">{{ article.title }}</h1>
-        <p>同一个通用模型，白天要按客服规范回答退换货问题，晚上要按技术团队的格式写故障报告。可以共享一份底座，为每项任务训练并保存自己的增量。使用时，载入对应的适配器，就像给同一份手册换一套批注。</p>
-      </header>
-
-      <section class="lesson-section" id="delta-finetuning" data-toc="冻结底座，只学习改动">
+{% set summary %}<span id="efficient-finetuning-title" aria-hidden="true"></span><p>同一个通用模型，白天要按客服规范回答退换货问题，晚上要按技术团队的格式写故障报告。可以共享一份底座，为每项任务训练并保存自己的增量。使用时，载入对应的适配器，就像给同一份手册换一套批注。</p>{% endset %}
+      <section class="lesson-section" id="delta-finetuning" data-toc>
         <h2>冻结底座，只学习改动</h2>
         <p>以一层权重为例，预训练模型提供底座 <var>W</var>₀，任务数据决定这一层需要怎样改动。把改动记作 Δ<var>W</var>，前向传播使用的有效权重就是 <var>W</var>₀ + Δ<var>W</var>。同一个底座可以分别搭配客服增量和文档增量。</p>
         <p>先看一个思想实验。若允许 Δ<var>W</var> 的每个元素自由变化，从零增量开始训练，只是把参数坐标的原点移到了 <var>W</var>₀。每改动一项增量，有效权重的对应元素就变化同样多。在同一损失、同一批数据和同一学习率下，普通梯度下降会走到相同的有效权重。滑动下方步数试试看。</p>
@@ -40,7 +35,7 @@ W &amp;= W_0+\Delta W\\
         <p>自由增量和原权重一样大，仍然要为同样多的训练参数存梯度和优化器状态。参数高效微调（PEFT）进一步限制可训练部分，例如只调少数已有参数、加入小模块，或让增量具有低秩结构。本节下面五种方法都围绕低秩适配展开。</p>
       </section>
 
-      <section class="lesson-section" id="finetuning-methods" data-toc="五种方法各改哪里">
+      <section class="lesson-section" id="finetuning-methods" data-toc>
         <h2>这五种方法各改哪里？</h2>
         <table class="systems-table quant-methods">
           <thead><tr><th scope="col">方法</th><th scope="col">改动的位置</th></tr></thead>

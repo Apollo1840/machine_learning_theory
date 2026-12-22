@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>推理</span></p>
-        <h1 id="reasoning-training-title">{{ article.title }}</h1>
-        <p>用推理示范或可验证的反馈，帮助模型学会分解问题、检查答案和修正错误。</p>
-      </header>
-      <section class="lesson-section" id="reasoning-methods" data-toc="训练信号">
+{% set summary %}<span id="reasoning-training-title" aria-hidden="true"></span><p>用推理示范或可验证的反馈，帮助模型学会分解问题、检查答案和修正错误。</p>{% endset %}
+      <section class="lesson-section" id="reasoning-methods" data-toc>
         <h2>训练信号从哪里来？</h2>
         <div class="training-candidates training-paths">
           <section><h3><a href="#reasoning-sft">学习示范 · 推理 SFT</a></h3><p>给定题目、可读的解法与答案，训练模型续写整份示范。可以由教师模型生成多份候选，筛选通过验证的解法，再用它们做 SFT。</p></section>
@@ -11,7 +7,7 @@
         </div>
         <p>生成时，一段中间推理 Token 可以成为随后答案的上下文。RLVR（Reinforcement Learning with Verifiable Rewards）允许我们只用结果反馈训练整条轨迹。最终答案正确只验证了结果，步骤正确性需要独立检查。</p>
       </section>
-      <section class="lesson-section" id="reasoning-inference" data-toc="推理时计算">
+      <section class="lesson-section" id="reasoning-inference" data-toc>
         <h2>推理训练与推理时计算</h2>
         <figure class="flow">
           <figcaption>同一个验证器可以用在两个环节</figcaption>

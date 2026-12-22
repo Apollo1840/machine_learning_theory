@@ -1,8 +1,4 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>制造工具 / 训练工程</span></p>
-        <h1 id="megatron-lm-title">{{ article.title }}</h1>
-        <p>把大模型的一次训练迭代分给多张 GPU。NVIDIA 的 Megatron-LM 项目提供训练实现，Megatron Core 提供 Transformer 组件、并行计算和分布式优化器等底层能力。</p>
-      </header>
+{% set summary %}<span id="megatron-lm-title" aria-hidden="true"></span><p>把大模型的一次训练迭代分给多张 GPU。NVIDIA 的 Megatron-LM 项目提供训练实现，Megatron Core 提供 Transformer 组件、并行计算和分布式优化器等底层能力。</p>{% endset %}
       <figure class="flow systems-flow">
         <figcaption>从更新权重到提供回答</figcaption>
         <ol>
@@ -11,7 +7,7 @@
           <li><strong>上线与生成</strong><span>vLLM 或 SGLang 加载模型，向客户端提供推理 API。</span></li>
         </ol>
       </figure>
-      <section class="lesson-section" id="megatron-memory" data-toc="70B 模型训练时，显存花在哪">
+      <section class="lesson-section" id="megatron-memory" data-toc>
         <h2>70B 模型训练时，显存花在哪</h2>
         <p>70B 表示 700 亿个参数。只存 BF16 权重时，每个参数 2 字节，合计约 <strong>140 GB</strong>。若做全参数训练，假设还保存 BF16 梯度、FP32 主权重，以及 Adam 的两组 FP32 矩估计，同样的模型需要约 <strong>1,120 GB</strong> 的训练状态。</p>
         <figure class="systems-figure">
@@ -29,7 +25,7 @@
         </figure>
         <p>一次训练迭代还要保留反向传播所需的中间结果。序列变长时，即使参数量固定，激活值也可能成为显存瓶颈。并行方案取决于占满显存的是层内计算、模型深度、长序列还是重复的训练状态。</p>
       </section>
-      <section class="lesson-section" id="megatron-parallelism" data-toc="五种并行分别切在哪里">
+      <section class="lesson-section" id="megatron-parallelism" data-toc>
         <h2>五种并行分别切在哪里</h2>
         <dl class="systems-grid systems-terms">
           <div><dt>TP <span>张量并行</span></dt><dd>切同一层的矩阵。两张 GPU 可以各算一部分投影，在需要的位置汇合结果。层内通信频繁，通常安排在高速互联的 GPU 组内。</dd></div>
@@ -48,7 +44,7 @@
         </figure>
         <p class="lesson-source"><a href="https://docs.nvidia.com/megatron/parallelism-guide">Megatron Core 并行策略</a> · <a href="https://github.com/NVIDIA/Megatron-LM">Megatron-LM 官方仓库</a></p>
       </section>
-      <section class="lesson-section" id="megatron-workflow" data-toc="试着配一组 GPU">
+      <section class="lesson-section" id="megatron-workflow" data-toc>
         <h2>试着配一组 GPU</h2>
         <div class="systems-figure" data-gpu-calculator>
           <div class="systems-controls">
@@ -63,7 +59,7 @@
         <p>把 TP=2 改成 TP=4，同时把 DP=2 改成 DP=1，总数仍是 8 张卡。现在八张卡组成一个副本，单层由更多 GPU 合算。做同条件对照时，固定模型、序列长度和全局批大小，比较每秒训练 Token 数、峰值显存和单步耗时，再试一次从检查点恢复。</p>
         <p class="lesson-source"><a href="https://chatgpt.com/share/6b198764-998c-83ed-82a3-fc13137b0377">延伸阅读：vLLM 与 Megatron-LM</a> · <a href="https://chatgpt.com/share/6b19867c-d898-83ea-b902-c89a7de694c7">从微调到模型使用</a></p>
       </section>
-      <section class="lesson-section" id="megatron-run" data-toc="把并行布局写进训练配方">
+      <section class="lesson-section" id="megatron-run" data-toc>
         <h2>把并行布局写进训练配方</h2>
         <p>从仓库中匹配模型架构的官方训练示例起步。使用 PyTorch 分布式启动器时，按节点配置进程数、节点编号与 rendezvous 地址，再把已经验证的 TP、PP、CP 数值填到训练配方。数据并行度随总进程数和其他并行维度确定。启动之前，也要明确模型配置、分词器、训练数据和检查点位置。</p>
         <p>先让短作业完成一次前向、反向和保存。若单层张量放不下，优先检查 TP。若某个流水线阶段明显更慢，查它承担的层数、算子和微批调度。若通信成为瓶颈，查 TP 组是否跨过低带宽连接。确定瓶颈后，再决定是否增加卡数。</p>

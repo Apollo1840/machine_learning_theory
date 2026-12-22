@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>制造工具 / RLHF 辅助</span></p>
-        <h1 id="hf-trl-title">{{ article.title }}</h1>
-        <p>从 Python Trainer 跑通一次后训练。TRL 与 Hugging Face 的模型和数据集接口衔接，适合先验证模型、训练数据、奖励函数和算法参数能否协同工作。前一分支的 <a href="#hf-sfttrainer">SFTTrainer</a> 也属于 TRL。</p>
-      </header>
-      <section class="lesson-section" id="trl-workflow" data-toc="先看手里有什么训练信号">
+{% set summary %}<span id="hf-trl-title" aria-hidden="true"></span><p>从 Python Trainer 跑通一次后训练。TRL 与 Hugging Face 的模型和数据集接口衔接，适合先验证模型、训练数据、奖励函数和算法参数能否协同工作。前一分支的 <a href="#hf-sfttrainer">SFTTrainer</a> 也属于 TRL。</p>{% endset %}
+      <section class="lesson-section" id="trl-workflow" data-toc>
         <h2>先看手里有什么训练信号</h2>
         <ul class="chat-points">
           <li><strong>问题与示范回答。</strong> 用 <code>SFTTrainer</code> 学习示范。</li>
@@ -12,7 +8,7 @@
         </ul>
         <p class="lesson-source"><a href="https://huggingface.co/docs/trl/en/index">训练器总览</a> · <a href="https://huggingface.co/docs/trl/en/dataset_formats">数据格式</a></p>
       </section>
-      <section class="lesson-section" id="trl-preference-example" data-toc="用 GRPOTrainer 跑一轮数学训练">
+      <section class="lesson-section" id="trl-preference-example" data-toc>
         <h2>用 GRPOTrainer 跑一轮数学训练</h2>
         <p>下例展示 Trainer 的接线方式。<code>dataset</code> 提供题目和标准答案，<code>math_reward</code> 为每条候选返回一个分数，<code>config</code> 设定每题生成 8 个候选及其他训练参数。</p>
         <pre><code>trainer = GRPOTrainer(
@@ -25,7 +21,7 @@ trainer.train()</code></pre>
         <p>先用正确、错误、等价写法和空白答案测试判分函数。短跑时检查同一题的候选是否得到不同分数，避免奖励全相同导致组内相对信号消失。训练后在留出题上测正确率，同时观察奖励、KL（启用时）和生成长度。</p>
         <p class="lesson-source"><a href="https://huggingface.co/docs/trl/en/grpo_trainer">GRPOTrainer 用法</a> · <a href="https://huggingface.co/docs/trl/en/dpo_trainer">DPOTrainer 用法</a></p>
       </section>
-      <section class="lesson-section" id="trl-selection" data-toc="从 Python 实验到多卡执行">
+      <section class="lesson-section" id="trl-selection" data-toc>
         <h2>从 Python 实验到多卡执行</h2>
         <p>TRL 可以通过 Accelerate 配置多卡训练，也能接入 vLLM 加速生成。先分别测生成和更新的耗时，再确定瓶颈。下一节把角色和 GPU 布局显式写出来，看同一轮在线训练如何在集群中运行。</p>
         <p class="lesson-source"><a href="https://huggingface.co/docs/trl/en/grpo_trainer">GRPO 的分布式训练和 vLLM 集成</a></p>

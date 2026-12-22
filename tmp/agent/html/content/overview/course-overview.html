@@ -1,13 +1,10 @@
-      <header class="chapter">
-        <h1>{{ article.title }}</h1>
-        <p>从预测下一个 Token，到让智能体调用工具、验证结果并协作完成任务。课程依次讲解语言模型如何学会选择下一步、智能体如何根据反馈调整行动，以及训练和推理如何在系统中运行。</p>
-      </header>
-      <section class="lesson-section" id="route" data-toc="课程架构图">
+{% set summary %}<p>从预测下一个 Token，到让智能体调用工具、验证结果并协作完成任务。课程依次讲解语言模型如何学会选择下一步、智能体如何根据反馈调整行动，以及训练和推理如何在系统中运行。</p>{% endset %}
+      <section class="lesson-section" id="route" data-toc data-no-heading-number>
         <h2 id="course-map-title">课程架构图</h2>
         <p>点击任一节点进入对应栏目或专题。</p>
         {% include 'course-map.html' %}
       </section>
-      <section class="lesson-section" id="scales" data-toc="三种决策尺度">
+      <section class="lesson-section" id="scales" data-toc data-no-heading-number>
         <h2>三种决策尺度</h2>
         <p>语言模型根据文本前缀生成下一个 Token。智能体还要根据目标和工具返回的信息决定下一步行动。多个智能体协作时，还需要决定由谁执行、由谁验证。切换下面的例子，观察每种决策依赖什么信息。</p>
         <div class="demo">
@@ -20,7 +17,7 @@
           <p id="demo-result">模型为下一步分配概率，解码规则从分布中选出一个 Token。</p>
         </div>
       </section>
-      <section class="lesson-section review problem-card-review" id="review" data-toc="课前练习">
+      <section class="lesson-section review problem-card-review" id="review" data-toc data-no-heading-number>
         <h2>课前练习</h2>
         <p>智能体调用测试工具后发现有一项检查失败。它获得了什么信息？这会怎样影响下一步？</p>
         <details><summary>查看答案</summary><p>工具结果和这次调用的记录进入当前上下文。智能体可以根据失败项的输出定位问题，再选择检查相关代码、修改实现或重跑测试。</p></details>

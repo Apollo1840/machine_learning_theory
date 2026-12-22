@@ -1,15 +1,11 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题 / 高效训练 / 并行化</span></p>
-        <h1 id="training-parallelism-title">{{ article.title }}</h1>
-        <p>模型权重能存下，训练时仍可能显存不足。一次训练还要保存反向传播需要的中间结果和梯度，并维护跨步更新参数的优化器状态。理解这些开销之后，就能判断并行化该切批次、矩阵、网络层、序列，还是专家。</p>
-      </header>
-      <section class="lesson-section" id="parallelism-training-memory" data-toc="存一个模型和训练它，分别要留什么">
+{% set summary %}<span id="training-parallelism-title" aria-hidden="true"></span><p>模型权重能存下，训练时仍可能显存不足。一次训练还要保存反向传播需要的中间结果和梯度，并维护跨步更新参数的优化器状态。理解这些开销之后，就能判断并行化该切批次、矩阵、网络层、序列，还是专家。</p>{% endset %}
+      <section class="lesson-section" id="parallelism-training-memory" data-toc>
         <h2>存一个模型和训练它，分别要留什么</h2>
         <p>一份只含模型权重的文件，回答的是「训练好的参数值是多少」。训练的每一步则需要先用当前权重做前向，保存部分<strong>激活值</strong>供反向使用，再计算损失对参数的<strong>梯度</strong>，最后用优化器更新权重。激活来自这批输入，梯度描述这一步的局部斜率，优化器状态会跨训练步保留。</p>
         <p>参数、梯度和 AdamW 的逐参数状态主要随可训练参数量增长。激活值还依赖微批大小、序列长度、网络宽度和层数。即使模型和优化器配置相同，只把输入序列变长，也可能因激活值和算子临时缓冲区而耗尽显存。训练峰值还可能包含通信缓冲，能否装进显存需要按运行配置测量。</p>
         <p class="lesson-source"><a href="https://arxiv.org/html/1910.02054">ZeRO 论文的训练内存拆解</a> · <a href="#quantization-basics">高效储存中的纯权重估算</a></p>
       </section>
-      <section class="lesson-section" id="parallelism-optimizer-state" data-toc="优化器状态记录了什么">
+      <section class="lesson-section" id="parallelism-optimizer-state" data-toc>
         <h2>优化器状态记录了什么</h2>
         <p>以 AdamW 的单个参数为例，每一步反向得到梯度 <var>g</var><sub>t</sub>。优化器还维护两个随步数更新的值。<var>m</var> 是梯度的指数移动平均，给出较平滑的方向。<var>v</var> 是梯度平方的指数移动平均，反映近期梯度的尺度。两者按参数逐元素维护。</p>
         <div class="formula"><div class="math-scroll"><div class="pg-typeset">
@@ -29,7 +25,7 @@ v_t &amp;= \beta_2 v_{t-1} + (1-\beta_2)g_t^2
         <p>AdamW 先对两个矩估计做偏差修正，再用修正后的 <var>m</var> 除以「修正后的 <var>v</var> 的平方根 + 一个小常数」，确定自适应更新。权重衰减单独应用。即使两次训练此刻权重和当前梯度相同，只要历史梯度不同，下一步也可能不同。保存可恢复训练的检查点时，需要同时保存优化器状态和相关步数。</p>
         <p class="lesson-source"><a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html">PyTorch AdamW 更新规则</a></p>
       </section>
-      <section class="lesson-section" id="parallelism-sixteen-bytes" data-toc="16 字节怎么来，换算成多少倍">
+      <section class="lesson-section" id="parallelism-sixteen-bytes" data-toc>
         <h2>16 字节怎么来，换算成多少倍</h2>
         <p>以<strong>全参数混合精度 AdamW</strong>的一种常见布局为例。计算使用 16 位权重和梯度，另外保留一份 FP32 主权重来累积小幅更新，两组 AdamW 矩估计也使用 FP32。先按未分片的一份模型状态计算。</p>
         <table class="systems-table">
@@ -45,9 +41,9 @@ v_t &amp;= \beta_2 v_{t-1} + (1-\beta_2)g_t^2
         </table>
         <p>7B 模型按这套布局需要约 7 × 16 = <strong>112 GB</strong> 的模型状态，激活和临时缓冲另算。同一模型若只存 16 位权重，约为 14 GB，因此状态容量是纯权重的 <strong>8 倍</strong>。若以理想的 8 位纯权重为基准，约为 7 GB，才得到 <strong>16 倍</strong>。实际量化文件还可能存缩放因子和元数据。</p>
         <p>采用 FP32 梯度、低精度优化器状态、冻结部分参数或跨卡分片时，每卡开销会随之变化。仅两组 FP32 矩估计在本例中占每参数 8 字节，主权重的 4 字节单列计算。</p>
-        <p class="lesson-source"><a href="https://arxiv.org/abs/1710.03740">混合精度训练与 FP32 主权重</a> · <a href="#deepspeed-zero">用 ZeRO 分摊 7B 模型状态</a></p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/1710.03740">混合精度训练与 FP32 主权重</a> · <a href="engineering-tools.html#deepspeed-zero">用 ZeRO 分摊 7B 模型状态</a></p>
       </section>
-      <section class="lesson-section" id="parallelism-dimensions" data-toc="在训练流程的哪里切开">
+      <section class="lesson-section" id="parallelism-dimensions" data-toc>
         <h2>在训练流程的哪里切开</h2>
         <dl class="systems-grid systems-terms">
           <div><dt><a href="#parallelism-dp">DP · 切批次</a></dt><dd>同一组权重同时处理不同样本，最后归约梯度。标准 DDP 复制模型状态，主要收益是提高样本吞吐。</dd></div>
@@ -59,17 +55,17 @@ v_t &amp;= \beta_2 v_{t-1} + (1-\beta_2)g_t^2
         <p><strong>数学等效性</strong>指按相同样本、初始参数、全局损失定义和优化器更新规则计算，在精确算术下可恢复相同的前向、梯度及更新。含 Dropout 的实验还需对齐随机因素。浮点求和顺序或计算内核改变时，实际结果允许有舍入差异。</p>
         <p class="lesson-source"><a href="https://chatgpt.com/share/6b1d32f4-c804-83eb-a3a6-459c181aa6de">参考对话</a> · <a href="https://docs.nvidia.com/megatron/parallelism-guide">Megatron Core 并行策略</a></p>
       </section>
-      <section class="lesson-section" id="parallelism-example" data-toc="八张 GPU 怎样组合">
+      <section class="lesson-section" id="parallelism-example" data-toc>
         <h2>八张 GPU 怎样组合</h2>
         <p>在稠密 Transformer 中用 TP=2、PP=2、DP=2、CP=1。四张卡组成一个模型副本，每个副本分为两段，每段由两张卡计算层内张量。一共两个副本，各自读取不同样本。每个副本每个微批 2 条样本、累积 8 个微批后更新，全局批量是 2 × 8 × 2 = 32 条。</p>
         <p>若改为 TP=4、PP=2、DP=1，八张卡共同执行一个副本。保留同一全局批量时，每微批依然为 2 条，可累积 16 个微批。两种布局可以计算同一个更新，但层内通信量、流水线等待和显存峰值可能不同。</p>
-        <p class="lesson-source"><a href="#megatron-workflow">Megatron-LM 并行布局计算器</a></p>
+        <p class="lesson-source"><a href="engineering-tools.html#megatron-workflow">Megatron-LM 并行布局计算器</a></p>
       </section>
-      <section class="lesson-section" id="parallelism-diagnosis" data-toc="从具体瓶颈选第一组配置">
+      <section class="lesson-section" id="parallelism-diagnosis" data-toc>
         <h2>从具体瓶颈选第一组配置</h2>
         <p>先用显存峰值和计算时间线判断瓶颈。单层超出容量时试 TP，太多层堆在同一卡时试 PP，拉长序列才出现激活压力时试 CP，MoE 专家参数太大时试 EP。模型和训练状态能放下、目标是加快批量处理时，先试 DP。</p>
         <p>如果主要压力来自副本重复保存的参数、梯度或优化器状态，可在数据并行组里评估 FSDP 或 ZeRO。比较布局时固定模型、序列长度和每次更新的样本或有效 Token，再看峰值显存、训练 Token 吞吐和通信等待时间。</p>
-        <p class="lesson-source"><a href="#deepspeed-zero">DeepSpeed 训练状态分片算例</a></p>
+        <p class="lesson-source"><a href="engineering-tools.html#deepspeed-zero">DeepSpeed 训练状态分片算例</a></p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#engineering-problems"><small>上一节</small>工程问题</a>

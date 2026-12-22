@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>下游工具 / 聊天层</span></p>
-        <h1 id="open-webui-title">{{ article.title }}</h1>
-        <p>Open WebUI 是可自托管的聊天与工作区应用。浏览器负责交互，Open WebUI 把对话请求转发给选定的模型后端，后端生成回答，再将结果送回网页。</p>
-      </header>
-      <section class="lesson-section" id="open-webui-workflow" data-toc="把 Ollama 模型接到网页">
+{% set summary %}<span id="open-webui-title" aria-hidden="true"></span><p>Open WebUI 是可自托管的聊天与工作区应用。浏览器负责交互，Open WebUI 把对话请求转发给选定的模型后端，后端生成回答，再将结果送回网页。</p>{% endset %}
+      <section class="lesson-section" id="open-webui-workflow" data-toc>
         <h2>把 Ollama 模型接到网页</h2>
         <p>这个练习需要一个运行中的 Open WebUI 实例和上一节启动的 Ollama 服务。初次安装可按官方快速开始选择桌面、Python 或 Docker。 <a href="https://docs.openwebui.com/#quick-start">安装入口</a></p>
         <ol class="chat-points">
@@ -18,7 +14,7 @@
         <p>也可以添加 <strong>OpenAI-Compatible</strong> 连接，接入 llama.cpp 的 <code>/v1</code> 服务或支持该协议的远程服务。以 llama.cpp 为例，若两个进程在同一台机器直接运行，可以使用 <code>http://127.0.0.1:8080/v1</code>。模型列表为空时，先从 Open WebUI 所在进程或容器检查连接地址、协议和后端模型列表。</p>
         <p class="lesson-source"><a href="https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-ollama/">连接 Ollama</a> · <a href="https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-llama-cpp/">连接 llama.cpp</a></p>
       </section>
-      <section class="lesson-section" id="open-webui-compare" data-toc="在同一个问题上对比模型">
+      <section class="lesson-section" id="open-webui-compare" data-toc>
         <h2>在同一个问题上对比模型</h2>
         <p>模型选择器可以搜索已接入且有权限访问的模型。选两个模型并发送同一条问题，可以同时比较两边的回答。比如用一份公开的课程笔记，要求两个模型都以三条要点总结，再检查事实覆盖、格式和是否有编造。做更严格的比较时，用新会话，固定系统提示、附件和生成参数。</p>
         <figure class="chat-screenshot">
@@ -26,13 +22,13 @@
           <figcaption>模型选择器是日常聊天的入口。服务接通后，用户可以在这里搜索和切换模型。 <a href="https://docs.openwebui.com/features/workspace/models/#model-switching-in-chat">截图来源</a></figcaption>
         </figure>
       </section>
-      <section class="lesson-section" id="open-webui-knowledge" data-toc="从单次附件到可复用知识库">
+      <section class="lesson-section" id="open-webui-knowledge" data-toc>
         <h2>从单次附件到可复用知识库</h2>
         <p>需要跨多次会话查询课程材料时，可在工作区创建知识库，上传并索引文档，再把知识库附到聊天或模型预设。以按相关片段检索的模式为例，应用会先找出与问题有关的文本片段，再把它们交给模型作答。更新文档或调整检索配置就能改变模型可读到的材料。</p>
         <p>试用时可以问「课程何时提交作业，请标出依据」，然后打开引用核对原文。若引用指向错误材料，优先检查解析和检索。若引用正确而答案仍错，则检查提示和模型生成。使用云端后端时，请求中包含的文档片段也会按连接设置发送到后端。</p>
         <p class="lesson-source"><a href="https://docs.openwebui.com/features/workspace/knowledge/">知识库文档</a> · <a href="https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/">模型请求的流向</a></p>
       </section>
-      <section class="lesson-section" id="chat-layer-selection" data-toc="Ollama 桌面端和 Open WebUI 怎么选">
+      <section class="lesson-section" id="chat-layer-selection" data-toc>
         <h2>Ollama 桌面端和 Open WebUI 怎么选</h2>
         <p>两者都能选模型、保留对话历史、用图形界面聊天。职责的差异在部署时更明显：Ollama 可以在本机运行模型，Open WebUI 负责组合后端、共享浏览器入口，并组织工作区内容。</p>
         <ul class="chat-points">

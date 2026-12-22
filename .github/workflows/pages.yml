@@ -47,6 +47,7 @@ jobs:
           python -B -m unittest discover -s html/lantai/tests
           python -B html/lantai/build.py --check
           python -B html/lantai/build.py --output public
+          cp html/0*.html public/
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:

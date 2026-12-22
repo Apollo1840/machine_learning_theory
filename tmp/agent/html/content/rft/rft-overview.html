@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>RFT</span></p>
-        <h1 id="rft-overview-title">{{ article.title }}</h1>
-        <p>强化微调（Reinforcement Fine-Tuning）让模型尝试回答，再用反馈调整策略。SFT 则用现成的示范教模型如何回答。</p>
-      </header>
-      <section class="lesson-section" id="rft-loop" data-toc="训练循环">
+{% set summary %}<span id="rft-overview-title" aria-hidden="true"></span><p>强化微调（Reinforcement Fine-Tuning）让模型尝试回答，再用反馈调整策略。SFT 则用现成的示范教模型如何回答。</p>{% endset %}
+      <section class="lesson-section" id="rft-loop" data-toc>
         <h2>先采样，再评价，再更新</h2>
         <figure class="flow">
           <figcaption>一次基于奖励的微调迭代</figcaption>
@@ -15,7 +11,7 @@
         </figure>
         <p>在基于奖励的路线中，<strong>谁来评分</strong>和<strong>怎样用分数更新</strong>是两个选择。奖励模型和验证器负责前者。PPO、RLOO 和 GRPO 给出后者的不同实现。</p>
       </section>
-      <section class="lesson-section" id="rft-signal" data-toc="反馈来源">
+      <section class="lesson-section" id="rft-signal" data-toc>
         <h2>手里有什么反馈？</h2>
         <div class="training-candidates training-paths">
           <section>

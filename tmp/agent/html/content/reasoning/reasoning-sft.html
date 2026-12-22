@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>推理</span></p>
-        <h1 id="reasoning-sft-title">{{ article.title }}</h1>
-        <p>用「题目、解法、答案」作为示范，让模型练习生成可复核的解题步骤。</p>
-      </header>
-      <section class="lesson-section" id="reasoning-sft-example" data-toc="示范样本">
+{% set summary %}<span id="reasoning-sft-title" aria-hidden="true"></span><p>用「题目、解法、答案」作为示范，让模型练习生成可复核的解题步骤。</p>{% endset %}
+      <section class="lesson-section" id="reasoning-sft-example" data-toc>
         <h2>一道题怎样写成监督样本？</h2>
         <figure class="flow">
           <figcaption>从题目到可训练的解题示范</figcaption>
@@ -15,7 +11,7 @@
         </figure>
         <p>训练样本将题目放在用户消息中，将解法与答案放在助手消息中。使用助手位置的 Loss Mask 时，模型在真实前缀的条件下学习预测示范解法和答案的 Token。<a href="training-overview.html#sft-signal">回看 SFT 的 Loss Mask 演示</a></p>
       </section>
-      <section class="lesson-section" id="reasoning-sft-quality" data-toc="筛选与质量">
+      <section class="lesson-section" id="reasoning-sft-quality" data-toc>
         <h2>怎样筛选推理示范？</h2>
         <p>可以人工撰写示范，也可以从教师模型生成的多份解法中选取。先验证结论，再检查过程是否完整、算式是否成立。若回答写成「800 + 118 = 918」，加法成立，却没有对应正确的两项乘积。只核对最后的 918 会放过这处错误。</p>
         <p>同一道题可以保留多种正确解法，例如按 34 = 30 + 4 或 27 = 30 − 3 拆分。筛出的解法作为固定示范，继续用监督损失训练。<a href="training-overview.html#sft-rejection-ft">回看 Rejection FT 的筛选演示</a></p>

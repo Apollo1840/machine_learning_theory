@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>下游工具 / 智能体</span></p>
-        <h1 id="agent-tools-overview-title">{{ article.title }}</h1>
-        <p>示例任务：把批处理程序的默认批大小从 32 改成 64，并运行测试。</p>
-      </header>
-      <section class="lesson-section" id="coding-agent-harness" data-toc="模型提出动作，运行时执行">
+{% set summary %}<span id="agent-tools-overview-title" aria-hidden="true"></span><p>示例任务：把批处理程序的默认批大小从 32 改成 64，并运行测试。</p>{% endset %}
+      <section class="lesson-section" id="coding-agent-harness" data-toc>
         <h2>模型提出动作，运行时执行</h2>
         <figure class="flow">
           <figcaption>模型、运行时与工作区</figcaption>
@@ -14,9 +10,9 @@
           </ol>
           <p class="agent-feedback"><span aria-hidden="true">↺</span> 运行时把结果写回历史，模型据此决定下一步。</p>
         </figure>
-        <p class="lesson-source"><a href="https://opencode.ai/docs/tools/">OpenCode 工具文档</a> · <a href="reasoning.html#agent-runtime">从 Token 到行动</a></p>
+        <p class="lesson-source"><a href="https://opencode.ai/docs/tools/">OpenCode 工具文档</a> · <a href="action.html#agent-runtime">从 Token 到行动</a></p>
       </section>
-      <section class="lesson-section" id="coding-agent-learning" data-toc="工具协议的三段式学习">
+      <section class="lesson-section" id="coding-agent-learning" data-toc>
         <h2>工具协议的三段式学习</h2>
         <table class="systems-table quant-methods">
           <thead><tr><th scope="col">三段能力</th><th scope="col">模型学到了什么</th><th scope="col">本次任务</th></tr></thead>
@@ -46,9 +42,9 @@
           </figure>
         </details>
         <p class="note">三种机制可以共同支持同一项能力。SFT 也能示范选工具和原生调用格式，ICL 帮模型适配本次提供的接口。</p>
-        <p class="lesson-source"><a href="https://arxiv.org/abs/2302.04761">Toolformer</a> · <a href="https://arxiv.org/html/2505.09388#S4.SS4">Qwen3 多轮工具 RL</a> · <a href="reasoning.html#agent-credit">工具反馈与 Action Mask</a></p>
+        <p class="lesson-source"><a href="https://arxiv.org/abs/2302.04761">Toolformer</a> · <a href="https://arxiv.org/html/2505.09388#S4.SS4">Qwen3 多轮工具 RL</a> · <a href="action.html#agent-credit">工具反馈与 Action Mask</a></p>
       </section>
-      <section class="lesson-section" id="coding-agent-protocol" data-toc="同一次调用的三种表示">
+      <section class="lesson-section" id="coding-agent-protocol" data-toc>
         <h2>同一次调用的三种表示</h2>
         <figure class="systems-figure agent-protocol">
           <figcaption>Chat Template 编码输入，Tool Call Parser 解析输出</figcaption>
@@ -86,7 +82,7 @@
         </details>
         <p class="lesson-source"><a href="https://qwen.readthedocs.io/en/latest/framework/function_call.html">Qwen3 函数调用</a> · <a href="https://docs.vllm.ai/en/latest/features/tool_calling/">vLLM 调用解析器</a></p>
       </section>
-      <section class="lesson-section" id="coding-agent-loop" data-toc="把一次调用接成 ReAct 循环">
+      <section class="lesson-section" id="coding-agent-loop" data-toc>
         <h2>把一次调用接成 ReAct 循环</h2>
         <figure class="systems-figure">
           <figcaption>工具结果回到模型，再决定下一步</figcaption>
@@ -156,7 +152,7 @@
     对每个调用：
         结果 = 校验并执行(调用)  # 拒绝或失败也返回结果
         历史加入(工具消息, 调用 ID, 结果)</code></pre>
-        <p class="lesson-source"><a href="agent-overview.html#react">本课程的 ReAct 章节</a> · <a href="https://arxiv.org/abs/2210.03629">ReAct 论文</a> · <a href="https://chatgpt.com/share/6b1d3516-58ec-83ed-b0af-9cd42d3eeefc">参考对话</a></p>
+        <p class="lesson-source"><a href="react.html#react">本课程的 ReAct 章节</a> · <a href="https://arxiv.org/abs/2210.03629">ReAct 论文</a> · <a href="https://chatgpt.com/share/6b1d3516-58ec-83ed-b0af-9cd42d3eeefc">参考对话</a></p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#open-webui"><small>上一节</small>Open WebUI</a>

@@ -4,372 +4,631 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>课程总览 · 兰台-AI智能体</title>
+  <title>综述 · 综述 · 兰台 - 灵长</title>
   <link rel="icon" href="assets/lantai-app-icon.png?v=7edc046255e9">
-  <link rel="stylesheet" href="lantai/static/lantai.css?v=7b620925d116">
-  <link rel="stylesheet" href="assets/css/style.css?v=bc78a0207380">
-  <script src="lantai/static/lantai.js?v=7070ab029b1c" defer></script>
-  <script src="assets/js/script.js?v=5aec667a56ee" defer></script>
+  <link rel="stylesheet" href="lantai/static/lantai.css?v=0506e85a0901">
+  <link rel="stylesheet" href="assets/css/style.css?v=96e6ae5086fb">
+  <script src="lantai/static/lantai.js?v=ddda5188cb85" defer></script>
+  <script src="assets/js/script.js?v=6d8268617e39" defer></script>
+  <script src="assets/js/course-links.js?v=2dae83b0a6a4"></script>
 </head>
 <body>
-  <a class="skip" href="#content">跳到正文</a>
   <header class="masthead">
     <div class="shell topbar">
-      <a class="brand" href="index.html"><img class="brand-icon" src="assets/lantai-app-icon.png?v=7edc046255e9" width="32" height="32" alt=""><span>兰台-AI智能体</span></a>
-      <nav class="course-nav" aria-label="一级导航">
-        <a class="top-link" href="index.html" aria-current="true">课程总览</a>
+      <a class="brand brand-with-icon" href="index.html"><img class="brand-icon" src="assets/lantai-app-icon.png?v=7edc046255e9" width="32" height="32" alt=""><span>兰台 - 灵长</span></a>
+      <nav class="primary-nav nav-scroll" aria-label="一级导航">
+        <a class="top-link" href="index.html" aria-current="true">综述</a>
         <a class="top-link" href="training-overview.html#training-overview">LLM 训练</a>
-        <a class="top-link" href="reasoning.html#reasoning-training">推理与行动</a>
-        <a class="top-link" href="agent-overview.html#agent-overview">智能体与智能体协作</a>
-        <a class="top-link" href="engineering-tools.html#hf-sfttrainer">工程化</a>
+        <a class="top-link" href="reasoning.html">推理与行动</a>
+        <a class="top-link" href="agent-overview.html">智能体与智能体协作</a>
+        <a class="top-link" href="engineering-tools.html">工程化</a>
       </nav>
     </div>
   </header>
   <div class="shell workspace workspace-without-sidebar">
     <aside class="page-toc">
-      <nav data-lesson-toc="course-overview" aria-label="课程总览 目录">
+      <nav data-lesson-toc="course-overview" aria-label="综述 目录">
         <p>本页目录</p>
         <a href="#route">课程架构图</a>
         <a href="#scales">三种决策尺度</a>
         <a href="#review">课前练习</a>
       </nav>
     </aside>
-    <main id="content" class="document" data-lesson-title="课程总览" data-site-title="兰台-AI智能体">
-      <article id="course-overview" data-lesson data-area="overview">
-              <header class="chapter">
-        <h1>课程总览</h1>
-        <p>从预测下一个 Token，到让智能体调用工具、验证结果并协作完成任务。课程依次讲解语言模型如何学会选择下一步、智能体如何根据反馈调整行动，以及训练和推理如何在系统中运行。</p>
-      </header>
-      <section class="lesson-section" id="route" data-toc="课程架构图">
+    <main class="document" data-lesson-title="综述" data-site-title="兰台 - 灵长">
+      <article id="course-overview" data-lesson>
+        <header class="chapter">
+          <h1>综述</h1>
+          <p>从预测下一个 Token，到让智能体调用工具、验证结果并协作完成任务。课程依次讲解语言模型如何学会选择下一步、智能体如何根据反馈调整行动，以及训练和推理如何在系统中运行。</p>
+        </header>
+              <section class="lesson-section" id="route" data-toc data-no-heading-number>
         <h2 id="course-map-title">课程架构图</h2>
         <p>点击任一节点进入对应栏目或专题。</p>
 <nav class="course-map" aria-labelledby="course-map-title">
-  <a class="course-map-root" href="index.html">兰台-AI智能体 /</a>
+  <a class="course-map-root" href="index.html" aria-current="page">兰台 - 灵长</a>
   <ul class="course-map-branches" role="list">
 <li>
-  <a href="index.html" aria-current="page">课程总览</a>
-</li>
-<li>
-  <a href="training-overview.html#training-overview">LLM 训练</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#training-overview">LLM 训练</a>
+  </div>
 <p>从预测下一个 Token、学习示范，到依据奖励和偏好优化模型。</p>  <ul role="list">
 <li>
-  <a href="training-overview.html#training-overview" aria-label="LLM 训练综述">综述</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#training-overview" aria-label="LLM 训练综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#pretraining">预训练</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#pretraining">预训练</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#supervised-training">监督训练（SFT）</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#supervised-training">监督训练（SFT）</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#rft-overview">强化后训练（RFT）</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#rft-overview">强化后训练（RFT）</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">强化后训练（RFT）的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="training-overview.html#rft-overview" aria-label="强化后训练（RFT）综述">综述</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#rft-overview" aria-label="强化后训练（RFT）综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#pg-basics">策略优化</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#pg-basics">策略优化</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">策略优化的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="training-overview.html#pg-basics">策略梯度基础</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#pg-basics">策略梯度基础</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#reinforce">REINFORCE</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#reinforce">REINFORCE</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#actor-critic">Actor–Critic</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#actor-critic">Actor–Critic</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#trpo">TRPO</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#trpo">TRPO</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#ppo">PPO</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#ppo">PPO</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#rloo">RLOO</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#rloo">RLOO</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#grpo">GRPO</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#grpo">GRPO</a>
+  </div>
 </li>
   </ul>
+</details></li>
+<li>
+  <div class="course-map-node">
+    <a href="training-overview.html#reward-model">奖励模型</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#reward-model">奖励模型</a>
-</li>
-<li>
-  <a href="training-overview.html#rlhf">基于奖励模型：RLHF</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#rlhf">基于奖励模型：RLHF</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">基于奖励模型：RLHF的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="training-overview.html#rlhf" aria-label="基于奖励模型：RLHF综述">综述</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#rlhf" aria-label="基于奖励模型：RLHF综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#pg-for-llm">PG for LLM</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#pg-for-llm">PG for LLM</a>
+  </div>
 </li>
 <li>
-  <a href="training-overview.html#policy-update">PPO 训练</a>
+  <div class="course-map-node">
+    <a href="training-overview.html#policy-update">PPO 训练</a>
+  </div>
 </li>
+  </ul>
+</details></li>
+<li>
+  <div class="course-map-node">
+    <a href="training-overview.html#dpo">无奖励模型：RLVF 与 DPO</a>
+  </div>
+</li>
+  </ul>
+</details></li>
   </ul>
 </li>
 <li>
-  <a href="training-overview.html#dpo">无奖励模型：RLVF 与 DPO</a>
-</li>
-  </ul>
-</li>
-  </ul>
-</li>
-<li>
-  <a href="reasoning.html#reasoning-training">推理与行动</a>
+  <div class="course-map-node">
+    <a href="reasoning.html">推理与行动</a>
+  </div>
 <p>从推理示范和可验证奖励，到工具调用与多轮环境反馈。</p>  <ul role="list">
 <li>
-  <a href="reasoning.html#reasoning-training">推理</a>
+  <div class="course-map-node">
+    <a href="reasoning.html">推理</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">推理的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="reasoning.html#reasoning-training" aria-label="推理综述">综述</a>
+  <div class="course-map-node">
+    <a href="reasoning.html#reasoning-training" aria-label="推理综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="reasoning.html#reasoning-sft">推理 SFT</a>
+  <div class="course-map-node">
+    <a href="reasoning.html#reasoning-sft">推理 SFT</a>
+  </div>
 </li>
 <li>
-  <a href="reasoning.html#reasoning-rlvr">RLVR</a>
+  <div class="course-map-node">
+    <a href="reasoning.html#reasoning-rlvr">RLVR</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="reasoning.html#action">行动</a>
+  <div class="course-map-node">
+    <a href="action.html">行动</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">行动的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="reasoning.html#action" aria-label="行动综述">综述</a>
+  <div class="course-map-node">
+    <a href="action.html#action" aria-label="行动综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="reasoning.html#agent-observation">观测、历史与 POMDP</a>
+  <div class="course-map-node">
+    <a href="action.html#agent-observation">观测、历史与 POMDP</a>
+  </div>
 </li>
 <li>
-  <a href="reasoning.html#agent-runtime">从 Token 到行动</a>
+  <div class="course-map-node">
+    <a href="action.html#agent-runtime">从 Token 到行动</a>
+  </div>
 </li>
 <li>
-  <a href="reasoning.html#agent-credit">信用分配与 Action Mask</a>
+  <div class="course-map-node">
+    <a href="action.html#agent-credit">信用分配与 Action Mask</a>
+  </div>
 </li>
 <li>
-  <a href="reasoning.html#agent-exploration">探索与信息价值</a>
+  <div class="course-map-node">
+    <a href="action.html#agent-exploration">探索与信息价值</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
   </ul>
 </li>
 <li>
-  <a href="agent-overview.html#agent-overview">智能体与智能体协作</a>
+  <div class="course-map-node">
+    <a href="agent-overview.html">智能体与智能体协作</a>
+  </div>
 <p>从 ReAct 的观察与行动闭环，到规划、验证和多智能体分工。</p>  <ul role="list">
 <li>
-  <a href="agent-overview.html#agent-overview" aria-label="智能体与智能体协作综述">综述</a>
+  <div class="course-map-node">
+    <a href="agent-overview.html#agent-overview" aria-label="智能体与智能体协作综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="agent-overview.html#react">单智能体</a>
+  <div class="course-map-node">
+    <a href="react.html#react">单智能体</a>
+  </div>
 </li>
 <li>
-  <a href="agent-overview.html#plan-act">多智能体</a>
+  <div class="course-map-node">
+    <a href="multi-agent.html">多智能体</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">多智能体的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="agent-overview.html#plan-act">Plan-Act</a>
+  <div class="course-map-node">
+    <a href="multi-agent.html#plan-act">Plan-Act</a>
+  </div>
 </li>
 <li>
-  <a href="agent-overview.html#generate-verifier">Generate-Verifier</a>
+  <div class="course-map-node">
+    <a href="multi-agent.html#generate-verifier">Generate-Verifier</a>
+  </div>
 </li>
 <li>
-  <a href="agent-overview.html#multi-agent">Multi-agent</a>
+  <div class="course-map-node">
+    <a href="multi-agent.html#multi-agent">Multi-agent</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
   </ul>
 </li>
 <li>
-  <a href="engineering-tools.html#hf-sfttrainer">工程化</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html">工程化</a>
+  </div>
 <p>按训练和部署环节选择工具，分析上下文、并发与显存之间的关系。</p>  <ul role="list">
 <li>
-  <a href="engineering-tools.html#hf-sfttrainer">工程工具</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html">工程工具</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">工程工具的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#hf-sfttrainer-topics">制造工具</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#hf-sfttrainer-topics">制造工具</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">制造工具的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#hf-sfttrainer-topics">SFT 辅助</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#hf-sfttrainer-topics">SFT 辅助</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">SFT 辅助的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#hf-sfttrainer">HF SFTTrainer</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#hf-sfttrainer">HF SFTTrainer</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#llama-factory">LLaMA Factory</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#llama-factory">LLaMA Factory</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#unsloth">Unsloth</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#unsloth">Unsloth</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="engineering-tools.html#rlhf-tools-overview-topics">RLHF 辅助</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#rlhf-tools-overview-topics">RLHF 辅助</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">RLHF 辅助的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#rlhf-tools-overview" aria-label="RLHF 辅助综述">综述</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#rlhf-tools-overview" aria-label="RLHF 辅助综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#hf-trl">HF TRL</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#hf-trl">HF TRL</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#openrlhf">OpenRLHF</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#openrlhf">OpenRLHF</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#verl">verl</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#verl">verl</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="engineering-tools.html#megatron-lm-topics">训练工程</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#megatron-lm-topics">训练工程</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">训练工程的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#megatron-lm">Megatron-LM</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#megatron-lm">Megatron-LM</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#deepspeed">DeepSpeed</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#deepspeed">DeepSpeed</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="engineering-tools.html#vllm">服务工具</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#vllm">服务工具</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">服务工具的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#vllm">vLLM</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#vllm">vLLM</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#sglang">SGLang</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#sglang">SGLang</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="engineering-tools.html#chat-layer-overview-topics">下游工具</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#chat-layer-overview-topics">下游工具</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">下游工具的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#chat-layer-overview-topics">聊天层</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#chat-layer-overview-topics">聊天层</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">聊天层的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#chat-layer-overview" aria-label="聊天层综述">综述</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#chat-layer-overview" aria-label="聊天层综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#llama-cpp">llama.cpp</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#llama-cpp">llama.cpp</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#ollama">Ollama</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#ollama">Ollama</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#open-webui">Open WebUI</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#open-webui">Open WebUI</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="engineering-tools.html#agent-tools-overview-topics">智能体</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#agent-tools-overview-topics">智能体</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">智能体的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#agent-tools-overview" aria-label="智能体综述">综述</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#agent-tools-overview" aria-label="智能体综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#opencode">OpenCode</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#opencode">OpenCode</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#openclaw">OpenClaw</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#openclaw">OpenClaw</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#hermes-agent">Hermes Agent</a>
+  <div class="course-map-node">
+    <a href="engineering-tools.html#hermes-agent">Hermes Agent</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
   </ul>
-</li>
+</details></li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="engineering-tools.html#engineering-problems">工程问题</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html">工程问题</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">工程问题的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#engineering-problems" aria-label="工程问题综述">综述</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#engineering-problems" aria-label="工程问题综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#training-parallelism-topics">高效训练</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#training-parallelism-topics">高效训练</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">高效训练的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#training-parallelism-topics">并行化</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#training-parallelism-topics">并行化</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">并行化的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#training-parallelism" aria-label="并行化综述">综述</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#training-parallelism" aria-label="并行化综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#parallelism-dp">数据并行（DP）</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#parallelism-dp">数据并行（DP）</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#parallelism-tp">张量并行（TP）</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#parallelism-tp">张量并行（TP）</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#parallelism-pp">流水线并行（PP）</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#parallelism-pp">流水线并行（PP）</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#parallelism-cp">上下文并行（CP）</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#parallelism-cp">上下文并行（CP）</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#parallelism-ep">专家并行（EP）</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#parallelism-ep">专家并行（EP）</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
   </ul>
-</li>
+</details></li>
 <li>
-  <a href="engineering-tools.html#efficient-finetuning-topics">高效微调</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#efficient-finetuning-topics">高效微调</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">高效微调的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#efficient-finetuning-topics">Delta Finetuning</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#efficient-finetuning-topics">Delta Finetuning</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">Delta Finetuning的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#efficient-finetuning" aria-label="Delta Finetuning综述">综述</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#efficient-finetuning" aria-label="Delta Finetuning综述">综述</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#lora">LoRA</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#lora">LoRA</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#qlora">QLoRA</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#qlora">QLoRA</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#rslora">RS-LoRA</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#rslora">RS-LoRA</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#loftq">LoftQ</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#loftq">LoftQ</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#dora">DoRA</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#dora">DoRA</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
   </ul>
+</details></li>
+<li>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#quantization-basics">高效储存</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#quantization-basics">高效储存</a>
-</li>
-<li>
-  <a href="engineering-tools.html#mipro-v2">提示词工程</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#mipro-v2">提示词工程</a>
+  </div>
+  <details class="course-map-details">
+    <summary>
+      <span class="course-map-toggle-closed">展开</span><span class="course-map-toggle-open">收起</span><span class="course-map-sr-only">提示词工程的子栏目</span>
+    </summary>
   <ul role="list">
 <li>
-  <a href="engineering-tools.html#mipro-v2">MIPRO v2</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#mipro-v2">MIPRO v2</a>
+  </div>
 </li>
 <li>
-  <a href="engineering-tools.html#gepa">GEPA</a>
+  <div class="course-map-node">
+    <a href="engineering-problems.html#gepa">GEPA</a>
+  </div>
 </li>
   </ul>
-</li>
+</details></li>
   </ul>
-</li>
+</details></li>
   </ul>
 </li>
   </ul>
 </nav>
       </section>
-      <section class="lesson-section" id="scales" data-toc="三种决策尺度">
+      <section class="lesson-section" id="scales" data-toc data-no-heading-number>
         <h2>三种决策尺度</h2>
         <p>语言模型根据文本前缀生成下一个 Token。智能体还要根据目标和工具返回的信息决定下一步行动。多个智能体协作时，还需要决定由谁执行、由谁验证。切换下面的例子，观察每种决策依赖什么信息。</p>
         <div class="demo">
@@ -382,7 +641,7 @@
           <p id="demo-result">模型为下一步分配概率，解码规则从分布中选出一个 Token。</p>
         </div>
       </section>
-      <section class="lesson-section review problem-card-review" id="review" data-toc="课前练习">
+      <section class="lesson-section review problem-card-review" id="review" data-toc data-no-heading-number>
         <h2>课前练习</h2>
         <p>智能体调用测试工具后发现有一项检查失败。它获得了什么信息？这会怎样影响下一步？</p>
         <details><summary>查看答案</summary><p>工具结果和这次调用的记录进入当前上下文。智能体可以根据失败项的输出定位问题，再选择检查相关代码、修改实现或重跑测试。</p></details>

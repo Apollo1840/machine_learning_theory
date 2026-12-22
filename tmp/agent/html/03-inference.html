@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>兰台-AI智能体</title>
+  <title>兰台 - 灵长</title>
   <link rel="canonical" href="agent-overview.html">
   <script>
-    const destinations = {"agent-boundary": "agent-overview.html#agent-boundary", "agent-count": "agent-overview.html#agent-count", "agent-overview": "agent-overview.html#agent-overview", "agent-overview-title": "agent-overview.html#agent-overview-title", "candidate-chance": "agent-overview.html#candidate-chance", "candidate-count": "agent-overview.html#candidate-count", "candidate-coverage": "agent-overview.html#candidate-coverage", "generate-verifier": "agent-overview.html#generate-verifier", "generate-verifier-title": "agent-overview.html#generate-verifier-title", "mesh-connections": "agent-overview.html#mesh-connections", "multi-agent": "agent-overview.html#multi-agent", "multi-agent-title": "agent-overview.html#multi-agent-title", "multi-cost": "agent-overview.html#multi-cost", "multi-handoff": "agent-overview.html#multi-handoff", "multi-topology": "agent-overview.html#multi-topology", "patterns": "agent-overview.html#patterns", "plan-act": "agent-overview.html#plan-act", "plan-act-title": "agent-overview.html#plan-act-title", "plan-dag": "agent-overview.html#plan-dag", "plan-replanning": "agent-overview.html#plan-replanning", "plan-roles": "agent-overview.html#plan-roles", "react": "agent-overview.html#react", "react-loop": "agent-overview.html#react-loop", "react-runtime": "agent-overview.html#react-runtime", "react-title": "agent-overview.html#react-title", "react-trace": "agent-overview.html#react-trace", "review": "agent-overview.html#review", "scaling": "agent-overview.html#scaling", "star-connections": "agent-overview.html#star-connections", "verify-errors": "agent-overview.html#verify-errors", "verify-loop": "agent-overview.html#verify-loop"};
-    const anchor = location.hash.slice(1);
-    const target = Object.hasOwn(destinations, anchor) ? destinations[anchor] : "agent-overview.html" + location.hash;
-    const url = new URL(target, location.href);
+    const aliases = {};
+    const key = location.hash.slice(1);
+    const destination = Object.hasOwn(aliases, key) ? aliases[key] : 'agent-overview.html' + location.hash;
+    const url = new URL(destination, location.href);
     url.search = location.search;
     location.replace(url);
   </script>
 </head>
-<body><a href="agent-overview.html">进入兰台-AI智能体</a></body>
+<body><a href="agent-overview.html">进入课程</a></body>
 </html>

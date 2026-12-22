@@ -1,10 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题 / 高效微调 / Delta Finetuning</span></p>
-        <h1 id="dora-title">{{ article.title }}</h1>
-        <p>把某个输出通道的权重想成一根箭头。沿原方向拉长，意味着整组输入权重同比增大。转动箭头，则会改变模型对不同输入特征的相对偏好。DoRA 给这两件事各自的可训练参数。</p>
-      </header>
-
-      <section class="lesson-section" id="dora-decomposition" data-toc="拆开长度和方向">
+{% set summary %}<span id="dora-title" aria-hidden="true"></span><p>把某个输出通道的权重想成一根箭头。沿原方向拉长，意味着整组输入权重同比增大。转动箭头，则会改变模型对不同输入特征的相对偏好。DoRA 给这两件事各自的可训练参数。</p>{% endset %}
+      <section class="lesson-section" id="dora-decomposition" data-toc>
         <h2>一根长度为 5 的箭头，怎样只转向？</h2>
         <figure class="systems-figure">
           <figcaption>从权重向量 (3, 4) 出发</figcaption>
@@ -16,7 +11,7 @@
         <p>实际训练时，DoRA 先把低秩改动加到原权重向量上，再做归一化得到单位方向，最后乘以独立学习的幅值。对单个通道可写为 <code>w′ = m · (w₀ + δw) / ‖w₀ + δw‖₂</code>，其中 δ<var>w</var> 来自该层的低秩支路。</p>
       </section>
 
-      <section class="lesson-section" id="dora-training" data-toc="哪些参数参与训练">
+      <section class="lesson-section" id="dora-training" data-toc>
         <h2>和 LoRA 相比，多训练什么？</h2>
         <p>底座保持冻结。每个输出通道多训练一个幅值标量 <var>m</var>，初始值取该通道权重的范数。低秩矩阵负责改方向，归一化让它改变方向时，幅值仍由 <var>m</var> 单独决定。</p>
         <p>例如给一个 4,096 × 4,096 的线性层加秩为 8 的适配器，LoRA 训练 65,536 个参数，DoRA 再加 4,096 个幅值，共 69,632 个。训练还需要计算范数与归一化。部署时，若后端支持合并，可以把训练后的有效权重合成一个矩阵。<a href="https://arxiv.org/abs/2402.09353">DoRA 论文</a></p>

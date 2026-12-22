@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>服务工具</span></p>
-        <h1 id="vllm-title">{{ article.title }}</h1>
-        <p>让长短不同的请求共享 GPU。vLLM 源于 UC Berkeley 的研究项目，可以把受支持的模型部署为兼容 OpenAI 的 API，供聊天界面或智能体调用。</p>
-      </header>
-      <section class="lesson-section" id="vllm-scheduling" data-toc="PagedAttention 如何给变长的请求分显存">
+{% set summary %}<span id="vllm-title" aria-hidden="true"></span><p>让长短不同的请求共享 GPU。vLLM 源于 UC Berkeley 的研究项目，可以把受支持的模型部署为兼容 OpenAI 的 API，供聊天界面或智能体调用。</p>{% endset %}
+      <section class="lesson-section" id="vllm-scheduling" data-toc>
         <h2>PagedAttention 如何给变长的请求分显存</h2>
         <p>在 <strong>预填充（prefill）</strong>阶段，引擎处理输入提示词并计算 KV Cache。在 <strong>解码（decode）</strong>阶段，模型逐步生成输出，新 Token 只需计算自身的 K、V，然后在注意力计算时读取老 Token 留下的 K、V。并发越高，同时驻留的缓存越多。</p>
         <figure class="systems-figure">
@@ -23,7 +19,7 @@
         <p>块表把每个请求的逻辑顺序映射到显存中的物理块。A 新增一个块时，只要找到可用的物理块并把编号记入块表。最后一个块可能未填满，但引擎无需为每个请求提前占用完整的最大上下文空间。vLLM 的自动前缀缓存还可以按块复用重复输入的 KV。</p>
         <p class="lesson-source"><a href="https://arxiv.org/abs/2309.06180">vLLM 与 PagedAttention 论文</a> · <a href="https://docs.vllm.ai/en/latest/design/prefix_caching/">vLLM 自动前缀缓存</a></p>
       </section>
-      <section class="lesson-section" id="vllm-batching" data-toc="连续批处理让新请求提早加入">
+      <section class="lesson-section" id="vllm-batching" data-toc>
         <h2>连续批处理让新请求提早加入</h2>
         <p>假设 GPU 同时处理两个请求。A 用两步结束，B 需要四步，C 在第 3 步之前到达。固定批次要等 B 完成再接 C。连续批处理允许调度器在下一轮利用 A 腾出的容量接入 C。</p>
         <figure class="systems-figure">
@@ -40,7 +36,7 @@
         <p>长提示词可能占用大量计算，让正在解码的请求等得更久。分块预填充（chunked prefill）把长提示词分成几段，调度器可以把一部分预填充计算与解码放进同一轮。评估时同时看首 Token 延迟和生成期间的速度。</p>
         <p class="lesson-source"><a href="https://docs.vllm.ai/en/latest/configuration/optimization/">vLLM 调度与优化文档</a></p>
       </section>
-      <section class="lesson-section" id="vllm-serving" data-toc="启动模型并发出第一条请求">
+      <section class="lesson-section" id="vllm-serving" data-toc>
         <h2>启动模型并发出第一条请求</h2>
         <p>在已安装 vLLM、有兼容 GPU 的环境里，先用一个小模型测试 API。生产流量的并发与长度要在单独的压测中复现。</p>
         <pre><code>vllm serve Qwen/Qwen2.5-1.5B-Instruct --host 127.0.0.1 --port 8000</code></pre>
@@ -48,7 +44,7 @@
         <pre><code>curl http://127.0.0.1:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"model":"Qwen/Qwen2.5-1.5B-Instruct","messages":[{"role":"user","content":"用一句话解释 KV Cache"}],"max_tokens":64}'</code></pre>
-        <p class="lesson-source"><a href="https://docs.vllm.ai/en/latest/getting_started/quickstart/">vLLM 快速开始</a> · <a href="#memory">本课程的 KV Cache 显存估算</a></p>
+        <p class="lesson-source"><a href="https://docs.vllm.ai/en/latest/getting_started/quickstart/">vLLM 快速开始</a> · <a href="engineering-problems.html#memory">本课程的 KV Cache 显存估算</a></p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#deepspeed"><small>上一节</small>DeepSpeed</a>

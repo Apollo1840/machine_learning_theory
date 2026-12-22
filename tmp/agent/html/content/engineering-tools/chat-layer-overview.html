@@ -1,10 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>下游工具 / 聊天层</span></p>
-        <h1 id="chat-layer-overview-title">{{ article.title }}</h1>
-        <p>一个只预测下一个 Token 的模型，怎样知道轮到谁说话，又怎样在下一轮回答「我叫什么」？从终端里的两个循环看起。</p>
-      </header>
-
-      <section class="lesson-section" id="chat-overview-template" data-toc="聊天模板">
+{% set summary %}<span id="chat-layer-overview-title" aria-hidden="true"></span><p>一个只预测下一个 Token 的模型，怎样知道轮到谁说话，又怎样在下一轮回答「我叫什么」？从终端里的两个循环看起。</p>{% endset %}
+      <section class="lesson-section" id="chat-overview-template" data-toc>
         <h2>Chat Template · 把聊天记录排成模型熟悉的格式</h2>
         <p><strong>Chat Template 是格式化规则，ChatML 是其中一种输出格式。</strong>应用通常用带角色的消息对象保存对话，例如 <code>{"role": "user", "content": "我叫什么？"}</code>。模板按模型约定把消息列表渲染为一段文本，分词器再把文本转为 Token ID。聊天推理时，这串 Token 就是模型续写的前缀。</p>
 
@@ -77,7 +72,7 @@
         <p>同样的 <code>messages</code> 可以渲染成不同前缀。比如 Hugging Face 的示例中，Zephyr 用 <code>&lt;|user|&gt;</code> 等标记区分角色，Mistral-Instruct 用 <code>[INST]</code> 和 <code>[/INST]</code> 包住指令。若模型总是续写用户内容、吐出角色标记或停不下来，先检查实际渲染结果、模板是否匹配模型，以及服务端使用的结束 Token。<a href="https://huggingface.co/docs/transformers/chat_templating">Transformers 聊天模板文档</a></p>
       </section>
 
-      <section class="lesson-section" id="chat-overview-loops" data-toc="终端里的两个循环">
+      <section class="lesson-section" id="chat-overview-loops" data-toc>
         <h2>终端里的两个循环</h2>
         <figure class="systems-figure">
           <figcaption>外循环管一问一答，内循环管这一答的每一步</figcaption>
@@ -116,7 +111,7 @@ for text in read_user_turns():
         <p>内循环每步都用更新后的前缀预测。模型定义的结束 Token 可以提前结束这一轮，长度上限也能让程序返回外循环。实际应用还可以处理停止字符串和用户取消。增量解码器会等字节凑成有效文本，所以一次 Token 生成可能暂时没有文字可显示。以上是教学伪代码，省略了推理缓存、批处理和异常处理。</p>
       </section>
 
-      <section class="lesson-section" id="chat-overview-replay" data-toc="两轮对话回放">
+      <section class="lesson-section" id="chat-overview-replay" data-toc>
         <h2>逐步回放两轮对话</h2>
         <figure class="systems-figure" data-chat-loop-demo>
           <figcaption>观察历史、生成前缀和本轮回复何时改变</figcaption>
@@ -131,10 +126,10 @@ for text in read_user_turns():
           </div>
           <p class="systems-note">演示使用预设片段来代表 Token。注意助手回复逐步接到前缀里，到回合结束才整条写入历史。第二次套模板时，第一轮已经成为输入的一部分。</p>
         </figure>
-        <p>消息历史回答「下次送什么内容」。<a href="#memory">KV Cache</a>保存的是模型内部计算结果，回答「哪些前缀可以少算一次」。缓存被回收后，应用仍可用保存的消息重建输入。前缀一致、缓存仍可用时，推理引擎才可能复用它。</p>
+        <p>消息历史回答「下次送什么内容」。<a href="engineering-problems.html#memory">KV Cache</a>保存的是模型内部计算结果，回答「哪些前缀可以少算一次」。缓存被回收后，应用仍可用保存的消息重建输入。前缀一致、缓存仍可用时，推理引擎才可能复用它。</p>
       </section>
 
-      <section class="lesson-section" id="chat-overview-client" data-toc="浏览器与会话管理">
+      <section class="lesson-section" id="chat-overview-client" data-toc>
         <h2>到了浏览器，两个循环由谁负责？</h2>
         <p>终端程序可以把两个循环放在同一进程。浏览器界面则可以把当前对话的 <code>messages</code> 发给推理服务。例如 <a href="#llama-cpp">Llama Chat</a> 是 llama.cpp 服务提供的聊天界面，服务支持 <code>/v1/chat/completions</code>。开启流式模式后，前端把服务发来的文本片段追加到当前回复气泡。一个 SSE 事件可能包含若干 Token 对应的文本，也可能没有文本内容。<a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp 服务文档</a></p>
         <figure class="flow systems-flow">

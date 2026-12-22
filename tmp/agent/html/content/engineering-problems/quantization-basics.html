@@ -1,16 +1,11 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题</span></p>
-        <h1 id="quantization-title">{{ article.title }}</h1>
-        <p>为什么一个 7B 模型的 FP16 权重约为 14 GB，换成 4 位后理论上只要 3.5 GB？先看一个数怎样存，再看量化怎样用整数编码近似原来的小数。</p>
-      </header>
-
-      <section class="lesson-section" id="quantization-bits" data-toc="bit、Byte 与模型参数">
+{% set summary %}<span id="quantization-title" aria-hidden="true"></span><p>为什么一个 7B 模型的 FP16 权重约为 14 GB，换成 4 位后理论上只要 3.5 GB？先看一个数怎样存，再看量化怎样用整数编码近似原来的小数。</p>{% endset %}
+      <section class="lesson-section" id="quantization-bits" data-toc>
         <h2>bit、Byte 与模型参数</h2>
         <p>模型参数是训练学到的数。比如用 <code>0.6 × 面积 + 0.4 × 楼层</code> 做一个简化的预测，0.6 和 0.4 就是模型的权重。7B 模型大约有 70 亿个参数，这里的 B 指 <strong>billion（十亿）</strong>。</p>
         <p>一个 <strong>bit（比特）</strong>只能取 0 或 1。4 个 bit 有 2<sup>4</sup> = 16 种编码。一个 <strong>Byte（字节，B）</strong>等于 8 bit，因此 16 bit 等于 2 字节。在容量单位里，1 GB = 10<sup>9</sup> 字节，1 GiB = 2<sup>30</sup> 字节。</p>
       </section>
 
-      <section class="lesson-section" id="quantization-fp16" data-toc="FP16 与权重容量">
+      <section class="lesson-section" id="quantization-fp16" data-toc>
         <h2>FP16 怎样存一个小数？</h2>
         <p>浮点数类似二进制的科学计数法。比如 0.75 可以写成 1.5 × 2<sup>−1</sup>。指数决定数量级，有效数字决定这个数量级内能区分多细的数。FP16（半精度浮点数）用 16 bit 存一个数，并把这 16 位分成三个字段。</p>
         <figure class="systems-figure">
@@ -52,7 +47,7 @@
         </figure>
       </section>
 
-      <section class="lesson-section" id="quantization-int4" data-toc="INT4 与缩放">
+      <section class="lesson-section" id="quantization-int4" data-toc>
         <h2>INT4 怎样近似原来的浮点权重？</h2>
         <p>4 位只有 16 种编码。采用二进制补码时，有符号 INT4 的范围是 −8 至 7，无符号 UINT4 则是 0 至 15。例如同一组位 <code>1111</code>，按补码读是 −1，按无符号整数读是 15。理想打包时，一个字节可以存两个 4 位编码。</p>
         <p>用缩放因子 <code>s</code> 指定相邻两个编码代表的实数相差多少。下面用零点为 0 的线性量化演示。先算 <code>w / s</code>，舍入到最近整数，再限制到 [−8, 7] 得到编码 <code>q</code>。近似权重等于 <code>s × q</code>。恰好在中点时取偶数。</p>
@@ -68,7 +63,7 @@
         <p>非对称量化还可以给实数 0 指定整数编码 <code>z</code>（零点），用 <code>s × (q − z)</code> 近似原值。把一整层分成若干组、每组单独估计缩放，也能降低少数大权重对其他权重的影响，代价是多存一些缩放因子。<a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/work-with-quantized-types.html">TensorRT 量化文档</a></p>
       </section>
 
-      <section class="lesson-section" id="quantization-methods" data-toc="常见量化技术">
+      <section class="lesson-section" id="quantization-methods" data-toc>
         <h2>常见技术分别量化什么？</h2>
         <table class="systems-table quant-methods">
           <thead><tr><th scope="col">技术</th><th scope="col">怎么做</th></tr></thead>
@@ -79,10 +74,10 @@
           </tbody>
         </table>
         <p>GPTQ、AWQ 和 SmoothQuant 属于训练后量化（PTQ），在已有模型上做转换，常用代表性输入做校准。量化感知训练（QAT）则在训练或微调的前向过程中模拟量化误差，让参与训练的参数适应部署精度。</p>
-        <p>选方案时，分别看模型质量、峰值显存和实际推理速度。权重位宽决定理论存储量，速度还取决于硬件、推理引擎的低精度算子以及实际请求长度和并发。看见 <code>Q4_K_M</code> 这样的文件标签，可以到 <a href="#llama-cpp-gguf">llama.cpp 的 GGUF 小节</a>继续看怎样识别量化方案。</p>
+        <p>选方案时，分别看模型质量、峰值显存和实际推理速度。权重位宽决定理论存储量，速度还取决于硬件、推理引擎的低精度算子以及实际请求长度和并发。看见 <code>Q4_K_M</code> 这样的文件标签，可以到 <a href="engineering-tools.html#llama-cpp-gguf">llama.cpp 的 GGUF 小节</a>继续看怎样识别量化方案。</p>
       </section>
 
-      <section class="lesson-section review problem-card-review" id="quantization-review" data-toc="练习">
+      <section class="lesson-section review problem-card-review" id="quantization-review" data-toc>
         <h2>练习</h2>
         <p>14B 模型用 FP16 存纯权重需要多少 GB？若改用打包 INT4，又是多少 GB？</p>
         <details><summary>查看答案</summary><p>FP16 为 14 × 2 = 28 GB。INT4 为 14 × 0.5 = 7 GB，未计入缩放因子和其他开销。</p></details>

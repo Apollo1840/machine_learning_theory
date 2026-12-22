@@ -1,10 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>RFT / <a href="#rlhf">基于奖励模型：RLHF</a></span></p>
-        <h1 id="overview-title">{{ article.title }}</h1>
-        <p>「17 × 23 等于多少？」答对得 1 分，评分要等整条回答写完。Actor–Critic 怎么用这个分数，判断回答里的哪一步值得鼓励？</p>
-      </header>
-
-      <section class="lesson-section" id="llm-rollout" data-toc="把回答看成回合">
+{% set summary %}<span id="overview-title" aria-hidden="true"></span><p>「17 × 23 等于多少？」答对得 1 分，评分要等整条回答写完。Actor–Critic 怎么用这个分数，判断回答里的哪一步值得鼓励？</p>{% endset %}
+      <section class="lesson-section" id="llm-rollout" data-toc>
         <h2>一份回答，就是一个 RL 回合</h2>
         <p>在<a href="#pg-rollout">温控游戏</a>里，策略每小时决定开关空调。在语言模型里，Actor 每次读入题目和当前回答前缀，然后采样下一个 Token。把这个 Token 接到前缀后面，就得到新状态。模型遇到结束符时完成一条轨迹。</p>
         <figure class="pg-figure pg-lab">
@@ -18,7 +13,7 @@
         <p>这个例子用答案校验器给分。在 RLHF 中，也可以用<a href="#reward-model">奖励模型</a>把人类偏好转换成回答得分。评分器提供实际奖励，Critic 预测从当前前缀继续生成的期望回报。</p>
       </section>
 
-      <section class="lesson-section" id="llm-actor-critic" data-toc="前缀价值与 Token 更新">
+      <section class="lesson-section" id="llm-actor-critic" data-toc>
         <h2>Actor 生成，Critic 给每个前缀估值</h2>
         <p>给定前缀 <span class="pg-inline-math"><!-- pg-tex-inline s_t --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">s_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><!-- /pg-math-output --></span>，Actor 的语言模型头输出词表上的概率 <span class="pg-inline-math"><!-- pg-tex-inline \pi_\theta(\cdot\mid s_t) --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mo>⋅</mo><mo>∣</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\pi_\theta(\cdot\mid s_t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">⋅</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><!-- /pg-math-output --></span>。Critic 的价值头输出一个数 <span class="pg-inline-math"><!-- pg-tex-inline V_\phi(s_t) --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><msub><mi>s</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">V_\phi(s_t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><!-- /pg-math-output --></span>，估计按当前策略继续写会拿到多少回报。比如写完「答案是」还不能确定正确与否，写到「答案是 391」时，Critic 的预测可以更接近 1。</p>
         <p>Actor 和 Critic 可以使用独立网络，也可以共享特征层、各接一个输出头。InstructGPT 从奖励模型初始化价值网络，随后用采样回报训练 Critic。<a href="https://arxiv.org/html/2203.02155#S3.SS5">InstructGPT §3.5</a></p>
@@ -69,7 +64,7 @@ Y_t &amp;= r_t + \gamma V_\phi(s_{t+1}) \\
         <p>选「写答案」，在 391 和 381 之间切换。两个位置的即时奖励都是 0，但它们把模型带到不同前缀，Critic 的下一个预测也不同。Actor 用 TD 误差给选中 Token 的对数概率梯度加权。Critic 则最小化当前预测与 TD 目标的平方误差，更新时把 TD 目标视作固定值。</p>
       </section>
 
-      <section class="lesson-section" id="llm-ppo" data-toc="PPO、GAE 与参考策略">
+      <section class="lesson-section" id="llm-ppo" data-toc>
         <h2>训练一批回答时，怎样把末尾奖励传回去？</h2>
         <p>LLM 的 Actor–Critic 实践通常先用旧策略采一批完整回答，再打分和更新。以 PPO 为例，Actor 会在更新时重算每个采样 Token 的对数概率，Critic 给采样前缀估值。若只用单步 TD，较早位置的信号很依赖价值预测。广义优势估计（GAE）把当前及后续位置的 TD 误差加权相加。衰减参数 <span class="pg-inline-math"><!-- pg-tex-inline \lambda --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span><!-- /pg-math-output --></span> 越大，较远位置反馈的权重越高。式中 <span class="pg-inline-math"><!-- pg-tex-inline T --><!-- pg-math-output --><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi></mrow><annotation encoding="application/x-tex">T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span><!-- /pg-math-output --></span> 为回答的生成步数。</p>
         <div class="formula pg-key-formula"><div class="math-scroll">
@@ -91,7 +86,7 @@ Y_t &amp;= r_t + \gamma V_\phi(s_{t+1}) \\
         <p class="lesson-source">GAE 的推导见 <a href="https://arxiv.org/abs/1506.02438">Schulman 等人的论文 §3</a>。</p>
       </section>
 
-      <section class="lesson-section" id="llm-group-methods" data-toc="从 Critic 到组内比较">
+      <section class="lesson-section" id="llm-group-methods" data-toc>
         <h2>如果手头有多份回答，还需要 Critic 吗？</h2>
         <p>很多问答任务等整条回答写完就能评分。如果能对同一题生成多份独立回答，就可以用这些实际得分构造参照。策略梯度仍在更新语言模型，变化的是动作权重从哪里来。</p>
         <div class="pg-comparison">
@@ -131,7 +126,7 @@ Y_t &amp;= r_t + \gamma V_\phi(s_{t+1}) \\
         </div>
       </section>
 
-      <section class="lesson-section" id="llm-overview-review" data-toc="总结与练习">
+      <section class="lesson-section" id="llm-overview-review" data-toc>
         <h2>自测 · 换的是评分器，还是优势估计？</h2>
         <details><summary>把奖励模型换成答案校验器，Critic 也被替换了吗？</summary><p>评分来源变了。采用 Actor–Critic 时，Critic 仍然预测从当前前缀继续生成的期望回报。采用 RLOO 或 GRPO 时，则用同题采样结果给回答构造参照。</p></details>
         <details><summary>四份回答都答对，GRPO 还有更新信号吗？</summary><p>各回答都等于组均值，结果奖励产生的组优势全为零。若训练目标包含 KL 惩罚，该项仍可能产生梯度。</p></details>

@@ -25,10 +25,3 @@ document.querySelectorAll('[data-scale]').forEach((button) => {
     document.getElementById('demo-result').textContent = example.result;
   });
 });
-
-for (const nav of document.querySelectorAll('.course-nav, .method-nav')) {
-  const current = nav.querySelector('[aria-current]');
-  if (current) {
-    nav.scrollLeft = Math.max(0, current.getBoundingClientRect().right - nav.getBoundingClientRect().right);
-  }
-}

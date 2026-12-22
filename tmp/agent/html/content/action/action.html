@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>行动</span></p>
-        <h1 id="action-title">{{ article.title }}</h1>
-        <p>一个购物车程序把空购物车的总额显示成 5 元，正确结果是 0 元。Coding Agent 可以先复现失败、查看源码，再提交修复。Agent RL 用整条调试轨迹的结果训练模型，帮助它学会下一步该查什么、改什么。</p>
-      </header>
-      <section class="lesson-section" id="agent-loop" data-toc="交互闭环">
+{% set summary %}<span id="action-title" aria-hidden="true"></span><p>一个购物车程序把空购物车的总额显示成 5 元，正确结果是 0 元。Coding Agent 可以先复现失败、查看源码，再提交修复。Agent RL 用整条调试轨迹的结果训练模型，帮助它学会下一步该查什么、改什么。</p>{% endset %}
+      <section class="lesson-section" id="agent-loop" data-toc>
         <h2>一次行动怎样改变下一次决策？</h2>
         <figure class="flow">
           <figcaption>Coding Agent 与仓库、测试环境的交互闭环</figcaption>
@@ -14,7 +10,8 @@
           </ol>
         </figure>
         <p>采样一条从初始观测到任务终止的交互轨迹，称为一次 rollout。轨迹包含每轮的观测、动作和奖励。初始状态、策略采样及环境反馈共同决定哪条轨迹会出现。</p>
-        <h3 id="agent-objective" data-toc="优化目标">优化目标</h3>
+        <section id="agent-objective" data-toc>
+          <h3>优化目标</h3>
         <div class="training-equation">
           <!-- pg-tex
           G(\tau)=\sum_{t=0}^{T-1}\gamma^t r_t,\quad
@@ -26,5 +23,6 @@ J(\theta)=\mathbb E_{\tau}[G(\tau)]</annotation></semantics></math></span><span 
           <!-- /pg-math-output -->
         </div>
         <p>本例中，评测器检查空车总额是否为 0，以及非空购物车是否仍能正确求和。无折扣、两项均通过才给终局奖励 1，其余奖励为 0，期望回报就是通过评测的概率。调试时工具返回的「预期 0，实际 5」是观测，提交后评测器给出的 0 或 1 是训练奖励。</p>
+        </section>
       </section>
-      <nav class="pagination" aria-label="章节翻页"><a href="#reasoning-rlvr"><small>上一节</small>RLVR</a><a href="#agent-observation"><small>下一节</small>观测、历史与 POMDP</a></nav>
+      <nav class="pagination" aria-label="章节翻页"><a href="reasoning.html#reasoning-rlvr"><small>上一节</small>RLVR</a><a href="#agent-observation"><small>下一节</small>观测、历史与 POMDP</a></nav>

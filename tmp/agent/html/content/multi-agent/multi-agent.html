@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>多智能体</span></p>
-        <h1 id="multi-agent-title">{{ article.title }}</h1>
-        <p>多个具有一定自主性的决策主体通过任务交接、消息传递和状态共享，一起完成同一个目标。</p>
-      </header>
-      <section class="lesson-section" id="multi-topology" data-toc="通信拓扑">
+{% set summary %}<span id="multi-agent-title" aria-hidden="true"></span><p>多个具有一定自主性的决策主体通过任务交接、消息传递和状态共享，一起完成同一个目标。</p>{% endset %}
+      <section class="lesson-section" id="multi-topology" data-toc>
         <h2>三种通信拓扑</h2>
         <figure class="collab-lab">
           <figcaption>箭头表示路由或通信关系</figcaption>
@@ -16,7 +12,7 @@
         <p>共享模型的角色可拥有不同的目标、输入证据、工具权限和决策循环。固定步骤的工作流也能串起多个模型，但步骤由外层流程预先决定。设计时应明确哪些环节需要由主体根据观察自主行动。</p>
         <p class="lesson-source">相关原始研究 <a href="https://arxiv.org/abs/2308.05960">BOLAA 的多智能体协调器</a>。</p>
       </section>
-      <section class="lesson-section" id="multi-handoff" data-toc="分工、交接与验收">
+      <section class="lesson-section" id="multi-handoff" data-toc>
         <h2>Supervisor–Worker 怎样完成同一份报告</h2>
         <figure class="collab-lab">
           <figcaption>协调者按依赖派发任务，并汇总验收结果</figcaption>
@@ -32,7 +28,7 @@
         <p><strong>消息传递。</strong> 交接至少包括任务 ID、状态、产物引用与阻塞原因。例：<code>FY2024 · 已完成 · 年报 v2 第 42 页 · 100 亿元</code>。接收者只需要与当前任务有关的证据。</p>
         <p><strong>共享状态。</strong> 将年报、计算结果、候选和审阅状态写入统一工作区，通过版本号区分新旧。明确谁可以写入哪些字段，以及同一任务收到两份冲突证据时由谁裁决。</p>
       </section>
-      <section class="lesson-section" id="multi-cost" data-toc="协作成本">
+      <section class="lesson-section" id="multi-cost" data-toc>
         <h2>协作带来的通信成本和错误传播</h2>
         <figure class="collab-lab" data-topology>
           <figcaption>同样数量的智能体可以有不同数量的通信连接</figcaption>
@@ -48,7 +44,7 @@
         <p>连接数描述可能的通信路径。实际成本由消息频率、内容长度、汇总和等待决定。分工能带来并行和独立审阅，也会引入交接遗漏和重复劳动。</p>
         <p>若 10 个串行环节各以 95% 概率独立正确、每一环都必须通过且系统无法纠错，则整体成功率为 <code>0.95¹⁰ ≈ 59.9%</code>。Best-of-N 的收益来自「至少一份正确」这一验收结构。多智能体审阅能否改善结果，取决于它能否发现前序错误并触发有效重做。</p>
       </section>
-      <section class="lesson-section" id="review" data-toc="综合练习">
+      <section class="lesson-section" id="review" data-toc>
         <h2>综合练习</h2>
         <details class="training-check"><summary>2024 年报链接失效、分析口径变化、草稿缺少出处，分别由谁处理？</summary><p>检索智能体用 ReAct 切换来源。口径变化影响后续任务，协调者用 Plan-Act 更新剩余计划。审阅智能体按验收条件退回缺少出处的候选，再由协调者分派需要补证的任务。</p></details>
       </section>

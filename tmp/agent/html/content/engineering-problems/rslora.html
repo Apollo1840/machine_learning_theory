@@ -1,10 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程化 / 工程问题 / 高效微调 / Delta Finetuning</span></p>
-        <h1 id="rslora-title">{{ article.title }}</h1>
-        <p>把 LoRA 的秩从 16 提到 256，低秩支路一下多了 16 倍参数。可如果保持 α 固定，原版 LoRA 乘在支路上的系数也会变成原来的 1/16。RS-LoRA 保留两个小矩阵，只让这个系数随秩降得慢一些。</p>
-      </header>
-
-      <section class="lesson-section" id="rslora-scaling" data-toc="提高秩时怎样缩放">
+{% set summary %}<span id="rslora-title" aria-hidden="true"></span><p>把 LoRA 的秩从 16 提到 256，低秩支路一下多了 16 倍参数。可如果保持 α 固定，原版 LoRA 乘在支路上的系数也会变成原来的 1/16。RS-LoRA 保留两个小矩阵，只让这个系数随秩降得慢一些。</p>{% endset %}
+      <section class="lesson-section" id="rslora-scaling" data-toc>
         <h2>从除以秩，改为除以秩的平方根</h2>
         <p>两种方法都把低秩矩阵乘积 <var>BA</var> 乘上一个系数，再加到底座。标准 LoRA 用 α/<var>r</var>，RS-LoRA 用 α/√<var>r</var>。固定 α 来算一遍，就能看出差距。</p>
         <figure class="systems-figure">
@@ -20,7 +15,7 @@
         </figure>
       </section>
 
-      <section class="lesson-section" id="rslora-training" data-toc="怎样比较两种缩放">
+      <section class="lesson-section" id="rslora-training" data-toc>
         <h2>先固定秩，再比较缩放</h2>
         <p>在论文分析的初始化和训练条件下，平方根缩放让适配器的输出与回传信号在秩增大时保持同量级。同一秩下，两种方法的可训练参数量相同。真正把秩调高，仍要付出更多适配器参数和训练计算。<a href="https://arxiv.org/abs/2312.03732">RS-LoRA 论文</a></p>
         <p>做对照时，可以固定秩、目标层和训练数据，记录 α、学习率和验证集结果。上面的固定 α 算例用来展示缩放规律，适合训练的 α 与学习率要用任务表现来判断。</p>

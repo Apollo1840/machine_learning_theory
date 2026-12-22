@@ -1,11 +1,7 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>行动</span></p>
-        <h1 id="agent-observation-title">{{ article.title }}</h1>
-        <p>从同一次工具调用出发，区分环境返回的观测、记录下来的历史，以及模型真正接收的上下文。</p>
-      </header>
-      <section class="lesson-section">
+{% set summary %}<span id="agent-observation-title" aria-hidden="true"></span><p>从同一次工具调用出发，区分环境返回的观测、记录下来的历史，以及模型真正接收的上下文。</p>{% endset %}
+      <section class="lesson-section" id="agent-context-lab" data-toc>
         <h2>观测、历史和上下文各包含什么？</h2>
-        <figure class="training-lab" id="agent-context-lab" data-toc="观测与上下文回放">
+        <figure class="training-lab">
           <figcaption>回放一次失败测试和一次源码读取</figcaption>
           <div class="pill-row">
             <button class="choice" type="button" data-agent-turn="0" aria-pressed="true">收到缺陷报告</button>
@@ -34,7 +30,8 @@ c_t&amp;=F(x,h_t)
           <!-- /pg-math-output -->
         </div>
         <p>观测还可以是截图、错误码、检索结果和可见的剩余预算。历史记下截至当前发生的事件。运行时函数 <i>F</i> 可以截断、摘要、检索并补入系统指令与工具定义，得到真正输入模型的上下文。如果两段需要不同处理的历史被压缩为同一个上下文，固定模型会给出相同的下一步动作分布。</p>
-        <h3 id="agent-belief" data-toc="信念更新">POMDP 与信念更新</h3>
+        <section id="agent-belief" data-toc>
+          <h3>POMDP 与信念更新</h3>
         <p>空购物车显示 5 元，可能是求和函数把初值设成了 5，也可能是展示层把合法的 0 替换成默认值 5。同一条失败日志无法区分这两种情况。POMDP 用隐状态 <i>s</i> 描述 Agent 尚未看全的仓库与运行状态，用观测模型描述每种状态下工具会返回什么。信念状态 <i>b</i> 是给定历史后对隐状态的后验分布。在标准 POMDP 假设下，可以用信念代替完整历史规划。</p>
         <div class="training-equation">
           <!-- pg-tex
@@ -54,5 +51,6 @@ b_{t+1}(s&#x27;)&amp;\propto
         </div>
         <p>先按状态转移预测，再用新观测的似然加权并归一化。假设起初两种原因各占 50%，某条日志在计算缺陷下出现的概率是在展示缺陷下的四倍，更新后两者就是 80% 和 20%。这是示意概率。实际排查可读源码，或单独测试求和函数。LLM Agent 往往依靠上下文表示这些证据，判断其估计是否经过校准需要额外验证。</p>
         <p class="lesson-source">理论参考 <a href="https://cs.brown.edu/research/pubs/techreports/reports/CS-96-08.html">Kaelbling、Littman 与 Cassandra 的 POMDP 论文</a>。</p>
+        </section>
       </section>
       <nav class="pagination" aria-label="章节翻页"><a href="#action"><small>上一节</small>综述</a><a href="#agent-runtime"><small>下一节</small>从 Token 到行动</a></nav>

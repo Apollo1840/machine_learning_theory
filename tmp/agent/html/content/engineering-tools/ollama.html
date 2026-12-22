@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>下游工具 / 聊天层</span></p>
-        <h1 id="ollama-title">{{ article.title }}</h1>
-        <p>Ollama 将模型下载、运行和本地 API 放在同一套工具中。可以在官方桌面 App 里聊天，在终端管理模型，也可以让 Open WebUI 或自己的程序调用同一个本地服务。</p>
-      </header>
-      <section class="lesson-section" id="ollama-desktop" data-toc="桌面 App 怎么用">
+{% set summary %}<span id="ollama-title" aria-hidden="true"></span><p>Ollama 将模型下载、运行和本地 API 放在同一套工具中。可以在官方桌面 App 里聊天，在终端管理模型，也可以让 Open WebUI 或自己的程序调用同一个本地服务。</p>{% endset %}
+      <section class="lesson-section" id="ollama-desktop" data-toc>
         <h2>桌面 App 怎么用</h2>
         <p>打开 Ollama 桌面 App 后，先选定模型，等待所选本地模型下载完成，再从底部输入框发消息。也可以拖入文本或 PDF 做摘要。图片问答需要选用支持图像输入的模型。处理较长文件时，上下文长度设置会影响一次能提供多少内容，也会改变运行时内存用量。</p>
         <figure class="chat-screenshot">
@@ -13,7 +9,7 @@
         <p>以本地运行的模型为例，下载完成后，纯文本推理可以离线进行。选择云端模型时，推理会在远程服务执行。判断数据会发往哪里，要看具体选中的模型和启用的功能。</p>
         <p class="lesson-source"><a href="https://ollama.com/blog/new-app">桌面 App 功能</a> · <a href="https://docs.ollama.com/">本地和云端模型</a></p>
       </section>
-      <section class="lesson-section" id="ollama-workflow" data-toc="同一个模型如何供终端和 API 使用">
+      <section class="lesson-section" id="ollama-workflow" data-toc>
         <h2>同一个模型如何供终端和 API 使用</h2>
         <p>模型用名称和标签标识。下例固定使用 <code>llama3.2:1b</code>。<code>pull</code> 提前下载，<code>run</code> 打开交互式对话。结束对话后，<code>list</code> 查看已经下载到本机的模型，<code>ps</code> 查看还加载在内存中的模型。首次运行时也可以直接用 <code>run</code> 触发下载。</p>
         <pre tabindex="0"><code>ollama pull llama3.2:1b
@@ -32,7 +28,7 @@ ollama ps</code></pre>
   }'</code></pre>
         <p class="lesson-source"><a href="https://docs.ollama.com/cli">CLI 参考</a> · <a href="https://docs.ollama.com/api/chat">聊天 API</a> · <a href="https://ollama.com/library/llama3.2:1b">示例模型</a></p>
       </section>
-      <section class="lesson-section" id="ollama-modelfile" data-toc="用 Modelfile 固定助手配置">
+      <section class="lesson-section" id="ollama-modelfile" data-toc>
         <h2>用 Modelfile 固定助手配置</h2>
         <p>可以基于已下载的模型保存一套常用设置。例如，把下列内容写入 <code>Modelfile</code>，再在同一目录运行 <code>ollama create course-helper -f Modelfile</code>。选择 <code>course-helper</code> 时，Ollama 使用定义好的基座、系统提示和温度。</p>
         <pre tabindex="0"><code>FROM llama3.2:1b

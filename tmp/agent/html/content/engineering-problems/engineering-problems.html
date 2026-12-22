@@ -1,23 +1,19 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程化</span></p>
-        <h1 id="engineering-problems-title">{{ article.title }}</h1>
-        <p>模型权重的位宽影响加载开销，输入长度和并发则影响运行时缓存。训练时，多条采样轨迹会提高并发。推理服务也要同时处理不同长度的请求。这里用 KV Cache 估算上下文和并发带来的显存开销，再用实际负载评估系统表现。</p>
-      </header>
-      <section class="lesson-section" id="memory" data-toc="上下文、并发与显存">
+{% set summary %}<span id="engineering-problems-title" aria-hidden="true"></span><p>模型权重的位宽影响加载开销，输入长度和并发则影响运行时缓存。训练时，多条采样轨迹会提高并发。推理服务也要同时处理不同长度的请求。这里用 KV Cache 估算上下文和并发带来的显存开销，再用实际负载评估系统表现。</p>{% endset %}
+      <section class="lesson-section" id="memory" data-toc>
         <h2>为什么上下文和并发会消耗显存</h2>
         <p>每一层为历史 Token 保存 Key 和 Value。按 <i>B</i> 个等长序列、每个长度为 <i>T</i> 估算，且忽略分配开销和共享。</p>
         <div class="formula"><div class="math-scroll"><math display="block"><mrow><msub><mi>M</mi><mtext>KV</mtext></msub><mo>≈</mo><mn>2</mn><mi>B</mi><mi>T</mi><mi>L</mi><msub><mi>H</mi><mtext>kv</mtext></msub><msub><mi>d</mi><mtext>head</mtext></msub><mi>b</mi></mrow></math></div><p><i>L</i> 是层数，<math><msub><mi>H</mi><mtext>kv</mtext></msub></math> 是 KV 头数，<math><msub><mi>d</mi><mtext>head</mtext></msub></math> 是每头维度，<i>b</i> 是每元素的字节数。</p></div>
       </section>
-      <section class="lesson-section" id="performance" data-toc="吞吐、延迟和显存">
+      <section class="lesson-section" id="performance" data-toc>
         <h2>一起观察吞吐、延迟和显存</h2>
         <p>在同一模型下，可以先保持请求长度相同，改变并发数，再保持并发不变，改变上下文长度。分别记录单位时间完成的请求数、单次请求耗时和峰值显存，判断当前负载下哪个指标先达到约束。</p>
       </section>
-      <section class="lesson-section review problem-card-review" id="review" data-toc="练习">
+      <section class="lesson-section review problem-card-review" id="review" data-toc>
         <h2>练习</h2>
         <p>其他量固定时，并发数加倍会怎样影响 KV Cache？</p>
         <details><summary>查看答案</summary><p>按本章的近似式，所需容量也加倍。</p></details>
       </section>
       <nav class="pagination" aria-label="章节翻页">
-        <a href="#hermes-agent"><small>上一节</small>Hermes Agent</a>
+        <a href="engineering-tools.html#hermes-agent"><small>上一节</small>Hermes Agent</a>
         <a href="#training-parallelism"><small>下一节</small>并行化综述</a>
       </nav>

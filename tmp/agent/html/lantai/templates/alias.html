@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{ site.language }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ brand }}</title>
+  <link rel="canonical" href="{{ entry }}">
+  <script>
+    const destination = new URL({{ entry | tojson }}, location.href);
+    if (location.hash && location.hash !== "#content") destination.hash = location.hash;
+    destination.search = location.search;
+    location.replace(destination);
+  </script>
+</head>
+<body><a href="{{ entry }}">进入课程</a></body>
+</html>

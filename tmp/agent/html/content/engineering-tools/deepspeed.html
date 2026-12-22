@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>制造工具 / 训练工程</span></p>
-        <h1 id="deepspeed-title">{{ article.title }}</h1>
-        <p>把重复的训练状态分摊给数据并行组中的 GPU。DeepSpeed 可接入 PyTorch 训练循环，ZeRO 按阶段分片优化器状态、梯度和参数。</p>
-      </header>
-      <section class="lesson-section" id="deepspeed-zero" data-toc="四张卡上，ZeRO 让哪些数据只存一份">
+{% set summary %}<span id="deepspeed-title" aria-hidden="true"></span><p>把重复的训练状态分摊给数据并行组中的 GPU。DeepSpeed 可接入 PyTorch 训练循环，ZeRO 按阶段分片优化器状态、梯度和参数。</p>{% endset %}
+      <section class="lesson-section" id="deepspeed-zero" data-toc>
         <h2>四张卡上，ZeRO 让哪些数据只存一份</h2>
         <p>普通数据并行会让每张卡保存完整的模型训练状态。设数据并行组有 4 张 GPU，ZeRO 把选定的状态切成四份，各卡长期持有自己的分片。</p>
         <figure class="systems-figure">
@@ -22,7 +18,7 @@
         <p>例如 ZeRO-2 每卡长期持有 84 ÷ 4 = 21 GB 优化器相关状态、14 ÷ 4 = 3.5 GB 梯度和 14 GB 参数。再升到 ZeRO-3 可以继续分片参数。前向和反向需要某组参数时，各卡先通过 All-Gather 拼出计算所需的参数，再按调度释放或保留临时副本。</p>
         <p class="lesson-source"><a href="https://deepspeed.readthedocs.io/en/latest/zero3.html">DeepSpeed ZeRO 文档</a> · <a href="https://arxiv.org/abs/1910.02054">ZeRO 论文</a></p>
       </section>
-      <section class="lesson-section" id="deepspeed-megatron" data-toc="先定位显存瓶颈，再决定怎么分">
+      <section class="lesson-section" id="deepspeed-megatron" data-toc>
         <h2>先定位显存瓶颈，再决定怎么分</h2>
         <dl class="systems-grid systems-terms">
           <div><dt>参数放得下，训练状态放不下</dt><dd>测 ZeRO-2 的峰值显存和单步时间。如果优化器状态已经是主要开销，也可先对比 ZeRO-1。</dd></div>
@@ -32,7 +28,7 @@
         <p>模型并行和状态分片可以配合。以 Megatron 图里的副本 A、B 为例，TP 和 PP 决定各卡负责的层和矩阵分片，ZeRO 再沿对应副本的数据并行组切训练状态。实际组合取决于训练栈的集成支持。Megatron-Turing NLG 530B 是两套软件协作的实例，论文记录了 Megatron 张量切分与 DeepSpeed 的流水线、数据并行的组合。</p>
         <p class="lesson-source"><a href="https://www.deepspeed.ai/training/">DeepSpeed 训练概览</a> · <a href="https://arxiv.org/abs/2201.11990">MT-NLG 530B 论文</a></p>
       </section>
-      <section class="lesson-section" id="deepspeed-run" data-toc="在现有训练器里试一次 ZeRO">
+      <section class="lesson-section" id="deepspeed-run" data-toc>
         <h2>在现有训练器里试一次 ZeRO</h2>
         <p>在支持 DeepSpeed 的训练器中填写配置路径。例如，Hugging Face Trainer 可以在训练参数中指定 <code>deepspeed</code> 配置文件。下例展示其中选择 ZeRO 阶段的字段，批量、精度和优化器仍按训练配方配置。</p>
         <pre tabindex="0"><code>{

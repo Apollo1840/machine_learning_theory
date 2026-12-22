@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>下游工具 / 聊天层</span></p>
-        <h1 id="llama-cpp-title">{{ article.title }}</h1>
-        <p>llama.cpp 是用 C/C++ 实现的推理引擎。给它一个兼容的 GGUF 模型文件，它可以在本机生成回答，也可以同时提供浏览器聊天和供其他应用调用的 HTTP API。</p>
-      </header>
-      <section class="lesson-section" id="chat-tools" data-toc="从模型文件到聊天接口">
+{% set summary %}<span id="llama-cpp-title" aria-hidden="true"></span><p>llama.cpp 是用 C/C++ 实现的推理引擎。给它一个兼容的 GGUF 模型文件，它可以在本机生成回答，也可以同时提供浏览器聊天和供其他应用调用的 HTTP API。</p>{% endset %}
+      <section class="lesson-section" id="chat-tools" data-toc>
         <h2>从模型文件到聊天接口</h2>
         <p id="downstream-tools">聊天层可以拆成三个职责：存放模型权重、执行推理、呈现对话。一套应用可以同时承担后两项，几个软件也可以通过 API 分工。</p>
         <ul class="chat-points">
@@ -13,13 +9,13 @@
         </ul>
         <p class="lesson-source"><a href="https://ai.meta.com/resources/models-and-libraries/llama-downloads/">Meta 模型资料</a> · <a href="https://github.com/ggml-org/llama.cpp">llama.cpp 官方仓库</a> · <a href="https://llama.app/">Llama 桌面应用</a></p>
       </section>
-      <section class="lesson-section" id="llama-cpp-gguf" data-toc="GGUF、量化与上下文">
+      <section class="lesson-section" id="llama-cpp-gguf" data-toc>
         <h2>GGUF、量化与上下文</h2>
         <p>GGUF 是推理用的文件格式，通常一起存放模型张量和架构、分词等元数据。文件名中的 <code>Q4_K_M</code> 是量化方案标记。对同一个模型，低比特版本通常占用更少的磁盘和权重内存，回答质量和运行速度还取决于量化方案与硬件。</p>
         <p>运行时还要为 KV Cache 和计算缓冲区留出空间。即使模型文件能装进内存，较长的上下文或较高的并发也会推高开销。新手可以先用小模型和短上下文跑通对话，再按实际任务逐项增加长度和并发。</p>
-        <p class="lesson-source"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md">量化文档</a> · <a href="#quantization-basics">高效储存</a> · <a href="#memory">本课程的 KV Cache 估算</a></p>
+        <p class="lesson-source"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md">量化文档</a> · <a href="engineering-problems.html#quantization-basics">高效储存</a> · <a href="engineering-problems.html#memory">本课程的 KV Cache 估算</a></p>
       </section>
-      <section class="lesson-section" id="llama-cpp-local" data-toc="在终端和浏览器里试跑">
+      <section class="lesson-section" id="llama-cpp-local" data-toc>
         <h2>在终端和浏览器里试跑</h2>
         <p>安装提供 <code>llama</code> 命令的版本后，把下例中的 <code>./model.gguf</code> 换成实际文件路径。先在终端试聊，退出后再启动服务。示例显式指定了本机端口 <code>8080</code>。</p>
         <pre tabindex="0"><code>llama cli -m ./model.gguf
@@ -33,7 +29,7 @@ llama serve -m ./model.gguf -c 4096 \
         </figure>
         <p class="lesson-source"><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">服务器参数与 API</a></p>
       </section>
-      <section class="lesson-section" id="llama-cpp-debug" data-toc="微调模型接入时先核对什么">
+      <section class="lesson-section" id="llama-cpp-debug" data-toc>
         <h2>微调模型接入时先核对什么</h2>
         <p>把训练结果导出后，先用 CLI 确认文件能加载。若能生成，但输出不断重复角色标记或像续写原文，优先核对基座版本、分词器和聊天模板。若终端结果正常，接入网页后才出现差异，再对照两边实际发送的消息、系统提示和采样参数。</p>
       </section>

@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>制造工具 / RLHF 辅助</span></p>
-        <h1 id="rlhf-tools-overview-title">{{ article.title }}</h1>
-        <p>从一个经过 SFT 的模型出发，怎样让它生成练习答案、根据反馈学习，再用更新后的模型做下一批题？这一节用同一次 GRPO 实验说明三套后训练工具各自负责什么，以及训练扩到多张 GPU 时会多出哪些工作。</p>
-      </header>
-      <section class="lesson-section" id="rlhf-loop" data-toc="从一道题走完一轮在线训练">
+{% set summary %}<span id="rlhf-tools-overview-title" aria-hidden="true"></span><p>从一个经过 SFT 的模型出发，怎样让它生成练习答案、根据反馈学习，再用更新后的模型做下一批题？这一节用同一次 GRPO 实验说明三套后训练工具各自负责什么，以及训练扩到多张 GPU 时会多出哪些工作。</p>{% endset %}
+      <section class="lesson-section" id="rlhf-loop" data-toc>
         <h2>从一道题走完一轮在线训练</h2>
         <p>给模型一道题「23 × 17 等于多少？」。它采样出四个回答，最终答案分别为 391、381、391、401。验证器给出 1、0、1、0。组内平均奖励为 0.5。GRPO 的组内比较让得 1 分的候选得到正优势，让得 0 分的候选得到负优势。训练器用这些优势和候选 token 的对数概率来构造损失。</p>
         <figure class="flow systems-flow">
@@ -17,7 +13,7 @@
         <p>框架负责把这些步骤接起来。你仍需确定提示从哪里来、奖励怎样定义、用什么算法，以及如何评估训练后的模型。</p>
         <p class="lesson-source"><a href="training-overview.html#grpo">课程中的 GRPO</a> · <a href="https://huggingface.co/docs/trl/en/grpo_trainer">TRL 的 GRPO 训练流程</a></p>
       </section>
-      <section class="lesson-section" id="rlhf-signals" data-toc="奖励从哪里来，模型各自做什么">
+      <section class="lesson-section" id="rlhf-signals" data-toc>
         <h2>奖励从哪里来，模型各自做什么</h2>
         <p>经典 RLHF 先从人类标注的回答偏好中训练奖励模型，再用它给在线生成的回答打分。上面的数学例子用程序核验答案，属于 <strong>RLVR</strong>。PPO 和 GRPO 描述策略怎样更新，两者都可搭配不同奖励来源。已有固定偏好对时，常见的离线 DPO 直接用这些数据优化策略，省去在线采样与单独拟合奖励模型。</p>
         <dl class="systems-grid systems-terms">
@@ -28,7 +24,7 @@
         </dl>
         <p class="lesson-source"><a href="training-overview.html#rlhf">RLHF 理论</a> · <a href="training-overview.html#dpo">DPO</a> · <a href="reasoning.html#reasoning-rlvr">可验证奖励训练</a></p>
       </section>
-      <section class="lesson-section" id="rlhf-engineering" data-toc="公式扩到多卡后，工程量从哪里来">
+      <section class="lesson-section" id="rlhf-engineering" data-toc>
         <h2>公式扩到多卡后，工程量从哪里来</h2>
         <p><strong>显存。</strong> 一个 32B 模型的 BF16 权重约占 64 GB。假设 Actor、Reference、Reward Model 和 Critic 都是 32B，四份权重合计约 256 GB，训练还要为梯度、优化器状态和激活留空间，生成另需 KV 缓存。实际角色数量、模型大小、权重副本和每卡占用取决于算法与部署方式。</p>
         <p><strong>采样。</strong> 生成回答要逐 token 解码。同一道题多采几次，或者回答更长，每轮要生成的 token 就会增加。可以先估算这一部分的时间，再实测训练、评分与同步。</p>
@@ -44,7 +40,7 @@
         </div>
         <p><strong>调度与同步。</strong> 训练端要反向传播，采样端要高效解码，两边可能采用不同的 GPU 布局。分卡运行时，同步流程可能让一边等待另一边。共卡需要切换显存状态。异步重叠可以减少等待，同时需要管理采样策略版本与当前训练策略之间的差距。</p>
       </section>
-      <section class="lesson-section" id="rlhf-stack" data-toc="框架在技术栈里负责哪一层">
+      <section class="lesson-section" id="rlhf-stack" data-toc>
         <h2>框架在技术栈里负责哪一层</h2>
         <ul class="chat-points">
           <li><strong>算法与反馈。</strong> PPO、GRPO 定义策略更新方式。人类偏好和可验证规则提供不同来源的奖励。</li>
@@ -53,7 +49,7 @@
           <li><strong>计算与硬件。</strong> PyTorch 等执行张量计算，CUDA 提供 GPU 计算能力，NCCL 负责 GPU 间集合通信。吞吐还受显存与网络带宽约束。</li>
         </ul>
       </section>
-      <section class="lesson-section" id="rlhf-compare" data-toc="同一个 GRPO 实验，三个入口">
+      <section class="lesson-section" id="rlhf-compare" data-toc>
         <h2>同一个 GRPO 实验，三个入口</h2>
         <p>固定同一个 Qwen 检查点、GSM8K 数据和数学判分函数，每题生成 8 条候选。比较框架时，记录模型和数据版本、采样参数、KL 设置、损失聚合与有效批大小。同名算法的默认配置和实现细节也会影响结果。</p>
         <figure class="systems-figure">

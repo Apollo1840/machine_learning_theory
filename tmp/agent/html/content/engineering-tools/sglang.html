@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>服务工具</span></p>
-        <h1 id="sglang-title">{{ article.title }}</h1>
-        <p>让多轮对话和工具调用复用已算过的提示词。SGLang 为语言模型和多模态模型提供推理服务，RadixAttention 复用共享前缀，结构化解码约束模型输出。</p>
-      </header>
-      <section class="lesson-section" id="sglang-prefix" data-toc="沿前缀树查找可复用的 KV Cache">
+{% set summary %}<span id="sglang-title" aria-hidden="true"></span><p>让多轮对话和工具调用复用已算过的提示词。SGLang 为语言模型和多模态模型提供推理服务，RadixAttention 复用共享前缀，结构化解码约束模型输出。</p>{% endset %}
+      <section class="lesson-section" id="sglang-prefix" data-toc>
         <h2>沿前缀树查找可复用的 KV Cache</h2>
         <p>想象客服助手的许多请求都带有相同的系统提示与工具定义，其中一部分还共享同一段订单对话。RadixAttention 用基数树索引已缓存的 Token 序列，把公共前缀合并成同一条路径。树的边可以表示一段连续的 Token，分支表示输入从此处分开。</p>
         <figure class="systems-figure" data-prefix-demo>
@@ -27,7 +23,7 @@
         <p>共享前缀命中后，只需对后续输入执行新的预填充。位置也很重要：如果在系统提示开头插入不同的时间戳，后面即便出现一样的工具定义，仍不能直跳到该位置复用 KV。收益取决于真实请求有多少完全相同的前缀，以及这些前缀是否还留在缓存里。</p>
         <p class="lesson-source"><a href="https://arxiv.org/abs/2312.07104">SGLang 论文</a> · <a href="https://docs.sglang.io/">SGLang 官方文档</a></p>
       </section>
-      <section class="lesson-section" id="sglang-structured" data-toc="用 JSON Schema 约束输出形状">
+      <section class="lesson-section" id="sglang-structured" data-toc>
         <h2>用 JSON Schema 约束输出形状</h2>
         <p>如果下游程序需要把客服请求分流，可让模型输出一个包含 <code>route</code> 的 JSON 对象，并把这个字段限制为 <code>order</code> 或 <code>return</code>。约束解码在生成时限制可选 Token，让结果满足配置支持的结构约束。分类是否正确仍需拿标注样本验证。</p>
         <figure class="flow">
@@ -40,7 +36,7 @@
         </figure>
         <p class="lesson-source"><a href="https://docs.sglang.io/docs/advanced_features/structured_outputs">SGLang 结构化输出文档</a></p>
       </section>
-      <section class="lesson-section" id="sglang-serving" data-toc="用同一个模型比较两种引擎">
+      <section class="lesson-section" id="sglang-serving" data-toc>
         <h2>用同一个模型比较两种引擎</h2>
         <p>在已安装 SGLang 的兼容 GPU 环境里，用另一个端口启动与 vLLM 示例相同的模型。上一节的请求可把端口改为 <code>30000</code> 后重用。</p>
         <pre><code>python -m sglang.launch_server \

@@ -2,8 +2,10 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 from collections import Counter, defaultdict
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,6 +14,8 @@ from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 PACKAGE = Path(__file__).resolve().parent
+BODY_HEADINGS = ("h2", "h3", "h4", "h5", "h6")
+OPEN_TAG = re.compile(r"""<(?:[^"'<>]|"[^"]*"|'[^']*')*>""")
 
 
 def prepare(node, site, depth=1, page=None, parents=()):
@@ -25,7 +29,8 @@ def prepare(node, site, depth=1, page=None, parents=()):
         raise ValueError(f"Invalid or empty section at {path}")
     if "article" in node and children:
         overview = {key: node.pop(key) for key in ("article", "title", "style") if key in node}
-        children.insert(0, dict(overview, label=site["overview"]))
+        children.insert(0, dict(overview, label=site["overview"],
+                                unnumbered=not node.get("number_overview", True)))
     if children:
         for child in children:
             prepare(child, site, depth + 1, page, (*parents, label))
@@ -35,7 +40,7 @@ def prepare(node, site, depth=1, page=None, parents=()):
             if any(child["page"] != page for child in children):
                 raise ValueError(f"Topics must share a document at {path}")
             node["href"] = f'{page}.html#{node["id"]}'
-        elif depth <= 2 and page == node.get("page", page) and "source" not in node:
+        elif depth <= 2 and page == node.get("page", page):
             node["href"] = f"{page}.html"
     else:
         if page not in site["pages"] or not node.get("title"):
@@ -56,42 +61,135 @@ def leaves(node, depth=1):
             yield from leaves(child, depth + 1)
 
 
-def render_article(env, article, area):
-    source = f'{area.get("source", article["page"])}/{article["article"]}.html'
+def outline_headings(fragment):
+    return [heading for heading in fragment.find_all(BODY_HEADINGS)
+            if not heading.find_parent(class_="problem-card")
+            and not heading.find_parent(attrs={"data-no-heading-number": True})]
+
+
+def number_article_headings(fragment, source):
+    """Start each article's body outline at 1 and number its subsections."""
+    equivalents = {}
+    for java in fragment.select('[data-code-language="java"]'):
+        java_headings = outline_headings(java)
+        if not java_headings:
+            continue
+        python = java.find_previous_sibling(attrs={"data-code-language": "python"})
+        python_headings = outline_headings(python) if python else []
+        if [tag.name for tag in python_headings] != [tag.name for tag in java_headings]:
+            raise ValueError(f"{source}: language variants must have matching heading levels")
+        equivalents.update((id(java_tag), id(python_tag))
+                           for python_tag, java_tag in zip(python_headings, java_headings))
+
+    numbers = {}
+    counts = Counter()
+    outline = [(1, "", None)]
+    for heading in outline_headings(fragment):
+        key = id(heading)
+        if key in equivalents:
+            numbers[key] = numbers[equivalents[key]]
+            continue
+        level = int(heading.name[1])
+        ancestors = {id(parent) for parent in heading.parents}
+        while len(outline) > 1:
+            parent_level, _, scope = outline[-1]
+            if parent_level < level and (scope is None or scope in ancestors):
+                break
+            outline.pop()
+
+        _, parent_number, _ = outline[-1]
+        counts[parent_number] += 1
+        position = counts[parent_number]
+        number = f"{parent_number}.{position}" if parent_number else str(position)
+        scope = heading.find_parent(lambda tag: tag.name == "section" or tag.has_attr("data-code-language"))
+        outline.append((level, number, id(scope) if scope is not None else None))
+        numbers[key] = number
+    return numbers
+
+
+def heading_label(number):
+    return f'<span class="heading-number">{number}</span> ' if number else ""
+
+
+def insert_body_labels(body, fragment, numbers):
+    # Insert into the template output so code samples and original markup stay intact.
+    line_starts = [0]
+    line_starts.extend(match.end() for match in re.finditer("\n", body))
+    parts = []
+    previous = 0
+    for heading in outline_headings(fragment):
+        start = line_starts[heading.sourceline - 1] + heading.sourcepos
+        end = OPEN_TAG.match(body, start).end()
+        parts.extend((body[previous:end], heading_label(numbers[id(heading)])))
+        previous = end
+    parts.append(body[previous:])
+    return "".join(parts)
+
+
+def render_article(env, article, source_dir=None):
+    page = article["page"]
+    site = env.globals["site"]
+    source = site["pages"][page].get("article_template", f'{source_dir or page}/{article["article"]}.html')
     module = env.get_template(source).make_module({"article": article})
     body = str(module)
     fragment = BeautifulSoup(body, "html.parser")
+    number_subsections = (
+        site.get("number_headings")
+        and site["numbering"] != "none"
+        and (site["numbering"] != "hierarchical" or page != site.get("homepage"))
+    )
+    numbers = number_article_headings(fragment, source) if number_subsections else {}
     toc = []
+    local_entries = []
     for block in fragment.select("[data-toc]"):
-        heading = block.find(["h2", "h3", "h4"])
-        if not block.get("id") or not (block["data-toc"] or heading):
+        heading = block.find(BODY_HEADINGS)
+        if not block.get("id") or not heading:
             raise ValueError(f"Missing ID or heading for directory entry in {source}")
-        toc.append((block["id"], block["data-toc"] or heading.get_text(" ", strip=True)))
+        entry = (block["id"], heading.get_text(" ", strip=True), numbers.get(id(heading), ""))
+        local_entries.append(entry)
+        if heading.find_parent(class_="problem-card") is None:
+            toc.append(entry)
+    if numbers:
+        body = insert_body_labels(body, fragment, numbers)
     marker = 0
     for nav in fragment.select("nav[data-local-links]"):
-        links = "".join(f'<a href="#{escape(key)}">{escape(title)}</a>'
-                        for key, title in toc if nav.parent.find(id=key))
+        links = "".join(f'<a href="#{escape(key)}">{heading_label(index)}{escape(title)}</a>'
+                        for key, title, index in local_entries if nav.parent.find(id=key))
         marker = body.index(">", body.index("data-local-links", marker)) + 1
         body = body[:marker] + links + body[marker:]
-    return dict(article, body=body, summary=getattr(module, "summary", ""), toc=toc)
+    challenges = {}
+    for card in fragment.select(".problem-card[data-problem-key]"):
+        key = card["data-problem-key"]
+        problem = env.globals["problems"][key]
+        related = card.has_attr("data-problem-related")
+        identity = key if related else problem.get("number", key)
+        challenges.setdefault(identity, dict(problem, anchor=card["id"], related=related))
+    challenge_heading = (f'{article["article"]}-leetcode-challenges', "LeetCode 题单")
+    if challenges:
+        toc.append((*challenge_heading, ""))
+    return dict(article, body=body, summary=getattr(module, "summary", ""), toc=toc,
+                challenges=list(challenges.values()), challenge_heading=challenge_heading)
 
 
 def number_nodes(nodes, site, prefix="", depth=1):
-    """Count siblings independently, reserving zero for a leading overview."""
+    """Count siblings, with special numbering for a leading overview."""
     mode = site["numbering"]
     position = 0
     for index, node in enumerate(nodes):
         home = depth == 1 and node["page"] == site.get("homepage")
         if mode == "hierarchical" and not home:
-            if index or node["label"] not in (site["overview"], "总览"):
+            if index or node["label"] != site["overview"]:
                 position += 1
-            number = node.get("number", f"{prefix}.{position}" if prefix else str(position))
+            number = f"{prefix}.{position}" if prefix else str(position)
         elif mode == "local" and depth in (3, 4):
-            number = str(index + 1) if depth == 3 else f"{prefix}.{index + 1}"
+            if node.get("unnumbered"):
+                number = ""
+            else:
+                position += 1
+                number = str(position) if depth == 3 else f"{prefix}.{position}"
         else:
             number = ""
         node["number"] = number
-        node["sidebar_number"] = number if node.get("show_numbers", True) else ""
         number_nodes(node["children"], site, number, depth + 1)
 
 
@@ -120,32 +218,6 @@ def validate(outputs, sidebar_numbers):
             target = (file.parent / url.path) if url.path else file
             if target not in ids or (url.fragment and url.fragment not in ids[target]):
                 raise ValueError(f"{file}: broken link {link['href']}")
-    return ids
-
-
-def legacy_pages(env, outputs, ids, legacy):
-    """Route old combined pages by the IDs of their new destinations."""
-    for filename, spec in legacy.items():
-        path = Path(filename)
-        if path.name != filename or path.suffix != ".html" or path in outputs:
-            raise ValueError(f"Invalid legacy page: {filename}")
-        default = spec["default"] + ".html"
-        if Path(default) not in ids:
-            raise ValueError(f"Unknown destination: {default}")
-        routes = {}
-        for page in spec["pages"]:
-            target = page + ".html"
-            for key in sorted(ids[Path(target)] - {"content"}):
-                if key in routes:
-                    raise ValueError(f"Ambiguous anchor: {filename}#{key}")
-                routes[key] = f"{target}#{key}"
-        for key, destination in spec.get("aliases", {}).items():
-            target, _, fragment = destination.partition("#")
-            if fragment not in ids[Path(target)]:
-                raise ValueError(f"Broken legacy destination: {destination}")
-            routes[key] = destination
-        outputs[path] = env.get_template("redirect.html").render(
-            default=default, routes=routes)
 
 
 def build(root):
@@ -163,12 +235,25 @@ def build(root):
     for name, filename in site.get("data", {}).items():
         env.globals[name] = json.loads((source / filename).read_text())
 
+    @lru_cache(maxsize=None)
+    def content_document(source):
+        return BeautifulSoup(str(env.get_template(source).module), "html.parser")
+
+    def content_element(reference):
+        """Read a named element from a content template for reuse in another article."""
+        source, anchor = reference.split("#", 1)
+        element = content_document(f"{source}.html").find(id=anchor)
+        if element is None:
+            raise ValueError(f"Missing content element: {reference}")
+        return element
+
     def version(file):
         digest = hashlib.sha256((root / file).read_bytes()).hexdigest()[:12]
         return f"{file}?v={digest}"
 
     brand = " · ".join(filter(None, (site["brand"], site.get("subtitle"))))
-    env.globals.update(site=site, brand=brand, version=version)
+    env.globals.update(site=site, brand=brand, version=version, content_element=content_element,
+                       heading_label=heading_label)
     if site.setdefault("numbering", "local") not in ("local", "hierarchical", "none"):
         raise ValueError("Unknown numbering mode")
     homepage = site.get("homepage")
@@ -181,8 +266,6 @@ def build(root):
         prepare(section, site)
         if section.get("single_document"):
             for area in section["children"]:
-                if not area.get("source"):
-                    raise ValueError("Each combined area needs a source directory")
                 first, _ = next(leaves(area, depth=2))
                 area["href"] = first["href"]
             section["href"] = section["children"][0]["href"]
@@ -195,40 +278,45 @@ def build(root):
         combined = section.get("single_document", False)
         areas = section["children"] or [section]
         pages = defaultdict(list)
-        page_areas = defaultdict(dict)
+        page_areas = defaultdict(list)
         for area in areas:
-            area["key"] = area["source"] if combined else area["page"]
             for article, group in leaves(area, depth=2 if area is not section else 1):
                 page = article["page"]
                 if combined and page != section["page"]:
-                    raise ValueError("A combined section must share one page")
-                existing = page_areas[page].get(area["key"])
-                if existing is not None and existing is not area:
-                    raise ValueError(f"{page}.html has duplicate area {area['key']}")
-                page_areas[page][area["key"]] = area
-                rendered = render_article(env, article, area)
-                pages[page].append(dict(rendered, group=group, area_key=area["key"]))
+                    raise ValueError("All areas of a single document must share a page")
+                if not page_areas[page] or page_areas[page][-1] is not area:
+                    if page_areas[page] and not combined:
+                        raise ValueError(f"{page}.html belongs to multiple sections")
+                    page_areas[page].append(area)
+                rendered = render_article(env, article, area.get("source"))
+                pages[page].append(dict(rendered, group=group, area_href=area["href"]))
         for page, articles in pages.items():
             if not page or page == "index" or Path(page).name != page:
                 raise ValueError(f"Invalid page name: {page}")
             file = Path("index.html" if page == homepage else f"{page}.html")
             if file in outputs:
                 raise ValueError(f"{file} belongs to multiple sections")
-            entries = list(page_areas[page].values())
-            sidebars = [area for area in entries if area is not section and area["children"]]
+            sidebars = [area for area in page_areas[page] if area is not section and area["children"]]
             sidebar_numbers[file] = [
-                item["sidebar_number"] for area in sidebars for node in area["children"]
-                for item in (node, *node["children"])
-                if area.get("show_numbers", True) and item["sidebar_number"]
+                item["number"] for area in sidebars for node in area["children"]
+                for item in (node, *node["children"]) if item["number"]
             ]
             outputs[file] = env.get_template("page.html").render(
-                section=section, area=entries[0], sidebars=sidebars, articles=articles,
-                assets=site["pages"][page])
+                section=section, area=page_areas[page][0], sidebars=sidebars, articles=articles,
+                assets=site["pages"][page], combined=combined)
+        if combined:
+            for area in areas:
+                alias = area["source"]
+                if alias == section["page"]:
+                    continue
+                path = Path(f"{alias}.html")
+                if not alias or path.name != str(path) or path in outputs or alias == "index":
+                    raise ValueError(f"Invalid page alias: {alias}")
+                outputs[path] = env.get_template("alias.html").render(entry=area["href"])
     if not homepage:
         outputs[Path("index.html")] = env.get_template("index.html").render(
             entry=site["sections"][0]["href"])
-    ids = validate(outputs, sidebar_numbers)
-    legacy_pages(env, outputs, ids, site.get("legacy", {}))
+    validate(outputs, sidebar_numbers)
     return outputs
 
 

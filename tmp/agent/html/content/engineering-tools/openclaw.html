@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>下游工具 / 智能体</span></p>
-        <h1 id="openclaw-title">{{ article.title }}</h1>
-        <p>OpenClaw 的核心是可自托管的 Gateway。它接收聊天渠道的消息，把请求路由到对应的智能体与会话，管理相关的工具权限，再将结果送回渠道。</p>
-      </header>
-      <section class="lesson-section" id="openclaw-workflow" data-toc="让消息入口对接智能体会话">
+{% set summary %}<span id="openclaw-title" aria-hidden="true"></span><p>OpenClaw 的核心是可自托管的 Gateway。它接收聊天渠道的消息，把请求路由到对应的智能体与会话，管理相关的工具权限，再将结果送回渠道。</p>{% endset %}
+      <section class="lesson-section" id="openclaw-workflow" data-toc>
         <h2>让消息入口对接智能体会话</h2>
         <p>例如，从 WhatsApp 发一条消息后，消息由渠道连接传到 Gateway。Gateway 根据渠道和会话确定由哪个智能体处理，智能体可以调用获准使用的工具，结果再送回发起请求的会话。浏览器中的 Control UI 另外提供聊天、会话和配置入口，便于管理同一个 Gateway。</p>
         <figure class="chat-screenshot chat-screenshot--portrait">
@@ -11,13 +7,13 @@
           <figcaption>OpenClaw 官方文档展示的 WhatsApp 对话入口。 <a href="https://docs.openclaw.ai/#dashboard">截图来源</a></figcaption>
         </figure>
       </section>
-      <section class="lesson-section" id="openclaw-first-run" data-toc="先在 Control UI 对话，再连接渠道">
+      <section class="lesson-section" id="openclaw-first-run" data-toc>
         <h2>先在 Control UI 对话，再连接渠道</h2>
         <p>完成安装后运行 <code>openclaw onboard</code>，按向导选择模型提供方并配置 Gateway。在 Gateway 主机上，用 <code>openclaw status</code> 检查状态，再用 <code>openclaw dashboard</code> 打开浏览器。先发一条短消息确认模型可以回答，然后再按渠道指南连接 WhatsApp、Telegram 或其他服务。</p>
         <p>逐层排查可以节省时间。网页和消息渠道都无法回复时，先看 Gateway 和模型配置。网页能回复而手机收不到时，再检查渠道是否连通、发件人是否已配对，以及消息是否进入预期会话。</p>
         <p class="lesson-source"><a href="https://docs.openclaw.ai/start/getting-started">官方入门</a> · <a href="https://docs.openclaw.ai/dashboard">Dashboard</a> · <a href="https://docs.openclaw.ai/channels/whatsapp">WhatsApp 配置</a></p>
       </section>
-      <section class="lesson-section" id="openclaw-channel-example" data-toc="典型工作流：手机查项目进度">
+      <section class="lesson-section" id="openclaw-channel-example" data-toc>
         <h2>典型工作流：手机查项目进度</h2>
         <ol class="chat-points">
           <li>在一台可持续运行的机器上启动 Gateway，把测试渠道限制为自己的账号，并给智能体一份只读的项目进度文件。</li>

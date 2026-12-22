@@ -1,18 +1,30 @@
 (() => {
+  for (const nav of document.querySelectorAll(".nav-scroll")) {
+    const current = nav.querySelector("[aria-current]");
+    if (!current || nav.scrollWidth <= nav.clientWidth) continue;
+    const viewport = nav.getBoundingClientRect();
+    const link = current.getBoundingClientRect();
+    nav.scrollBy({ left: (link.left + link.right - viewport.left - viewport.right) / 2 });
+  }
+
   const lessons = [...document.querySelectorAll("main[data-lesson], main [data-lesson]")];
   const chapters = [...document.querySelectorAll("[data-chapter-link]")];
   const branches = document.querySelectorAll(".sidebar details.tree");
   const topicBars = [...document.querySelectorAll("[data-lesson-topics]")];
   const contents = document.querySelectorAll("[data-lesson-toc]");
-  const areaLinks = [...document.querySelectorAll(".method-nav [data-area]")];
+  const combined = lessons[0].hasAttribute("data-area");
+  const areas = [...document.querySelectorAll(".section-nav a")];
   const sidebars = [...document.querySelectorAll(".sidebar[data-area]")];
   const workspace = document.querySelector(".workspace");
-  // Same-document links retain the query string and the current demo state.
-  for (const link of document.querySelectorAll("a[href]")) {
-    if (link.hash && link.href.split("#")[0] === location.href.split(/[?#]/)[0]) {
-      link.setAttribute("href", link.hash);
+  if (combined) {
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (link.hash && link.pathname === location.pathname && link.origin === location.origin) {
+        link.setAttribute("href", link.hash);
+      }
     }
   }
+  const defaultChapter = chapters.find((link) => link.pathname === location.pathname);
+  const defaultTarget = !combined && defaultChapter && document.getElementById(defaultChapter.hash.slice(1));
   const { lessonTitle, siteTitle } = lessons[0].closest("main").dataset;
   let pendingTopic;
   let activeLesson = null;
@@ -46,17 +58,24 @@
 
   function showLesson() {
     const target = document.getElementById(location.hash.slice(1));
-    for (let fold = target?.closest("details"); fold; fold = fold.parentElement.closest("details")) {
-      fold.open = true;
-    }
     const previous = pendingTopic;
     pendingTopic = undefined;
-    const lesson = lessonFor(target) ?? lessons[0];
-    const area = areaLinks.find(link => link.dataset.area === lesson.dataset.area);
-    for (const link of areaLinks) setCurrent(link, link === area, "page");
-    const sidebar = sidebars.find(item => item.dataset.area === lesson.dataset.area);
-    for (const item of sidebars) item.hidden = item !== sidebar;
-    workspace.classList.toggle("workspace-without-sidebar", !sidebar);
+    const lesson = lessonFor(target) ?? lessonFor(defaultTarget) ?? lessons[0];
+    let areaTitle = lessonTitle;
+    if (combined) {
+      const hash = new URL(lesson.dataset.area, location.href).hash;
+      const current = areas.find(link => link.hash === hash);
+      for (const link of areas) setCurrent(link, link === current, "page");
+      areaTitle = current.getAttribute("aria-label") || current.textContent;
+      for (const sidebar of sidebars) sidebar.hidden = sidebar.dataset.area !== lesson.dataset.area;
+      workspace.classList.toggle("workspace-without-sidebar", !sidebars.some(item => !item.hidden));
+      const rect = current.getBoundingClientRect();
+      const nav = current.parentElement;
+      const bounds = nav.getBoundingClientRect();
+      if (rect.left < bounds.left || rect.right > bounds.right) {
+        nav.scrollBy({ left: (rect.left + rect.right - bounds.left - bounds.right) / 2 });
+      }
+    }
     const chapter = lesson.dataset.lessonGroup ?? lesson.id;
     const currentChapter = chapters.find((link) =>
       link.pathname === location.pathname && link.hash === `#${chapter}`);
@@ -73,7 +92,7 @@
     }
     for (const branch of branches) {
       const active = branch === currentBranch;
-      if (active) branch.open = true;
+      branch.open = active;
       setCurrent(branch.querySelector("summary a"), active, "true");
     }
     for (const bar of topicBars) {
@@ -91,8 +110,7 @@
     }
 
     const title = lesson.querySelector("h1").textContent;
-    const areaTitle = area?.textContent ?? lessonTitle;
-    document.title = [title, areaTitle === title ? null : areaTitle, siteTitle].filter(Boolean).join(" · ");
+    document.title = [title, areaTitle, siteTitle].filter(Boolean).join(" · ");
     if (lesson !== activeLesson) {
       const previousLesson = activeLesson;
       activeLesson = lesson;

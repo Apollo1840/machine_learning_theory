@@ -1,17 +1,16 @@
 {
-  "brand": "兰台-AI智能体",
+  "brand": "兰台 - 灵长",
   "icon": "assets/lantai-app-icon.png",
   "homepage": "overview",
-  "numbering": "hierarchical",
+  "numbering": "local",
   "styles": [
     "assets/css/style.css"
   ],
   "sections": [
     {
-      "label": "课程总览",
       "page": "overview",
       "article": "course-overview",
-      "title": "课程总览"
+      "title": "综述"
     },
     {
       "label": "LLM 训练",
@@ -22,7 +21,6 @@
           "article": "training-overview",
           "title": "流程总览",
           "style": "training-lesson",
-          "title_id": "training-overview-title",
           "source": "training-overview"
         },
         {
@@ -30,7 +28,6 @@
           "article": "pretraining",
           "title": "预训练",
           "style": "training-lesson",
-          "title_id": "pretraining-title",
           "source": "pretraining"
         },
         {
@@ -38,7 +35,7 @@
           "article": "supervised-training",
           "title": "监督训练",
           "style": "training-lesson",
-          "title_id": "supervised-training-title",
+          "compact_label": "SFT",
           "source": "supervised-training"
         },
         {
@@ -49,7 +46,7 @@
               "article": "rft-overview",
               "title": "RFT 综述",
               "style": "training-lesson",
-              "title_id": "rft-overview-title"
+              "unnumbered": true
             },
             {
               "label": "策略优化",
@@ -58,64 +55,43 @@
                   "label": "策略梯度基础",
                   "article": "pg-basics",
                   "title": "策略梯度基础",
-                  "style": "pg-topic pg-primer",
-                  "title_id": "pg-basics-title",
-                  "number": "1.3.1.0",
-                  "show_numbers": false
+                  "style": "pg-topic pg-primer"
                 },
                 {
                   "label": "REINFORCE",
                   "article": "reinforce",
                   "title": "REINFORCE",
-                  "style": "pg-topic pg-primer",
-                  "title_id": "reinforce-title",
-                  "number": "1.3.1.1",
-                  "show_numbers": false
+                  "style": "pg-topic pg-primer"
                 },
                 {
                   "label": "Actor–Critic",
                   "article": "actor-critic",
                   "title": "Actor–Critic",
-                  "style": "pg-topic pg-primer",
-                  "title_id": "actor-critic-title",
-                  "number": "1.3.1.2",
-                  "show_numbers": false
+                  "style": "pg-topic pg-primer"
                 },
                 {
                   "label": "TRPO",
                   "article": "trpo",
                   "title": "TRPO",
-                  "style": "pg-topic",
-                  "title_id": "trpo-title",
-                  "number": "1.3.1.3",
-                  "show_numbers": false
+                  "style": "pg-topic"
                 },
                 {
                   "label": "PPO",
                   "article": "ppo",
                   "title": "PPO",
-                  "style": "pg-topic",
-                  "title_id": "pg-ppo-title",
-                  "number": "1.3.1.4",
-                  "show_numbers": false
+                  "style": "pg-topic"
                 },
                 {
                   "label": "RLOO",
                   "article": "rloo",
                   "title": "RLOO",
-                  "style": "pg-topic",
-                  "title_id": "rloo-title",
-                  "number": "1.3.1.5",
-                  "show_numbers": false
+                  "style": "pg-topic"
                 },
                 {
                   "label": "GRPO",
                   "article": "grpo",
                   "title": "GRPO",
-                  "style": "pg-topic pg-primer",
-                  "title_id": "grpo-title",
-                  "number": "1.3.1.6",
-                  "show_numbers": false
+                  "style": "pg-topic pg-primer"
                 }
               ]
             },
@@ -123,8 +99,7 @@
               "label": "奖励模型",
               "article": "reward-model",
               "title": "奖励模型（Reward Model）",
-              "style": "reward-lesson training-lesson",
-              "title_id": "reward-model-title"
+              "style": "reward-lesson training-lesson"
             },
             {
               "label": "基于奖励模型：RLHF",
@@ -133,24 +108,18 @@
                   "label": "综述",
                   "article": "rlhf",
                   "title": "基于奖励模型：RLHF",
-                  "style": "training-lesson",
-                  "title_id": "rlhf-title",
-                  "show_numbers": false
+                  "style": "training-lesson"
                 },
                 {
                   "label": "PG for LLM",
                   "article": "pg-for-llm",
                   "title": "PG for LLM",
-                  "style": "pg-topic pg-primer",
-                  "title_id": "overview-title",
-                  "show_numbers": false
+                  "style": "pg-topic pg-primer"
                 },
                 {
                   "label": "PPO 训练",
                   "article": "policy-update",
-                  "title": "PPO 与 Reward Model",
-                  "title_id": "ppo-title",
-                  "show_numbers": false
+                  "title": "PPO 与 Reward Model"
                 }
               ]
             },
@@ -158,10 +127,10 @@
               "label": "无奖励模型：RLVF 与 DPO",
               "article": "dpo",
               "title": "无奖励模型：RLVF 与 DPO",
-              "style": "training-lesson",
-              "title_id": "dpo-title"
+              "style": "training-lesson"
             }
           ],
+          "compact_label": "RFT",
           "source": "rft"
         }
       ],
@@ -177,80 +146,64 @@
           "children": [
             {
               "label": "综述",
-              "number": "2.1.1",
               "article": "reasoning-training",
               "title": "综述",
               "style": "training-lesson",
-              "title_id": "reasoning-training-title"
+              "unnumbered": true
             },
             {
               "label": "推理 SFT",
-              "number": "2.1.2",
               "article": "reasoning-sft",
               "title": "推理 SFT",
-              "style": "training-lesson",
-              "title_id": "reasoning-sft-title"
+              "style": "training-lesson"
             },
             {
               "label": "RLVR",
-              "number": "2.1.3",
               "article": "reasoning-rlvr",
               "title": "RLVR",
-              "style": "training-lesson",
-              "title_id": "reasoning-rlvr-title"
+              "style": "training-lesson"
             }
           ],
-          "source": "reasoning"
+          "page": "reasoning"
         },
         {
           "label": "行动",
           "children": [
             {
               "label": "综述",
-              "number": "2.2.1",
               "article": "action",
               "title": "Agent RL 综述",
               "style": "training-lesson",
-              "title_id": "action-title"
+              "unnumbered": true
             },
             {
               "label": "观测、历史与 POMDP",
-              "number": "2.2.2",
               "article": "agent-observation",
               "title": "观测、历史与 POMDP",
-              "style": "training-lesson",
-              "title_id": "agent-observation-title"
+              "style": "training-lesson"
             },
             {
               "label": "从 Token 到行动",
-              "number": "2.2.3",
               "article": "agent-runtime",
               "title": "从 Token 到行动",
-              "style": "training-lesson",
-              "title_id": "agent-runtime-title"
+              "style": "training-lesson"
             },
             {
               "label": "信用分配与 Action Mask",
-              "number": "2.2.4",
               "article": "agent-credit",
               "title": "信用分配与 Action Mask",
-              "style": "training-lesson",
-              "title_id": "agent-credit-title"
+              "style": "training-lesson"
             },
             {
               "label": "探索与信息价值",
-              "number": "2.2.5",
               "article": "agent-exploration",
               "title": "探索与信息价值",
-              "style": "training-lesson",
-              "title_id": "agent-exploration-title"
+              "style": "training-lesson"
             }
           ],
-          "source": "action"
+          "page": "action"
         }
-      ],
-      "single_document": true,
-      "page": "reasoning"
+      ]
     },
     {
       "label": "智能体与智能体协作",
@@ -261,16 +214,14 @@
           "article": "agent-overview",
           "title": "综述",
           "style": "training-lesson collaboration-lesson",
-          "title_id": "agent-overview-title",
-          "source": "agent-overview"
+          "page": "agent-overview"
         },
         {
           "label": "单智能体",
           "article": "react",
           "title": "ReAct",
           "style": "training-lesson collaboration-lesson",
-          "title_id": "react-title",
-          "source": "react"
+          "page": "react"
         },
         {
           "label": "多智能体",
@@ -279,29 +230,24 @@
               "label": "Plan-Act",
               "article": "plan-act",
               "title": "Plan-Act",
-              "style": "training-lesson collaboration-lesson",
-              "title_id": "plan-act-title"
+              "style": "training-lesson collaboration-lesson"
             },
             {
               "label": "Generate-Verifier",
               "article": "generate-verifier",
               "title": "Generate-Verifier",
-              "style": "training-lesson collaboration-lesson",
-              "title_id": "generate-verifier-title"
+              "style": "training-lesson collaboration-lesson"
             },
             {
               "label": "Multi-agent",
               "article": "multi-agent",
               "title": "Multi-agent",
-              "style": "training-lesson collaboration-lesson",
-              "title_id": "multi-agent-title"
+              "style": "training-lesson collaboration-lesson"
             }
           ],
-          "source": "multi-agent"
+          "page": "multi-agent"
         }
-      ],
-      "single_document": true,
-      "page": "agent-overview"
+      ]
     },
     {
       "label": "工程化",
@@ -319,24 +265,18 @@
                     {
                       "label": "HF SFTTrainer",
                       "article": "hf-sfttrainer",
-                      "title": "HF SFTTrainer",
-                      "title_id": "hf-sfttrainer-title",
-                      "number": "4.1.1.1"
+                      "title": "HF SFTTrainer"
                     },
                     {
                       "label": "LLaMA Factory",
                       "article": "llama-factory",
-                      "title": "LLaMA Factory",
-                      "title_id": "llama-factory-title",
-                      "number": "4.1.1.1"
+                      "title": "LLaMA Factory"
                     },
                     {
                       "label": "Unsloth",
                       "article": "unsloth",
                       "title": "Unsloth",
-                      "style": "systems-lesson",
-                      "title_id": "unsloth-title",
-                      "number": "4.1.1.1"
+                      "style": "systems-lesson"
                     }
                   ],
                   "id": "hf-sfttrainer-topics"
@@ -348,33 +288,25 @@
                       "label": "综述",
                       "article": "rlhf-tools-overview",
                       "title": "RLHF 辅助 · 综述",
-                      "style": "systems-lesson",
-                      "title_id": "rlhf-tools-overview-title",
-                      "number": "4.1.1.2"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "HF TRL",
                       "article": "hf-trl",
                       "title": "HF TRL",
-                      "style": "systems-lesson",
-                      "title_id": "hf-trl-title",
-                      "number": "4.1.1.2"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "OpenRLHF",
                       "article": "openrlhf",
                       "title": "OpenRLHF",
-                      "style": "systems-lesson",
-                      "title_id": "openrlhf-title",
-                      "number": "4.1.1.2"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "verl",
                       "article": "verl",
                       "title": "verl",
-                      "style": "systems-lesson",
-                      "title_id": "verl-title",
-                      "number": "4.1.1.2"
+                      "style": "systems-lesson"
                     }
                   ],
                   "id": "rlhf-tools-overview-topics"
@@ -386,17 +318,13 @@
                       "label": "Megatron-LM",
                       "article": "megatron-lm",
                       "title": "Megatron-LM",
-                      "style": "systems-lesson",
-                      "title_id": "megatron-lm-title",
-                      "number": "4.1.1.3"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "DeepSpeed",
                       "article": "deepspeed",
                       "title": "DeepSpeed",
-                      "style": "systems-lesson",
-                      "title_id": "deepspeed-title",
-                      "number": "4.1.1.3"
+                      "style": "systems-lesson"
                     }
                   ],
                   "id": "megatron-lm-topics"
@@ -410,19 +338,13 @@
                   "label": "vLLM",
                   "article": "vllm",
                   "title": "vLLM",
-                  "style": "systems-lesson",
-                  "title_id": "vllm-title",
-                  "number": "4.1.2",
-                  "show_numbers": false
+                  "style": "systems-lesson"
                 },
                 {
                   "label": "SGLang",
                   "article": "sglang",
                   "title": "SGLang",
-                  "style": "systems-lesson",
-                  "title_id": "sglang-title",
-                  "number": "4.1.2",
-                  "show_numbers": false
+                  "style": "systems-lesson"
                 }
               ]
             },
@@ -436,30 +358,22 @@
                       "label": "综述",
                       "article": "chat-layer-overview",
                       "title": "综述",
-                      "style": "systems-lesson",
-                      "title_id": "chat-layer-overview-title",
-                      "number": "4.1.3.1"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "llama.cpp",
                       "article": "llama-cpp",
-                      "title": "llama.cpp",
-                      "title_id": "llama-cpp-title",
-                      "number": "4.1.3.1"
+                      "title": "llama.cpp"
                     },
                     {
                       "label": "Ollama",
                       "article": "ollama",
-                      "title": "Ollama",
-                      "title_id": "ollama-title",
-                      "number": "4.1.3.1"
+                      "title": "Ollama"
                     },
                     {
                       "label": "Open WebUI",
                       "article": "open-webui",
-                      "title": "Open WebUI",
-                      "title_id": "open-webui-title",
-                      "number": "4.1.3.1"
+                      "title": "Open WebUI"
                     }
                   ],
                   "id": "chat-layer-overview-topics"
@@ -471,30 +385,22 @@
                       "label": "综述",
                       "article": "agent-tools-overview",
                       "title": "LLM 如何变成编程助手",
-                      "style": "systems-lesson",
-                      "title_id": "agent-tools-overview-title",
-                      "number": "4.1.3.2"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "OpenCode",
                       "article": "opencode",
-                      "title": "OpenCode",
-                      "title_id": "opencode-title",
-                      "number": "4.1.3.2"
+                      "title": "OpenCode"
                     },
                     {
                       "label": "OpenClaw",
                       "article": "openclaw",
-                      "title": "OpenClaw",
-                      "title_id": "openclaw-title",
-                      "number": "4.1.3.2"
+                      "title": "OpenClaw"
                     },
                     {
                       "label": "Hermes Agent",
                       "article": "hermes-agent",
-                      "title": "Hermes Agent",
-                      "title_id": "hermes-agent-title",
-                      "number": "4.1.3.2"
+                      "title": "Hermes Agent"
                     }
                   ],
                   "id": "agent-tools-overview-topics"
@@ -502,7 +408,7 @@
               ]
             }
           ],
-          "source": "engineering-tools"
+          "page": "engineering-tools"
         },
         {
           "label": "工程问题",
@@ -511,8 +417,7 @@
               "label": "综述",
               "article": "engineering-problems",
               "title": "工程问题",
-              "title_id": "engineering-problems-title",
-              "number": "4.2"
+              "unnumbered": true
             },
             {
               "label": "高效训练",
@@ -524,44 +429,37 @@
                       "label": "综述",
                       "article": "training-parallelism",
                       "title": "并行化综述",
-                      "style": "systems-lesson",
-                      "title_id": "training-parallelism-title",
-                      "number": "4.2.1.1"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "数据并行（DP）",
                       "article": "parallelism-dp",
                       "title": "数据并行（DP）",
-                      "style": "systems-lesson",
-                      "title_id": "parallelism-dp-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "张量并行（TP）",
                       "article": "parallelism-tp",
                       "title": "张量并行（TP）",
-                      "style": "systems-lesson",
-                      "title_id": "parallelism-tp-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "流水线并行（PP）",
                       "article": "parallelism-pp",
                       "title": "流水线并行（PP）",
-                      "style": "systems-lesson",
-                      "title_id": "parallelism-pp-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "上下文并行（CP）",
                       "article": "parallelism-cp",
                       "title": "上下文并行（CP）",
-                      "style": "systems-lesson",
-                      "title_id": "parallelism-cp-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "专家并行（EP）",
                       "article": "parallelism-ep",
                       "title": "专家并行（EP）",
-                      "style": "systems-lesson",
-                      "title_id": "parallelism-ep-title"
+                      "style": "systems-lesson"
                     }
                   ],
                   "id": "training-parallelism-topics"
@@ -578,44 +476,37 @@
                       "label": "综述",
                       "article": "efficient-finetuning",
                       "title": "Delta Finetuning",
-                      "style": "systems-lesson",
-                      "title_id": "efficient-finetuning-title",
-                      "number": "4.2.2.1"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "LoRA",
                       "article": "lora",
                       "title": "LoRA：用两个小矩阵学增量",
-                      "style": "systems-lesson",
-                      "title_id": "lora-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "QLoRA",
                       "article": "qlora",
                       "title": "QLoRA：用 4 位装下冻结底座",
-                      "style": "systems-lesson",
-                      "title_id": "qlora-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "RS-LoRA",
                       "article": "rslora",
                       "title": "RS-LoRA：提高秩时，让增量跟得上",
-                      "style": "systems-lesson",
-                      "title_id": "rslora-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "LoftQ",
                       "article": "loftq",
                       "title": "LoftQ：先补偿量化误差，再学任务",
-                      "style": "systems-lesson",
-                      "title_id": "loftq-title"
+                      "style": "systems-lesson"
                     },
                     {
                       "label": "DoRA",
                       "article": "dora",
                       "title": "DoRA：把权重的长度和方向分开学",
-                      "style": "systems-lesson",
-                      "title_id": "dora-title"
+                      "style": "systems-lesson"
                     }
                   ],
                   "id": "efficient-finetuning-topics"
@@ -626,8 +517,7 @@
               "label": "高效储存",
               "article": "quantization-basics",
               "title": "高效储存",
-              "style": "systems-lesson",
-              "title_id": "quantization-title"
+              "style": "systems-lesson"
             },
             {
               "label": "提示词工程",
@@ -636,42 +526,31 @@
                   "label": "MIPRO v2",
                   "article": "mipro-v2",
                   "title": "MIPRO v2",
-                  "style": "systems-lesson",
-                  "title_id": "mipro-v2-title"
+                  "style": "systems-lesson"
                 },
                 {
                   "label": "GEPA",
                   "article": "gepa",
                   "title": "GEPA",
-                  "style": "systems-lesson",
-                  "title_id": "gepa-title"
+                  "style": "systems-lesson"
                 }
               ]
             }
           ],
-          "show_numbers": false,
-          "source": "engineering-problems"
+          "page": "engineering-problems"
         }
-      ],
-      "single_document": true,
-      "page": "engineering-tools"
+      ]
     }
   ],
   "pages": {
     "overview": {
-      "styles": [],
       "scripts": [
         "assets/js/script.js"
       ]
     },
     "training-overview": {
-      "styles": [
-        "assets/vendor/katex/katex.min.css",
-        "assets/css/llm-training.css"
-      ],
+      "bundle": "training",
       "scripts": [
-        "assets/js/script.js",
-        "assets/js/training-common.js",
         "assets/js/training-overview.js",
         "assets/js/pretraining.js",
         "assets/js/supervised-training.js",
@@ -681,148 +560,77 @@
       ]
     },
     "reasoning": {
+      "bundle": "training",
+      "scripts": [
+        "assets/js/reasoning-training.js"
+      ]
+    },
+    "action": {
+      "bundle": "training",
       "styles": [
-        "assets/vendor/katex/katex.min.css",
-        "assets/css/llm-training.css",
         "assets/css/agent-action.css"
       ],
       "scripts": [
-        "assets/js/script.js",
-        "assets/js/training-common.js",
-        "assets/js/reasoning-training.js",
         "assets/js/agent-action.js"
       ]
     },
     "agent-overview": {
-      "styles": [
-        "assets/css/llm-training.css",
-        "assets/css/agent-collaboration.css"
-      ],
+      "bundle": "collaboration"
+    },
+    "react": {
+      "bundle": "collaboration",
       "scripts": [
-        "assets/js/script.js",
-        "assets/js/react.js",
+        "assets/js/react.js"
+      ]
+    },
+    "multi-agent": {
+      "bundle": "collaboration",
+      "scripts": [
         "assets/js/agent-collaboration.js"
       ]
     },
     "engineering-tools": {
+      "bundle": "engineering",
       "styles": [
-        "assets/css/chat-tools.css",
-        "assets/vendor/katex/katex.min.css",
-        "assets/css/systems-lessons.css"
+        "assets/css/chat-tools.css"
       ],
       "scripts": [
-        "assets/js/script.js",
-        "assets/js/systems-lessons.js",
+        "assets/js/systems-lessons.js"
+      ]
+    },
+    "engineering-problems": {
+      "bundle": "engineering",
+      "scripts": [
         "assets/js/engineering-problems.js"
       ]
     }
   },
-  "legacy": {
-    "01-alignment.html": {
-      "default": "training-overview",
-      "pages": [
-        "training-overview"
+  "overview": "综述",
+  "number_headings": true,
+  "head_scripts": [
+    "assets/js/course-links.js"
+  ],
+  "asset_bundles": {
+    "training": {
+      "styles": [
+        "assets/vendor/katex/katex.min.css",
+        "assets/css/llm-training.css"
       ],
-      "aliases": {
-        "reasoning-training": "reasoning.html#reasoning-training",
-        "reasoning-methods": "reasoning.html#reasoning-methods",
-        "reasoning-verifier": "reasoning.html#reasoning-verifier",
-        "reasoning-inference": "reasoning.html#reasoning-inference"
-      }
-    },
-    "02-environment.html": {
-      "default": "reasoning",
-      "pages": [
-        "reasoning"
+      "scripts": [
+        "assets/js/training-common.js"
       ]
     },
-    "03-inference.html": {
-      "default": "agent-overview",
-      "pages": [
-        "agent-overview"
+    "collaboration": {
+      "styles": [
+        "assets/css/llm-training.css",
+        "assets/css/agent-collaboration.css"
       ]
     },
-    "04-systems.html": {
-      "default": "engineering-tools",
-      "pages": [
-        "engineering-tools"
+    "engineering": {
+      "styles": [
+        "assets/vendor/katex/katex.min.css",
+        "assets/css/systems-lessons.css"
       ]
-    },
-    "01-policy-gradient.html": {
-      "default": "training-overview",
-      "pages": [],
-      "aliases": {
-        "": "training-overview.html#pg-basics",
-        "content": "training-overview.html#pg-basics",
-        "ppo-title": "training-overview.html#pg-ppo-title"
-      }
-    },
-    "01-pg-for-llm.html": {
-      "default": "training-overview",
-      "pages": [],
-      "aliases": {
-        "": "training-overview.html#pg-for-llm",
-        "content": "training-overview.html#pg-for-llm",
-        "overview": "training-overview.html#pg-for-llm"
-      }
-    },
-    "pretraining.html": {
-      "default": "training-overview",
-      "pages": [],
-      "aliases": {
-        "": "training-overview.html#pretraining",
-        "content": "training-overview.html#pretraining"
-      }
-    },
-    "supervised-training.html": {
-      "default": "training-overview",
-      "pages": [],
-      "aliases": {
-        "": "training-overview.html#supervised-training",
-        "content": "training-overview.html#supervised-training"
-      }
-    },
-    "rft.html": {
-      "default": "training-overview",
-      "pages": [],
-      "aliases": {
-        "": "training-overview.html#rft-overview",
-        "content": "training-overview.html#rft-overview"
-      }
-    },
-    "action.html": {
-      "default": "reasoning",
-      "pages": [],
-      "aliases": {
-        "": "reasoning.html#action",
-        "content": "reasoning.html#action"
-      }
-    },
-    "react.html": {
-      "default": "agent-overview",
-      "pages": [],
-      "aliases": {
-        "": "agent-overview.html#react",
-        "content": "agent-overview.html#react"
-      }
-    },
-    "multi-agent.html": {
-      "default": "agent-overview",
-      "pages": [],
-      "aliases": {
-        "": "agent-overview.html#plan-act",
-        "content": "agent-overview.html#plan-act"
-      }
-    },
-    "engineering-problems.html": {
-      "default": "engineering-tools",
-      "pages": [],
-      "aliases": {
-        "": "engineering-tools.html#engineering-problems",
-        "content": "engineering-tools.html#engineering-problems"
-      }
     }
-  },
-  "custom_header": true,
-  "overview": "综述"
+  }
 }

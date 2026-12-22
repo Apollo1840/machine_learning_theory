@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>单智能体</span></p>
-        <h1 id="react-title">{{ article.title }}</h1>
-        <p>ReAct 将推理和行动交织在同一个循环。工具带回的信息会改变下一轮决策。</p>
-      </header>
-      <section class="lesson-section" id="react-loop" data-toc="行动与观察闭环">
+{% set summary %}<span id="react-title" aria-hidden="true"></span><p>ReAct 将推理和行动交织在同一个循环。工具带回的信息会改变下一轮决策。</p>{% endset %}
+      <section class="lesson-section" id="react-loop" data-toc>
         <h2>Thought → Action → Observation</h2>
         <figure class="flow">
           <figcaption>每个观察都可能改变下次行动</figcaption>
@@ -17,7 +13,7 @@
         <p>第 <i>t</i> 轮可以写成 <code>aₜ ∼ πθ(· | g, hₜ)</code>。<i>g</i> 是目标，<i>h</i><sub>t</sub> 是已有行动与观察，<i>a</i><sub>t</sub> 是下一步行动。执行后，将行动及返回的观察追加到历史。课堂演示用简短的决策摘要表示 Thought。</p>
         <p class="lesson-source">原始论文 <a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a>。</p>
       </section>
-      <section class="lesson-section" id="react-trace" data-toc="逐轮回放">
+      <section class="lesson-section" id="react-trace" data-toc>
         <h2>回放一次链接失效后的重试</h2>
         <p>假定 2023 年和 2025 年的数据已确认。观察 2024 年的取数结果怎样影响下一步。</p>
         <figure class="collab-lab demo" data-react-demo>
@@ -36,7 +32,7 @@
           </ol>
         </figure>
       </section>
-      <section class="lesson-section" id="react-runtime" data-toc="运行时与成本">
+      <section class="lesson-section" id="react-runtime" data-toc>
         <h2>运行时负责停止，历史决定上下文成本</h2>
         <pre><code>history = []
 for step in range(max_steps):
@@ -49,4 +45,4 @@ return incomplete(history)</code></pre>
         <p>工具失败也是有效观察。运行时应记录失败、识别重复请求，并在达到步数或时间预算时返回已获得的证据和未完成项。若每轮重传完整历史，初始输入为 1,000 tokens、每轮追加 200 tokens，则第 1 至 10 轮共输入 <code>10 × 1000 + 200 × (0 + … + 9) = 19,000</code> tokens。按这个假设，累计输入随轮数二次增长，实际开销还取决于摘要和缓存。</p>
         <details class="training-check"><summary>自测 · 工具调用固定为三步，第二步结果会改变第三步吗？</summary><p>固定流程照原顺序执行。让运行时依据新观察重新选择第三步，才形成这里的反馈闭环。</p></details>
       </section>
-      <nav class="pagination" aria-label="章节翻页"><a href="#agent-overview"><small>上一节</small>综述</a><a href="#plan-act"><small>下一节</small>Plan-Act</a></nav>
+      <nav class="pagination" aria-label="章节翻页"><a href="agent-overview.html#agent-overview"><small>上一节</small>综述</a><a href="multi-agent.html#plan-act"><small>下一节</small>Plan-Act</a></nav>

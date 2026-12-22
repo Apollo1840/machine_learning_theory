@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>高效训练 / 并行化</span></p>
-        <h1 id="parallelism-cp-title">{{ article.title }}</h1>
-        <p>把同一条长序列的不同 Token 位置分给多卡。每张卡负责一部分 Query，同时获取这些 Query 能看到的 K/V。</p>
-      </header>
-      <section class="lesson-section" id="parallelism-cp-equivalence" data-toc="数学等效性 · 每个 Query 仍在完整可见范围归一化">
+{% set summary %}<span id="parallelism-cp-title" aria-hidden="true"></span><p>把同一条长序列的不同 Token 位置分给多卡。每张卡负责一部分 Query，同时获取这些 Query 能看到的 K/V。</p>{% endset %}
+      <section class="lesson-section" id="parallelism-cp-equivalence" data-toc>
         <h2>数学等效性 · 每个 Query 仍在完整可见范围归一化</h2>
         <p>对 Query <var>q</var>，将原有掩码允许的位置记为 <var>J</var>。令 <var>s</var><sub>j</sub> 是它与第 <var>j</var> 个 Key 的缩放点积。如果把 <var>J</var> 划成不相交的块 <var>J</var><sub>b</sub>，分子和分母都可按块累加。下面是精确算术下的写法。</p>
         <div class="formula"><div class="math-scroll"><div class="pg-typeset">
@@ -17,7 +13,7 @@
         <p>各卡可交换远端 K/V，或流式读取分块并合并 softmax 的分子和归一化量。数值稳定的实现会统一处理每块的指数缩放。只在本块做 softmax 会改变分母。反向中，来自各 Query 分片的 K/V 梯度也要正确累加到对应位置。</p>
         <p class="lesson-source"><a href="https://docs.nvidia.com/megatron/parallelism-guide#context-parallelism-cp">Megatron Core 上下文并行</a> · <a href="https://arxiv.org/abs/2310.01889">Ring Attention 论文</a></p>
       </section>
-      <section class="lesson-section" id="parallelism-cp-use" data-toc="解决的问题 · 长序列挤占激活显存">
+      <section class="lesson-section" id="parallelism-cp-use" data-toc>
         <h2>解决的问题 · 长序列挤占激活显存</h2>
         <p>例如四张卡处理 128K Token，每卡负责约四分之一的 Query 位置。对于因果语言模型，靠后位置仍可读取更早的可见 Token。CP 分摊激活和注意力工作，代价是跨卡传输；在保持稠密注意力语义时，总计算量仍随序列长度近似二次增长。</p>
       </section>

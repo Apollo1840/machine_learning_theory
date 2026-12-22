@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>多智能体</span></p>
-        <h1 id="generate-verifier-title">{{ article.title }}</h1>
-        <p>Generator 提出候选，Verifier 根据目标、规则与证据判断候选是否可交付。</p>
-      </header>
-      <section class="lesson-section" id="verify-loop" data-toc="候选与验收">
+{% set summary %}<span id="generate-verifier-title" aria-hidden="true"></span><p>Generator 提出候选，Verifier 根据目标、规则与证据判断候选是否可交付。</p>{% endset %}
+      <section class="lesson-section" id="verify-loop" data-toc>
         <h2>候选生成与验收</h2>
         <figure class="flow">
           <figcaption>验收失败可以触发下一次生成</figcaption>
@@ -18,7 +14,7 @@
         <p>确定性规则适合复算和格式检查，环境回查适合核实文档版本和页码，模型评分可以比较表述清晰度。验证成本取决于验收标准。例如代入可验证一个方程根，证明所有根都已找齐还需要额外论证。</p>
         <p class="lesson-source">原始研究 <a href="https://arxiv.org/abs/2110.14168">Training Verifiers to Solve Math Word Problems</a>。</p>
       </section>
-      <section class="lesson-section" id="scaling" data-toc="Best-of-N 与测试时算力">
+      <section class="lesson-section" id="scaling" data-toc>
         <h2>Best-of-N 与测试时算力</h2>
         <p>采样 <i>N</i> 份候选，用验证器过滤，再在合格集合中选取得分最高的一份。假设每份候选独立且正确率均为 <i>p</i>，全错的概率是 <code>(1 − p)ᴺ</code>，所以至少一份正确的概率为：</p>
         <div class="formula">
@@ -38,7 +34,7 @@
         </figure>
         <p>增加候选数会消耗更多采样和验证预算。候选可能共享错误证据，导致结果相关。此时独立采样算式可能高估覆盖率的增长。额外预算还可以用于工具查证或轨迹搜索。比较方案时可同时记录通过率、最终准确率、延迟和 token 开销。</p>
       </section>
-      <section class="lesson-section" id="verify-errors" data-toc="验证器的错误">
+      <section class="lesson-section" id="verify-errors" data-toc>
         <h2>把漏判和误放分开衡量</h2>
         <p>设正确答案通过率为 <i>α</i>，错误答案通过率为 <i>β</i>。从单次采样中随机抽取一份已通过的候选，其真正正确的概率为 <code>pα ÷ [pα + (1 − p)β]</code>，前提是有候选能通过。这个比率衡量验收的可信度，多个候选择优时还取决于排名规则。</p>
         <p>例如 <i>p</i> = 20%、<i>α</i> = 90%、<i>β</i> = 10% 时，预期每 100 个候选有 18 个正确候选和 8 个错误候选被放行。通过的候选中约 69.23% 正确。</p>

@@ -1,10 +1,6 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程问题 / 提示词工程</span></p>
-        <h1 id="mipro-v2-title">{{ article.title }}</h1>
-        <p><strong>用 Bayesian Optimization 在离散候选空间中联合优化 Instructions（指令）和 Demos（少样本示例）的选择。</strong></p>
-        <p>给 DSPy 一个语言模型程序、一批任务样本和一个评分函数，让 MIPRO v2 联合选择每个模型调用模块的<strong>指令</strong>和<strong>少样本示例</strong>。优化产物是一份可复用的程序提示配置，模型权重保持固定。</p>
-      </header>
-      <section class="lesson-section" id="mipro-workflow" data-toc="从任务和评分到提示词">
+{% set summary %}<span id="mipro-v2-title" aria-hidden="true"></span><p><strong>用 Bayesian Optimization 在离散候选空间中联合优化 Instructions（指令）和 Demos（少样本示例）的选择。</strong></p>
+        <p>给 DSPy 一个语言模型程序、一批任务样本和一个评分函数，让 MIPRO v2 联合选择每个模型调用模块的<strong>指令</strong>和<strong>少样本示例</strong>。优化产物是一份可复用的程序提示配置，模型权重保持固定。</p>{% endset %}
+      <section class="lesson-section" id="mipro-workflow" data-toc>
         <h2>从任务和评分到提示词</h2>
         <figure class="flow">
           <figcaption>MIPRO v2 的三个阶段</figcaption>
@@ -16,7 +12,7 @@
         </figure>
         <p class="lesson-source"><a href="https://dspy.ai/current/api/optimizers/MIPROv2/">DSPy MIPROv2 文档</a> · <a href="https://arxiv.org/abs/2406.11695">MIPRO 论文</a></p>
       </section>
-      <section class="lesson-section" id="mipro-candidates" data-toc="一条数学题怎样成为示例">
+      <section class="lesson-section" id="mipro-candidates" data-toc>
         <h2>一条数学题怎样成为示例</h2>
         <figure class="systems-figure">
           <figcaption>训练数据只有问题和答案时的 Bootstrap</figcaption>
@@ -45,7 +41,7 @@
           <p class="systems-note">例如，一条候选要求「列出算式后给最终数字」，另一条要求「先确定所求数量，最后只在答案字段填整数」。提示模型生成候选，任务模型执行候选程序。两种角色可以使用同一个模型。</p>
         </figure>
       </section>
-      <section class="lesson-section" id="mipro-search" data-toc="用验证分数搜索指令与示例的搭配">
+      <section class="lesson-section" id="mipro-search" data-toc>
         <h2>用验证分数搜索指令与示例的搭配</h2>
         <figure class="systems-figure">
           <figcaption>同一模块的候选组合与验证准确率</figcaption>
@@ -67,7 +63,7 @@
         <p>DSPy 通过 Optuna 的 TPE 采样器搜索离散组合。每个模块有 2 条指令、3 组示例时，三个模块共有 <code>(2 × 3)³ = 216</code> 种组合。启用小批量评估后，可先用部分验证样本给试验打分，定期在完整验证集上复核有希望的组合。</p>
         <p class="lesson-source"><a href="https://github.com/stanfordnlp/dspy/blob/main/dspy/teleprompt/mipro_optimizer_v2.py">DSPy 搜索实现</a></p>
       </section>
-      <section class="lesson-section" id="mipro-dspy" data-toc="在 DSPy 中编译并评估">
+      <section class="lesson-section" id="mipro-dspy" data-toc>
         <h2>在 DSPy 中编译并评估</h2>
         <p>配置任务模型后，准备三个互不重叠的数据集。每条 <code>dspy.Example</code> 包含 <code>question</code> 和字符串形式的 <code>answer</code>，并用 <code>.with_inputs("question")</code> 指定模型输入。</p>
         <pre tabindex="0"><code>import dspy

@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>下游工具 / 智能体</span></p>
-        <h1 id="hermes-agent-title">{{ article.title }}</h1>
-        <p>Hermes Agent 是 Nous Research 的通用智能体。它提供终端、桌面和消息网关等入口，可以用工具完成任务，并把值得长期保留的事实或做法保存到后续会话能使用的记忆与技能中。</p>
-      </header>
-      <section class="lesson-section" id="hermes-first-run" data-toc="先跑通一个终端会话">
+{% set summary %}<span id="hermes-agent-title" aria-hidden="true"></span><p>Hermes Agent 是 Nous Research 的通用智能体。它提供终端、桌面和消息网关等入口，可以用工具完成任务，并把值得长期保留的事实或做法保存到后续会话能使用的记忆与技能中。</p>{% endset %}
+      <section class="lesson-section" id="hermes-first-run" data-toc>
         <h2>先跑通一个终端会话</h2>
         <p>安装后，运行 <code>hermes model</code> 选择提供方和模型，再用 <code>hermes --tui</code> 打开终端界面。先给一个容易核实的任务，例如「读这个目录的课程说明，用三点概括并注明文件」。确认模型可用、工具读到的是预期目录，再按需要用 <code>hermes tools</code> 配置工具，或通过 <code>hermes gateway setup</code> 添加消息入口。</p>
         <figure class="chat-screenshot">
@@ -12,7 +8,7 @@
         </figure>
         <p class="lesson-source"><a href="https://hermes-agent.nousresearch.com/docs/getting-started/quickstart">快速开始</a> · <a href="https://hermes-agent.nousresearch.com/docs/user-guide/desktop">Hermes Desktop 文档</a></p>
       </section>
-      <section class="lesson-section" id="hermes-agent-workflow" data-toc="区分偏好与可复用步骤">
+      <section class="lesson-section" id="hermes-agent-workflow" data-toc>
         <h2>区分偏好与可复用步骤</h2>
         <ul class="chat-points">
           <li><strong>会话记录</strong>保存某次任务中的提问、工具结果和决定，适合回查本周生成了什么。</li>
@@ -22,7 +18,7 @@
         <p>这种跨会话的积累来自保存的上下文和操作文档，所选模型的权重可以保持原样。</p>
         <p class="lesson-source"><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/memory">持久记忆</a> · <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/skills">技能系统</a></p>
       </section>
-      <section class="lesson-section" id="hermes-repeat" data-toc="典型工作流：把一次周报变成可重复任务">
+      <section class="lesson-section" id="hermes-repeat" data-toc>
         <h2>典型工作流：把一次周报变成可重复任务</h2>
         <ol class="chat-points">
           <li>把一期项目更新放在指定目录，让智能体先整理草稿，并逐条注明源文件。人工核对事实和栏目格式。</li>
@@ -31,7 +27,7 @@
         </ol>
         <p class="lesson-source"><a href="https://hermesagent.com/docs/user-guide/features/cron">调度文档</a></p>
       </section>
-      <section class="lesson-section" id="agent-tool-selection" data-toc="三个工具怎么选">
+      <section class="lesson-section" id="agent-tool-selection" data-toc>
         <h2>三个工具怎么选</h2>
         <ul class="chat-points">
           <li><strong>OpenCode。</strong> 目标在代码库内，完成标准是可审查的差异和测试结果，例如实现一项改动。</li>
@@ -42,5 +38,5 @@
       </section>
       <nav class="pagination" aria-label="章节翻页">
         <a href="#openclaw"><small>上一节</small>OpenClaw</a>
-        <a href="#engineering-problems"><small>下一节</small>工程问题</a>
+        <a href="engineering-problems.html#engineering-problems"><small>下一节</small>工程问题</a>
       </nav>

@@ -1,9 +1,5 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>LLM 训练</span></p>
-        <h1 id="supervised-training-title">{{ article.title }}</h1>
-        <p>监督微调（SFT）从基础模型出发，用「指令 → 期望响应」示范教模型回答、翻译、澄清和遵循输出格式。</p>
-      </header>
-      <section class="lesson-section" id="sft-signal" data-toc="Loss Mask 演示">
+{% set summary %}<span id="supervised-training-title" aria-hidden="true"></span><p>监督微调（SFT）从基础模型出发，用「指令 → 期望响应」示范教模型回答、翻译、澄清和遵循输出格式。</p>{% endset %}
+      <section class="lesson-section" id="sft-signal" data-toc>
         <h2>同样是预测下一个 Token，监督落在哪里？</h2>
         <p>给基础模型输入「地球为什么是圆的？」，它可能继续写出一串问题。SFT 将对话用 Chat Template 编码成带角色的序列，让模型在 Assistant 的位置学习续写一份合适的回答。</p>
         <figure class="training-lab" id="sft-lab">
@@ -32,7 +28,7 @@
         </div>
         <p>这里的 mask 对齐的是<strong>被预测的目标</strong>。用户提示仍进入前向计算，影响助手 Token 的预测及其梯度。在多轮样本里，后一个回答还能利用前面的对话，训练时可用真实历史一次并行计算各位置。</p>
       </section>
-      <section class="lesson-section" id="sft-data" data-toc="示范数据">
+      <section class="lesson-section" id="sft-data" data-toc>
         <h2>好的示范教的是行为</h2>
         <ul>
           <li><strong>任务能力。</strong> 例如问答、摘要、代码、提取结构化字段。</li>
@@ -43,7 +39,7 @@
         <details class="training-check"><summary>自测 · 把互不相关的两个问答拼起来，能练习什么？</summary><p>可以增加单轮任务覆盖，但很难教会模型利用上一轮的信息。让追问引用此前的事实、实体或约束，才能提供相应的多轮示范。</p></details>
         <p class="lesson-source">延伸阅读 <a href="https://arxiv.org/abs/2203.02155">InstructGPT 的示范数据与 SFT</a>。</p>
       </section>
-      <section class="lesson-section" id="sft-rejection-ft" data-toc="延伸 · Rejection FT">
+      <section class="lesson-section" id="sft-rejection-ft" data-toc>
         <h2>延伸 · Rejection FT（拒绝采样微调）</h2>
         <p>同一道题可以让模型生成多份解答。用标准答案、测试或评分规则筛选，保留通过的「指令＋回答」作为示范，再按本节的 SFT 目标训练。筛选决定哪些回答进入数据集，交叉熵决定怎样更新模型。</p>
         <figure class="flow">

@@ -1,21 +1,17 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>制造工具 / SFT 辅助</span></p>
-        <h1 id="llama-factory-title">{{ article.title }}</h1>
-        <p>LLaMA Factory 把模型选择、数据注册、模板和微调参数整理到同一套配置中。可以用 LlamaBoard 在网页里选择参数，也可用 YAML 和命令行重复运行。</p>
-      </header>
-      <section class="lesson-section" id="llama-factory-workflow" data-toc="从 LlamaBoard 跑通一次 LoRA">
+{% set summary %}<span id="llama-factory-title" aria-hidden="true"></span><p>LLaMA Factory 把模型选择、数据注册、模板和微调参数整理到同一套配置中。可以用 LlamaBoard 在网页里选择参数，也可用 YAML 和命令行重复运行。</p>{% endset %}
+      <section class="lesson-section" id="llama-factory-workflow" data-toc>
         <h2>从 LlamaBoard 跑通一次 LoRA</h2>
         <p>安装好依赖后，运行 <code>llamafactory-cli webui</code>。在 LlamaBoard 中选择受支持的指令模型、与其匹配的模板和 SFT 阶段，再指定数据集、LoRA 和输出目录。自有数据一般先在 <code>dataset_info.json</code> 注册，说明文件位置和字段如何对应。可以在小样本上检查一轮，确认标签与数据格式都正确。</p>
         <p class="lesson-source"><a href="https://github.com/hiyouga/LlamaFactory#fine-tuning-with-llama-board-gui-powered-by-gradio">LlamaBoard 官方入口</a> · <a href="https://github.com/hiyouga/LlamaFactory/tree/main/data">数据格式与示例</a></p>
       </section>
-      <section class="lesson-section" id="llama-factory-reproduce" data-toc="让同一份配方可以重跑">
+      <section class="lesson-section" id="llama-factory-reproduce" data-toc>
         <h2>让同一份配方可以重跑</h2>
         <p>参考仓库的 LoRA 示例 YAML，写清楚基座、模板、训练数据和输出路径。以两种 LoRA 秩为例，可以让两份配置只改变 <code>lora_rank</code>，固定种子、学习率、训练数据和更新步数。分别设置输出目录，保留日志，最后用同一份留出数据评价两组输出。</p>
         <pre tabindex="0"><code>llamafactory-cli train course-sft.yaml</code></pre>
         <p>把配置与数据版本、基座版本和软件版本一起记录。若要把模型交给下游团队，说明交付的是 LoRA 适配器还是已经合并的权重，并用下游的聊天模板复验一遍典型问答。</p>
         <p class="lesson-source"><a href="https://github.com/hiyouga/LlamaFactory/tree/main/examples/train_lora">官方 LoRA 配置示例</a></p>
       </section>
-      <section class="lesson-section" id="llama-factory-selection" data-toc="适合哪类团队">
+      <section class="lesson-section" id="llama-factory-selection" data-toc>
         <h2>适合哪类团队</h2>
         <p>当团队的主要工作是用统一方式切换模型、数据和微调方法时，配置文件能直接用于复跑和审查。若实验要改造损失函数、批处理或回调，Python 中的 SFTTrainer 提供更直接的控制入口。两种方式都需要检查实际输入和最终产物。</p>
       </section>

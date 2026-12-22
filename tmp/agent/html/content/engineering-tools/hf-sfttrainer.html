@@ -1,14 +1,10 @@
-      <header class="chapter" id="engineering-tools">
-        <p class="chapter-path">{{ article.number }} <span>制造工具 / SFT 辅助</span></p>
-        <h1 id="hf-sfttrainer-title">{{ article.title }}</h1>
-        <p><code>SFTTrainer</code> 是 Hugging Face TRL 的监督微调接口。它把模型、示范样本、训练配置和可选的 LoRA 适配器连接起来。数据和训练流程可以在 Python 中逐项检查，适合需要自定义数据处理或评估逻辑的实验。</p>
-      </header>
-      <section class="lesson-section" id="tools" data-toc="从训练到使用">
+{% set summary %}<span id="engineering-tools" aria-hidden="true"></span><span id="hf-sfttrainer-title" aria-hidden="true"></span><p><code>SFTTrainer</code> 是 Hugging Face TRL 的监督微调接口。它把模型、示范样本、训练配置和可选的 LoRA 适配器连接起来。数据和训练流程可以在 Python 中逐项检查，适合需要自定义数据处理或评估逻辑的实验。</p>{% endset %}
+      <section class="lesson-section" id="tools" data-toc>
         <h2>从训练到使用</h2>
         <p>SFT 从示范回答学习，偏好优化从回答之间的比较学习，在线强化学习根据当前策略生成的回答和评分更新模型。训练工程工具再解决这些流程如何分配到多张 GPU 的问题。</p>
         <p id="tool-selection">以课程问答为例，先用示范让模型习得「简答并指向章节」的格式，再用留出问题比较微调前后的回答。选定产物后，可按后端要求加载基座与适配器，或合并后导出给聊天应用。</p>
       </section>
-      <section class="lesson-section" id="sft-tools" data-toc="从一条示范到训练目标">
+      <section class="lesson-section" id="sft-tools" data-toc>
         <h2>从一条示范到训练目标</h2>
         <p>假设希望模型回答「作业在哪里提交」，一条训练样本可以用 <code>messages</code> 保存用户问题和理想的助手回答。聊天模板将角色和消息拼成模型能识别的 Token 序列。训练在参与损失的位置上比较模型预测与示范中的下一个 Token。</p>
         <pre tabindex="0"><code>{"messages": [
@@ -18,7 +14,7 @@
         <p>对话样本可用 <code>assistant_only_loss</code> 只训练助手部分，所用模板需要能标出助手的生成区间。运行前检查渲染后的角色边界、答案是否被截断，以及损失掩码是否确实覆盖预期回答。</p>
         <p class="lesson-source"><a href="https://huggingface.co/docs/trl/sft_trainer">SFTTrainer 官方文档</a></p>
       </section>
-      <section class="lesson-section" id="sfttrainer-run" data-toc="跑一次小规模实验">
+      <section class="lesson-section" id="sfttrainer-run" data-toc>
         <h2>跑一次小规模实验</h2>
         <ol class="chat-points">
           <li>先固定基座版本，准备训练集和独立验证集。数据中有同一问题的改写时，将近似样本放在同一侧。</li>
@@ -29,6 +25,6 @@
         <p>希望在 Python 中控制各步骤时，从这个训练器开始。希望同事按同一份配置重复实验时，可进一步看 LLaMA Factory。硬件先碰到显存瓶颈时，可在同样的配方上评估 Unsloth。</p>
       </section>
       <nav class="pagination" aria-label="章节翻页">
-        <a href="agent-overview.html#multi-agent"><small>上一节</small>Multi-agent</a>
+        <a href="multi-agent.html#multi-agent"><small>上一节</small>Multi-agent</a>
         <a href="#llama-factory"><small>下一节</small>LLaMA Factory</a>
       </nav>

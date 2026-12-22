@@ -1,10 +1,6 @@
-      <header class="chapter">
-        <p class="chapter-path">{{ article.number }} <span>工程问题 / 提示词工程</span></p>
-        <h1 id="gepa-title">{{ article.title }}</h1>
-        <p><strong>用 LLM 反思执行轨迹和自然语言反馈来改写指令，再用逐样本帕累托选择让各有所长的提示词继续进化。</strong></p>
-        <p>GEPA（Genetic-Pareto）从已有指令开始，逐轮生成、评估新版本。任务模型权重保持固定。</p>
-      </header>
-      <section class="lesson-section" id="gepa-loop" data-toc="每一轮怎样生成新提示词">
+{% set summary %}<span id="gepa-title" aria-hidden="true"></span><p><strong>用 LLM 反思执行轨迹和自然语言反馈来改写指令，再用逐样本帕累托选择让各有所长的提示词继续进化。</strong></p>
+        <p>GEPA（Genetic-Pareto）从已有指令开始，逐轮生成、评估新版本。任务模型权重保持固定。</p>{% endset %}
+      <section class="lesson-section" id="gepa-loop" data-toc>
         <h2>每一轮怎样生成新提示词</h2>
         <figure class="flow">
           <figcaption>从父代提示词到新候选</figcaption>
@@ -18,7 +14,7 @@
         <p>原算法从一个初始提示配置出发，通过评估不断增加历史候选。父代采样池随验证结果变化。DSPy 可设置评估预算，例如 <code>max_metric_calls</code>，以及每轮反思的小批量大小 <code>reflection_minibatch_size</code>（默认 3）。一次改写可参考多条轨迹。</p>
         <p class="lesson-source"><a href="https://arxiv.org/html/2507.19457#S3">GEPA 论文与算法</a> · <a href="https://dspy.ai/api/optimizers/GEPA/overview/">DSPy GEPA 文档</a></p>
       </section>
-      <section class="lesson-section" id="gepa-reflection" data-toc="反思怎样把一次错误变成通用规则">
+      <section class="lesson-section" id="gepa-reflection" data-toc>
         <h2>反思怎样把一次错误变成通用规则</h2>
         <figure class="systems-figure">
           <figcaption>金额题示例 · 两件单价 79.95 元的商品打九折，结果保留两位小数</figcaption>
@@ -34,7 +30,7 @@
           <p class="systems-note">任务模型负责解题，反思模型负责改写。可用同一个底层模型承担这两个角色。改写后仍要用其他题验证规则是否泛化。</p>
         </figure>
       </section>
-      <section class="lesson-section" id="gepa-pareto" data-toc="逐样本帕累托选择怎样保留不同强项">
+      <section class="lesson-section" id="gepa-pareto" data-toc>
         <h2>逐样本帕累托选择怎样保留不同强项</h2>
         <figure class="systems-figure">
           <figcaption>先找每道验证题的最高分，再决定从谁继续改写</figcaption>
@@ -51,7 +47,7 @@
         <p>论文算法按候选领先的样本数加权选父代，搜索结束后再用验证集平均分选择输出。DSPy 也支持尝试合并互补候选，合并结果仍需评估。</p>
         <p class="lesson-source"><a href="https://arxiv.org/html/2507.19457#S3.SS1">逐样本帕累托选择</a> · <a href="https://dspy.ai/api/optimizers/GEPA/overview/">DSPy 配置</a></p>
       </section>
-      <section class="lesson-section" id="gepa-dspy" data-toc="在 DSPy 中提供分数和反馈">
+      <section class="lesson-section" id="gepa-dspy" data-toc>
         <h2>在 DSPy 中提供分数和反馈</h2>
         <p>沿用数学问答的程序和数据。假设 <code>lm</code> 是已配置的 <code>dspy.LM</code>，这里也用它做反思。指标同时提供分数和指出具体差异的反馈。</p>
         <pre tabindex="0"><code>import dspy
